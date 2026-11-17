@@ -1,0 +1,146 @@
+AI assistance log
+=================
+
+Record prompts that materially contribute to submitted project work. Keep this file updated throughout development. Do not include passwords, tokens, API keys, or other credentials.
+
+Date: 2026-11-01
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Phase 0 — repository workflow and project setup
+Prompt:
+start implmenting phase 0
+
+How the output was used:
+Used the response to establish the develop branch and prepare repository workflow and tracking files. Review and update this entry to match the team's submission records.
+
+================================================
+Date: 2026-11-01
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Phase 1 — NestJS and MongoDB foundation
+Prompt:
+okay lets start phase 1
+
+How the output was used:
+Used assistance to prepare the initial backend scaffold, configuration, validation, error handling, database connection setup, and Swagger documentation. Review the implementation before submission.
+
+Date: 2026-11-12
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Team setup - contributor module boundaries and collaboration documentation
+Prompt:
+okay so i want to make the project folder initially ready for each participant to do there work like i want to make the setup so that each participant just do there work after
+
+How the output was used:
+Used assistance to add empty NestJS feature-module boundaries, a four-person ownership plan, API conventions, and a working agreement. The team should review the proposed ownership before implementation.
+===============================================================
+
+Date: 2026-11-14
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - account registration, authentication, and session foundation
+Prompt:
+okay so i'm the first teammate so let's start implementing
+
+How the output was used:
+Used assistance to implement the first backend slice for account registration, login lockout, cookie-based sessions, account lookup/profile updates, and password changes. Review the implementation and complete the remaining account, admin, notification, and reference-data requirements before marking the work complete.
+===============================================================
+
+Date: 2026-11-16
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - local configuration and authentication startup verification
+Prompt:
+check
+
+How the output was used:
+Used assistance to inspect the local environment configuration without printing credentials, correct explicit Mongoose schema types discovered during startup, and identify an Atlas DNS SRV timeout during connection verification.
+===============================================================
+
+Date: 2026-11-16
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - MongoDB Atlas connection configuration
+Prompt:
+my NestJS app rejects the MongoDB Atlas standard connection string during configuration validation; help me diagnose the cause and make the project accept the supported URI formats
+
+How the output was used:
+Used assistance to identify that Joi's URI validator rejects Atlas standard connection strings containing multiple comma-separated replica-set hosts, then updated the environment validation to check the MongoDB URI scheme and non-empty value while leaving connection handling to Mongoose.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - MongoDB connection status logging
+Prompt:
+please add a message to know if the backend was successfully connected to MongoDB or not
+
+How the output was used:
+Used assistance to add clear MongoDB connection success, final failure, disconnection, and reconnection messages to the backend logs.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - readable backend startup messages
+Prompt:
+I don't understand the NestJS startup messages; make the backend startup and MongoDB connection status easier to understand
+
+How the output was used:
+Used assistance to reduce routine NestJS startup logging and display plain messages for backend startup, MongoDB connection status, API readiness, and API documentation.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - MongoDB database selection for account registration
+Prompt:
+the account registration endpoint returns 500 after MongoDB connects; help me diagnose the database selection and fix it for the travel_platform database
+
+How the output was used:
+Used assistance to identify that the Atlas URI has no database path while the database user is scoped to travel_platform, and configured Mongoose to select the intended database explicitly.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - cookie-based authentication verification in Swagger
+Prompt:
+after logging in through Swagger UI, my authenticated /auth/me request returns 401; help me fix the Swagger cookie handling
+
+How the output was used:
+Used assistance to enable browser credential handling for Swagger UI requests so the httpOnly session cookies issued by login can be sent with authenticated API calls.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: ACC-18 - administrator accounts are created by seeding; there is no admin self-registration
+Prompt:
+okay so let's move on to the next step of the project
+
+How the output was used:
+Used assistance to select ACC-18 as the next assigned backend task and implement an idempotent initial-admin seed command that reads credentials from local environment variables and stores a salted password hash.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: ACC-18 - initial admin seeding
+Prompt:
+I ran the seed command but it says the admin variables are missing; I set them in the .env file
+
+How the output was used:
+Used assistance to find that the root .env lacked the admin settings while .env.example contained values, restore blank placeholders in the example file, and improve the seed command's error to identify invalid setting names without showing values.
+===============================================================
+
+Date: 2026-11-17
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: ACC-14 - administrator account listing, search, filters, and pagination
+Prompt:
+okay so let's move on to the next step of the project
+
+How the output was used:
+After confirming the seeded admin can log in, used assistance to implement an admin-only paginated account listing with name/email search and role/status filters.
+===============================================================

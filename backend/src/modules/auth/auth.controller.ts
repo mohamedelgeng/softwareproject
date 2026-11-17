@@ -1,0 +1,145 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { CookieOptions, Request, Response } from 'express';
+import { AccountsService, PublicUser } from '../accounts/accounts.service';
+import { ChangePasswordDto } from '../accounts/dto/change-password.dto';
+import { RegisterDto } from '../accounts/dto/register.dto';
+import { AuthGuard } from './auth.guard';
+import { AuthService } from './auth.service';
+import { CurrentUser } from './current-user.decorator';
+import { LoginDto } from './dto/login.dto';
+import { AuthenticatedUser } from './auth.types';
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly accounts: AccountsService,
+  ) {}
+
+  @Post('register')
+  @ApiCreatedResponse({ description: 'Account created.' })
+  register(@Body() dto: RegisterDto): Promise<PublicUser> {
+    return this.auth.register(dto);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Authenticated; session cookies are set.' })
+  @ApiUnauthorizedResponse({ description: 'Invalid email or password.' })
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ user: PublicUser }> {
+    const { user, accessToken, refreshToken } = await this.auth.login(
+      dto.email,
+      dto.password,
+    );
+    this.setSessionCookies(response, accessToken, refreshToken);
+    return { user };
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Session renewed; rotated cookies are set.' })
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ status: 'ok' }> {
+    // Refresh is cookie-authenticated separately from the short-lived access token.
+    const refreshToken = this.auth.readCookie(request.headers.cookie, 'refresh_token');
+    if (!refreshToken) {
+      throw new UnauthorizedException('Session expired. Please log in again.');
+    }
+    const tokens = await this.auth.refresh(refreshToken);
+    this.setSessionCookies(response, tokens.accessToken, tokens.refreshToken);
+    return { status: 'ok' };
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Session revoked and cookies cleared.' })
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    await this.auth.logout(request.headers.cookie);
+    response.clearCookie('access_token', this.cookieOptions('/api'));
+    response.clearCookie('refresh_token', this.cookieOptions('/api/auth'));
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard)
+  @ApiCookieAuth('access_token')
+  @ApiOkResponse({ description: 'The authenticated account.' })
+  async getMe(@CurrentUser() currentUser: AuthenticatedUser): Promise<PublicUser> {
+    const user = await this.accounts.findById(currentUser.id);
+    if (!user) {
+      throw new UnauthorizedException('Authentication required.');
+    }
+    return this.accounts.toPublicUser(user);
+  }
+
+  @Post('password')
+  @UseGuards(AuthGuard)
+  @ApiCookieAuth('access_token')
+  @ApiOkResponse({ description: 'Password changed and existing sessions revoked.' })
+  async changePassword(
+    @Res({ passthrough: true }) response: Response,
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<{ status: 'ok' }> {
+    await this.auth.changePassword(
+      currentUser.id,
+      dto.currentPassword,
+      dto.newPassword,
+    );
+    response.clearCookie('access_token', this.cookieOptions('/api'));
+    response.clearCookie('refresh_token', this.cookieOptions('/api/auth'));
+    return { status: 'ok' };
+  }
+
+  private setSessionCookies(
+    response: Response,
+    accessToken: string,
+    refreshToken: string,
+  ): void {
+    response.cookie('access_token', accessToken, {
+      ...this.cookieOptions('/api'),
+      maxAge: 15 * 60 * 1000,
+    });
+    response.cookie('refresh_token', refreshToken, {
+      ...this.cookieOptions('/api/auth'),
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+  }
+
+  private cookieOptions(path: string): CookieOptions {
+    return {
+      httpOnly: true,
+      secure: this.auth.isProduction(),
+      sameSite: 'lax',
+      path,
+    };
+  }
+}

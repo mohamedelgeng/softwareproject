@@ -1,0 +1,10 @@
+import { Module } from '@nestjs/common';
+import { AccountsModule } from '../accounts/accounts.module';
+import { AuthModule } from '../auth/auth.module';
+import { AdminAccountsController } from './admin-accounts.controller';
+
+@Module({
+  imports: [AccountsModule, AuthModule],
+  controllers: [AdminAccountsController],
+})
+export class AdminModule {}
