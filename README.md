@@ -1,1 +1,42 @@
-# softwareproject
+# Travel Planning and Booking Platform
+
+Software Project I - Winter 2026.
+
+Milestone 1 delivers the NestJS REST API and MongoDB data layer. The Next.js frontend and API integration belong to Milestone 2.
+
+## Start here
+
+- Read [`docs/development/working-agreement.md`](docs/development/working-agreement.md) before making changes.
+- Confirm feature ownership in [`docs/development/team-work-plan.md`](docs/development/team-work-plan.md).
+- Use [`docs/requirements/milestone-1-checklist.md`](docs/requirements/milestone-1-checklist.md) as the acceptance checklist.
+- Follow [`docs/development/api-conventions.md`](docs/development/api-conventions.md) for backend module and API contracts.
+
+## Repository layout
+
+- `backend/` - NestJS API and MongoDB integration.
+- `backend/src/modules/` - independent feature modules with ownership described in the team plan.
+- `frontend/` - Milestone 2 application (to be added during that milestone).
+- `docs/requirements/` - requirement tracking.
+- `docs/development/` - team assignments and working conventions.
+- `AI_PROMPTS.txt` - log of materially used AI assistance; keep entries accurate.
+- `.env.example` - environment variable names and placeholders only.
+
+The official requirements workbook is the acceptance source; its linked tab is recorded in the checklist.
+
+## Backend setup
+
+From `backend/`:
+
+1. Install dependencies: `npm install`.
+2. Create a root `.env` from `.env.example` if one does not exist, then set `MONGODB_URI` to the team's shared Atlas connection string. Generate distinct values of at least 32 characters for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in each developer's local file.
+3. For initial setup, set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local root `.env`, then run `npm run seed:admin` once from `backend/`. The command creates the initial admin if one does not exist; it does not reset an existing account's password.
+4. Start the development server: `npm run start:dev`.
+5. Open Swagger UI at `http://localhost:3000/api/docs` and database readiness at `http://localhost:3000/api/health`.
+
+Never commit `.env` or share database credentials in source files, screenshots, or public channels.
+
+## Git workflow
+
+- `main` holds stable milestone versions; `develop` is the integration branch.
+- Create a short-lived feature branch from the latest `develop`; do not develop features directly on `main` or `develop`.
+- Include requirement IDs in branch names and change descriptions where relevant.
