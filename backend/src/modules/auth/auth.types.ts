@@ -4,6 +4,8 @@ export type AuthenticatedUser = {
   name: string;
   email: string;
   mustChangePassword: boolean;
+  moderatorProviderType: 'hotel' | 'airline' | null;
+  moderatorProviderId: string | null;
 };
 
 export type AuthTokenClaims = {

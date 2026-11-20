@@ -1,17 +1,20 @@
-import { Body, Controller, Get, NotFoundException, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Patch, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Response, CookieOptions } from 'express';
 import { AccountsService, PublicUser } from '../accounts/accounts.service';
 import { UpdateProfileDto } from '../accounts/dto/update-profile.dto';
 import { AuthGuard } from './auth.guard';
 import { AuthenticatedUser } from './auth.types';
 import { CurrentUser } from './current-user.decorator';
+import { AuthService } from './auth.service';
+import { DeactivateAccountDto } from '../accounts/dto/deactivate-account.dto';
 
 @ApiTags('accounts')
 @ApiCookieAuth('access_token')
 @UseGuards(AuthGuard)
 @Controller('accounts/me')
 export class AccountsController {
-  constructor(private readonly accounts: AccountsService) {}
+  constructor(private readonly accounts: AccountsService, private readonly auth:AuthService) {}
 
   @Get()
   @ApiOkResponse({ description: 'The authenticated account.' })
@@ -29,4 +32,16 @@ export class AccountsController {
   ): Promise<PublicUser> {
     return this.accounts.updateProfile(currentUser.id, dto);
   }
+
+  @Post('deactivate')
+  @ApiOkResponse({ description: 'Account deactivated and current authentication cookies cleared.' })
+  async deactivate(@CurrentUser() user:AuthenticatedUser,@Body() dto:DeactivateAccountDto,@Res({passthrough:true}) response:Response) {
+    await this.accounts.deactivateOwnAccount(user.id);
+    await this.auth.revokeAllSessionsForUser(user.id);
+    response.clearCookie('access_token',this.cookieOptions('/api'));
+    response.clearCookie('refresh_token',this.cookieOptions('/api/auth'));
+    return {deactivated:true};
+  }
+
+  private cookieOptions(path:string):CookieOptions { return {httpOnly:true,secure:true,sameSite:'lax',path}; }
 }

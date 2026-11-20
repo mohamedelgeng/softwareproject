@@ -149,22 +149,34 @@ export class AuthService {
     if (!token) throw new UnauthorizedException('Authentication required.');
     const claims = this.verifyToken(token, 'access');
     const now = new Date();
-    const session = await this.sessions
-      .findOne({
-        _id: claims.sid,
-        userId: claims.sub,
-        revokedAt: null,
-        expiresAt: { $gt: now },
-      })
-      .exec();
+    const session = await this.sessions.findById(claims.sid).exec();
 
-    if (
-      !session ||
+    let rejectionReason: string | undefined;
+    let shouldRevoke = false;
+    if (!session) {
+      rejectionReason = 'session record not found in the configured database';
+    } else if (session.userId.toString() !== claims.sub) {
+      rejectionReason = 'session belongs to a different account';
+    } else if (session.revokedAt) {
+      rejectionReason = 'session has been revoked';
+    } else if (session.expiresAt.getTime() <= now.getTime()) {
+      rejectionReason = 'session expiry time has passed';
+      shouldRevoke = true;
+    } else if (
       session.lastActivityAt.getTime() + INACTIVITY_TTL_MS <= now.getTime()
     ) {
-      if (session) await this.revokeSession(session.id);
+      rejectionReason = 'session inactivity limit has passed';
+      shouldRevoke = true;
+    }
+
+    if (rejectionReason) {
+      console.warn(`[auth] Access session rejected: ${rejectionReason}.`);
+      if (session && shouldRevoke) await this.revokeSession(session.id);
       throw new UnauthorizedException('Session expired. Please log in again.');
     }
+
+    // The rejection checks above guarantee a live session.
+    if (!session) throw new UnauthorizedException('Session expired. Please log in again.');
 
     const user = await this.accounts.findById(claims.sub);
     if (
@@ -191,6 +203,8 @@ export class AuthService {
       name: user.name,
       email: user.email,
       mustChangePassword: user.mustChangePassword,
+      moderatorProviderType: user.moderatorProviderType,
+      moderatorProviderId: user.moderatorProviderId,
     };
   }
 
@@ -204,6 +218,13 @@ export class AuthService {
       throw new UnauthorizedException('Current password is incorrect.');
     }
     await this.accounts.changePassword(user, newPassword);
+    await this.sessions.updateMany(
+      { userId, revokedAt: null },
+      { $set: { revokedAt: new Date() } },
+    );
+  }
+
+  async revokeAllSessionsForUser(userId: string): Promise<void> {
     await this.sessions.updateMany(
       { userId, revokedAt: null },
       { $set: { revokedAt: new Date() } },

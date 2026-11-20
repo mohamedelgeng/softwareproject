@@ -144,3 +144,146 @@ okay so let's move on to the next step of the project
 How the output was used:
 After confirming the seeded admin can log in, used assistance to implement an admin-only paginated account listing with name/email search and role/status filters.
 ===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: ACC-14 - administrator account-list pagination parameters
+Prompt:
+it keeps loading like this
+
+How the output was used:
+Used assistance to inspect the generated Swagger schema, find that page and limit were described as object parameters, and specify them as numeric query parameters.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement / task: Teammate 1 - authentication session troubleshooting
+Prompt:
+The access cookie is being sent, but the protected endpoint still reports an expired session; inspect the session state and help identify the mismatch.
+
+How the output was used:
+Used assistance to compare the JWT session claims with the active MongoDB session record and add server-side auth rejection diagnostics without logging token values or account identifiers.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: ACC-16 - administrator user suspension and reactivation
+Prompt:
+I’m working alone now and need to complete the whole milestone; continue implementing the next accounts/admin requirement.
+
+How the output was used:
+Used assistance to add an admin-only registered-user status endpoint and persist audit events for actual suspension and reactivation changes.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: ACC-07a - admin-set temporary account passwords
+Prompt:
+Continue implementing the remaining account-management requirements for the milestone.
+
+How the output was used:
+Used assistance to add an admin password-reset endpoint, require a password change after temporary-password login, and revoke the account's existing sessions.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: GEN-01 - in-app notifications
+Prompt:
+Continue building the shared backend features required by the milestone.
+
+How the output was used:
+Used assistance to add recipient-scoped notification storage, unread counts, paginated listing, mark-read endpoints, and account status notifications.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: GEN-12 and FLT-02 - seeded reference data
+Prompt:
+Continue implementing the shared backend foundations for the full milestone.
+
+How the output was used:
+Used assistance to add idempotent country, city, currency, and airport seeding with public read-only lookup endpoints and IANA time-zone fields.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirements: FLT-01, FLT-03, FLT-04, FLT-11, FLT-15, FLT-17, and FLT-30
+Prompt:
+Continue implementing the full milestone now that I am working individually.
+
+How the output was used:
+Used assistance to add airline profiles, moderator-owned flight creation and editing, local-airport-time conversion, cabin inventory validation, public flight search and sorting, and detailed flight responses.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirements: ACC-13 and HTL-01 through HTL-05, HTL-08, HTL-11, HTL-12, and HTL-15
+Prompt:
+Continue implementing the backend requirements for the milestone while I work individually.
+
+How the output was used:
+Used assistance to add hotel and room schemas, moderator creation and provider assignment, hotel profile and room updates, date-range validation, hotel search with availability/guest/price filters, and API routes.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirements: ACC-15 and GEN-07 - account/provider status administration
+Prompt:
+Continue implementing the remaining admin requirements for the milestone.
+
+How the output was used:
+Used assistance to add moderator suspension/reactivation and hotel/airline deactivation/reactivation endpoints, status audit records, and in-app notices for the affected moderator.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirement: GEN-08 - shared image uploads
+Prompt:
+Continue implementing shared backend requirements used by hotels, airline profiles, and user content.
+
+How the output was used:
+Used assistance to add authenticated multi-image uploads with per-file size limits, JPG/PNG MIME and file-signature checks, generated server filenames, and static URLs.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirements: FLT-19, FLT-21, FLT-22, FLT-23, HTL-16, HTL-17, HTL-18, HTL-20, PAY-01, PAY-02, and GEN-11
+Prompt:
+Continue implementing the booking and payment workflows required for the milestone.
+
+How the output was used:
+Used assistance to add per-day hotel inventory and transactional ten-minute holds, flight passenger validation and atomic cabin seat holds, booking list/details endpoints, Stripe test-mode PaymentIntent creation, signed webhook confirmation, and expiry handling.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirements: ACC-12, HTL-08, HTL-23, HTL-24, ITN-01 through ITN-21, BLG-01 through BLG-12, GEN-09, and GEN-10
+Prompt:
+Help me implement the remaining itinerary, blog, review, and content-moderation backend workflows from the requirements workbook.
+
+How the output was used:
+Used assistance to add itinerary and blog APIs, hotel review APIs, owner and author checks, account deactivation rules, room-date status reporting, and a report queue with admin hide/delete actions.
+===============================================================
+
+Date: 2026-11-19
+Student: [enter contributing student's name]
+Tool: ChatGPT
+Related requirements: ACC-17, FLT-06, FLT-29, HTL-22, FLT-30, PAY-03, and GEN-11
+Prompt:
+Help me complete more of the booking administration and flight cancellation lifecycle requirements.
+
+How the output was used:
+Used assistance to add admin and provider booking lists, airline passenger CSV export, completed booking transitions, flight cancellation with seat release and Stripe refund status handling, and schedule-change notifications.
+===============================================================

@@ -25,6 +25,7 @@ import { ChangePasswordDto } from '../accounts/dto/change-password.dto';
 import { RegisterDto } from '../accounts/dto/register.dto';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { AllowPasswordChangePending } from './allow-password-change-pending.decorator';
 import { CurrentUser } from './current-user.decorator';
 import { LoginDto } from './dto/login.dto';
 import { AuthenticatedUser } from './auth.types';
@@ -90,6 +91,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard)
+  @AllowPasswordChangePending()
   @ApiCookieAuth('access_token')
   @ApiOkResponse({ description: 'The authenticated account.' })
   async getMe(@CurrentUser() currentUser: AuthenticatedUser): Promise<PublicUser> {
@@ -102,6 +104,7 @@ export class AuthController {
 
   @Post('password')
   @UseGuards(AuthGuard)
+  @AllowPasswordChangePending()
   @ApiCookieAuth('access_token')
   @ApiOkResponse({ description: 'Password changed and existing sessions revoked.' })
   async changePassword(
@@ -137,7 +140,7 @@ export class AuthController {
   private cookieOptions(path: string): CookieOptions {
     return {
       httpOnly: true,
-      secure: this.auth.isProduction(),
+      secure: true,
       sameSite: 'lax',
       path,
     };

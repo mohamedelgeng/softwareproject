@@ -12,7 +12,8 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",
     "typecheck": "tsc --noEmit",
-    "seed:admin": "npm run build && node dist/seed-admin.js"
+    "seed:admin": "npm run build && node dist/seed-admin.js",
+    "seed:reference-data": "npm run build && node dist/seed-reference-data.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

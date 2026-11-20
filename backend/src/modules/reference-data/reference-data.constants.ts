@@ -1,0 +1,63 @@
+export const COUNTRIES = [
+  { code: 'AE', name: 'United Arab Emirates' },
+  { code: 'AU', name: 'Australia' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'EG', name: 'Egypt' },
+  { code: 'ES', name: 'Spain' },
+  { code: 'FR', name: 'France' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'IT', name: 'Italy' },
+  { code: 'JP', name: 'Japan' },
+  { code: 'SA', name: 'Saudi Arabia' },
+  { code: 'TR', name: 'Türkiye' },
+  { code: 'US', name: 'United States' },
+];
+
+export const CITIES = [
+  { code: 'CAI', name: 'Cairo', countryCode: 'EG', timeZone: 'Africa/Cairo' },
+  { code: 'HRG', name: 'Hurghada', countryCode: 'EG', timeZone: 'Africa/Cairo' },
+  { code: 'LXR', name: 'Luxor', countryCode: 'EG', timeZone: 'Africa/Cairo' },
+  { code: 'DXB', name: 'Dubai', countryCode: 'AE', timeZone: 'Asia/Dubai' },
+  { code: 'SYD', name: 'Sydney', countryCode: 'AU', timeZone: 'Australia/Sydney' },
+  { code: 'YYZ', name: 'Toronto', countryCode: 'CA', timeZone: 'America/Toronto' },
+  { code: 'MAD', name: 'Madrid', countryCode: 'ES', timeZone: 'Europe/Madrid' },
+  { code: 'PAR', name: 'Paris', countryCode: 'FR', timeZone: 'Europe/Paris' },
+  { code: 'LON', name: 'London', countryCode: 'GB', timeZone: 'Europe/London' },
+  { code: 'ROM', name: 'Rome', countryCode: 'IT', timeZone: 'Europe/Rome' },
+  { code: 'TYO', name: 'Tokyo', countryCode: 'JP', timeZone: 'Asia/Tokyo' },
+  { code: 'RUH', name: 'Riyadh', countryCode: 'SA', timeZone: 'Asia/Riyadh' },
+  { code: 'IST', name: 'Istanbul', countryCode: 'TR', timeZone: 'Europe/Istanbul' },
+  { code: 'NYC', name: 'New York', countryCode: 'US', timeZone: 'America/New_York' },
+  { code: 'LAX', name: 'Los Angeles', countryCode: 'US', timeZone: 'America/Los_Angeles' },
+];
+
+export const CURRENCIES = [
+  { code: 'AED', name: 'UAE dirham', symbol: 'د.إ' },
+  { code: 'AUD', name: 'Australian dollar', symbol: '$' },
+  { code: 'CAD', name: 'Canadian dollar', symbol: '$' },
+  { code: 'EGP', name: 'Egyptian pound', symbol: 'E£' },
+  { code: 'EUR', name: 'Euro', symbol: '€' },
+  { code: 'GBP', name: 'Pound sterling', symbol: '£' },
+  { code: 'JPY', name: 'Japanese yen', symbol: '¥' },
+  { code: 'SAR', name: 'Saudi riyal', symbol: '﷼' },
+  { code: 'TRY', name: 'Turkish lira', symbol: '₺' },
+  { code: 'USD', name: 'United States dollar', symbol: '$' },
+];
+
+export const AIRPORTS = [
+  { iataCode: 'CAI', name: 'Cairo International Airport', cityCode: 'CAI', countryCode: 'EG', timeZone: 'Africa/Cairo' },
+  { iataCode: 'HRG', name: 'Hurghada International Airport', cityCode: 'HRG', countryCode: 'EG', timeZone: 'Africa/Cairo' },
+  { iataCode: 'LXR', name: 'Luxor International Airport', cityCode: 'LXR', countryCode: 'EG', timeZone: 'Africa/Cairo' },
+  { iataCode: 'DXB', name: 'Dubai International Airport', cityCode: 'DXB', countryCode: 'AE', timeZone: 'Asia/Dubai' },
+  { iataCode: 'SYD', name: 'Sydney Kingsford Smith Airport', cityCode: 'SYD', countryCode: 'AU', timeZone: 'Australia/Sydney' },
+  { iataCode: 'YYZ', name: 'Toronto Pearson International Airport', cityCode: 'YYZ', countryCode: 'CA', timeZone: 'America/Toronto' },
+  { iataCode: 'MAD', name: 'Adolfo Suárez Madrid–Barajas Airport', cityCode: 'MAD', countryCode: 'ES', timeZone: 'Europe/Madrid' },
+  { iataCode: 'CDG', name: 'Paris Charles de Gaulle Airport', cityCode: 'PAR', countryCode: 'FR', timeZone: 'Europe/Paris' },
+  { iataCode: 'LHR', name: 'London Heathrow Airport', cityCode: 'LON', countryCode: 'GB', timeZone: 'Europe/London' },
+  { iataCode: 'FCO', name: 'Leonardo da Vinci–Fiumicino Airport', cityCode: 'ROM', countryCode: 'IT', timeZone: 'Europe/Rome' },
+  { iataCode: 'HND', name: 'Tokyo Haneda Airport', cityCode: 'TYO', countryCode: 'JP', timeZone: 'Asia/Tokyo' },
+  { iataCode: 'RUH', name: 'King Khalid International Airport', cityCode: 'RUH', countryCode: 'SA', timeZone: 'Asia/Riyadh' },
+  { iataCode: 'IST', name: 'Istanbul Airport', cityCode: 'IST', countryCode: 'TR', timeZone: 'Europe/Istanbul' },
+  { iataCode: 'JFK', name: 'John F. Kennedy International Airport', cityCode: 'NYC', countryCode: 'US', timeZone: 'America/New_York' },
+  { iataCode: 'LAX', name: 'Los Angeles International Airport', cityCode: 'LAX', countryCode: 'US', timeZone: 'America/Los_Angeles' },
+];
