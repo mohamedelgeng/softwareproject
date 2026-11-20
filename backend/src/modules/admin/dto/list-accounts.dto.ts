@@ -4,20 +4,20 @@ import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-
 import { UserRole, UserStatus } from '../../accounts/schemas/user.schema';
 
 export class ListAccountsDto {
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
+  @ApiPropertyOptional({ type: Number, default: 1, minimum: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   page = 1;
 
-  @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({ type: Number, default: 10, minimum: 1, maximum: 10 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
-  limit = 20;
+  @Max(10)
+  limit = 10;
 
   @ApiPropertyOptional({ description: 'Search account name or email.', maxLength: 100 })
   @IsOptional()

@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import * as Joi from 'joi';
 import { HealthModule } from './health/health.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BlogModule } from './modules/blog/blog.module';
@@ -14,7 +15,6 @@ import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module';
-import { env } from 'node:process'; 
 
 @Module({
   imports: [
@@ -63,6 +63,7 @@ import { env } from 'node:process';
     HealthModule,
     AuthModule,
     AccountsModule,
+    BookingsModule,
     AdminModule,
     FlightsModule,
     HotelsModule,

@@ -30,8 +30,9 @@ From `backend/`:
 1. Install dependencies: `npm install`.
 2. Create a root `.env` from `.env.example` if one does not exist, then set `MONGODB_URI` to the team's shared Atlas connection string. Generate distinct values of at least 32 characters for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in each developer's local file.
 3. For initial setup, set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local root `.env`, then run `npm run seed:admin` once from `backend/`. The command creates the initial admin if one does not exist; it does not reset an existing account's password.
-4. Start the development server: `npm run start:dev`.
-5. Open Swagger UI at `http://localhost:3000/api/docs` and database readiness at `http://localhost:3000/api/health`.
+4. Seed the platform's country, city, currency, and airport lookup data: `npm run seed:reference-data` from `backend/`. This is safe to rerun.
+5. Start the development server: `npm run start:dev`.
+6. Open Swagger UI at `http://localhost:3000/api/docs` and database readiness at `http://localhost:3000/api/health`.
 
 Never commit `.env` or share database credentials in source files, screenshots, or public channels.
 

@@ -1,15 +1,18 @@
 import {
   ConflictException,
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { FilterQuery, Model } from 'mongoose';
+import { FilterQuery, Model, Types } from 'mongoose';
 import { RegisterDto } from './dto/register.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { User, UserDocument, UserRole, UserStatus } from './schemas/user.schema';
+import { Booking, BookingStatus, BookingType } from '../bookings/schemas/booking.schema';
+import { ReferenceDataService } from '../reference-data/reference-data.service';
 
 const scrypt = promisify(scryptCallback);
 const PASSWORD_KEY_LENGTH = 64;
@@ -27,7 +30,7 @@ export type PublicUser = {
 
 @Injectable()
 export class AccountsService {
-  constructor(@InjectModel(User.name) private readonly users: Model<User>) {}
+  constructor(@InjectModel(User.name) private readonly users: Model<User>, @InjectModel(Booking.name) private readonly bookings: Model<Booking>,private readonly reference:ReferenceDataService) {}
 
   async listForAdmin(query: {
     page?: number;
@@ -116,6 +119,28 @@ export class AccountsService {
     }
   }
 
+  async createModerator(input: { name: string; email: string; temporaryPassword: string; providerType: 'hotel' | 'airline'; providerId: string }): Promise<PublicUser> {
+    if (!Types.ObjectId.isValid(input.providerId)) throw new BadRequestException('Provider ID must be a valid identifier.');
+    const email = input.email.trim().toLowerCase();
+    try {
+      const user = await this.users.create({
+        name: input.name.trim(), email,
+        passwordHash: await this.hashPassword(input.temporaryPassword),
+        role: UserRole.MODERATOR, status: UserStatus.ACTIVE,
+        moderatorProviderType: input.providerType, moderatorProviderId: input.providerId,
+        mustChangePassword: true, termsAccepted: true, termsAcceptedAt: new Date(),
+      });
+      return this.toPublicUser(user);
+    } catch (error) {
+      if (this.isDuplicateKeyError(error)) throw new ConflictException('An account with this email already exists.');
+      throw error;
+    }
+  }
+
+  async removeUnassignedModerator(userId: string, providerType: 'hotel' | 'airline', providerId: string): Promise<void> {
+    await this.users.deleteOne({ _id: userId, role: UserRole.MODERATOR, moderatorProviderType: providerType, moderatorProviderId: providerId }).exec();
+  }
+
   async register(dto: RegisterDto): Promise<PublicUser> {
     const passwordHash = await this.hashPassword(dto.password);
     try {
@@ -152,11 +177,100 @@ export class AccountsService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto): Promise<PublicUser> {
+    if(dto.preferredCurrency){const codes=new Set((await this.reference.listCurrencies()).map(currency=>currency.code));if(!codes.has(dto.preferredCurrency.toUpperCase()))throw new BadRequestException('Choose a supported currency.');dto.preferredCurrency=dto.preferredCurrency.toUpperCase();}
     const user = await this.users
       .findByIdAndUpdate(userId, { $set: dto }, { new: true, runValidators: true })
       .exec();
     if (!user) throw new NotFoundException('Account not found.');
     return this.toPublicUser(user);
+  }
+
+  async deactivateOwnAccount(userId:string):Promise<{deactivated:true}> {
+    const today=new Date().toISOString().slice(0,10);
+    const now=new Date();
+    const [upcomingOutboundBookings,upcomingSegments]=await Promise.all([
+      this.bookings.find({userId,type:BookingType.FLIGHT,status:BookingStatus.CONFIRMED}).populate({path:'flightId',match:{arrivalAt:{$gt:now}}}).select('_id flightId').lean().exec(),
+      this.bookings.find({userId,type:BookingType.FLIGHT,status:BookingStatus.CONFIRMED,'flightSegments.arrivalAt':{$gt:now}}).select('_id').lean().exec(),
+    ]);
+    const upcomingFlightBookingIds=[...new Set([...upcomingOutboundBookings.filter((booking:any)=>booking.flightId).map((booking:any)=>String(booking._id)),...upcomingSegments.map((booking:any)=>String(booking._id))])];
+    const hasUpcoming=await this.bookings.exists({userId,status:BookingStatus.CONFIRMED,$or:[{type:BookingType.HOTEL,checkOut:{$gte:today}},{_id:{$in:upcomingFlightBookingIds}}]});
+    if(hasUpcoming)throw new ConflictException('You cannot deactivate your account while you have upcoming confirmed bookings.');
+    const result=await this.users.updateOne({_id:userId,role:UserRole.USER,status:UserStatus.ACTIVE},{$set:{status:UserStatus.DEACTIVATED},$inc:{tokenVersion:1}}).exec();
+    if(result.modifiedCount!==1)throw new ConflictException('This account cannot be deactivated.');
+    return {deactivated:true};
+  }
+
+  async setRegisteredUserStatus(
+    userId: string,
+    status: UserStatus.ACTIVE | UserStatus.SUSPENDED,
+  ): Promise<{ user: PublicUser; changed: boolean }> {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Account ID must be a valid identifier.');
+    }
+    const current = await this.users.findById(userId).exec();
+    if (!current || current.role !== UserRole.USER) {
+      throw new NotFoundException('Registered user account not found.');
+    }
+    if (current.status === UserStatus.DEACTIVATED) {
+      throw new ConflictException('A deactivated account cannot be changed here.');
+    }
+
+    if (current.status === status) {
+      return { user: this.toPublicUser(current), changed: false };
+    }
+
+    const updated = await this.users
+      .findOneAndUpdate(
+        { _id: current._id, role: UserRole.USER, status: current.status },
+        { $set: { status }, $inc: { tokenVersion: 1 } },
+        { new: true, runValidators: true },
+      )
+      .exec();
+    if (!updated) {
+      throw new ConflictException('Account status changed; reload and try again.');
+    }
+    return { user: this.toPublicUser(updated), changed: true };
+  }
+
+  async setModeratorStatus(userId: string, status: UserStatus.ACTIVE | UserStatus.SUSPENDED): Promise<{ user: PublicUser; changed: boolean }> {
+    if (!Types.ObjectId.isValid(userId)) throw new BadRequestException('Account ID must be a valid identifier.');
+    const current = await this.users.findOne({ _id: userId, role: UserRole.MODERATOR }).exec();
+    if (!current) throw new NotFoundException('Moderator account not found.');
+    if (current.status === status) return { user: this.toPublicUser(current), changed: false };
+    if (current.status === UserStatus.DEACTIVATED) throw new ConflictException('A deactivated account cannot be changed here.');
+    const updated = await this.users.findOneAndUpdate(
+      { _id: current._id, role: UserRole.MODERATOR, status: current.status },
+      { $set: { status }, $inc: { tokenVersion: 1 } }, { new: true, runValidators: true },
+    ).exec();
+    if (!updated) throw new ConflictException('Account status changed; reload and try again.');
+    return { user: this.toPublicUser(updated), changed: true };
+  }
+
+  async setTemporaryPassword(
+    userId: string,
+    temporaryPassword: string,
+  ): Promise<PublicUser> {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Account ID must be a valid identifier.');
+    }
+    const account = await this.users.findById(userId).exec();
+    if (!account || account.role === UserRole.ADMIN) {
+      throw new NotFoundException('User or moderator account not found.');
+    }
+
+    const passwordHash = await this.hashPassword(temporaryPassword);
+    const updated = await this.users
+      .findOneAndUpdate(
+        { _id: account._id, role: account.role },
+        {
+          $set: { passwordHash, mustChangePassword: true },
+          $inc: { tokenVersion: 1 },
+        },
+        { new: true, runValidators: true },
+      )
+      .exec();
+    if (!updated) throw new NotFoundException('User or moderator account not found.');
+    return this.toPublicUser(updated);
   }
 
   async recordFailedLogin(user: UserDocument): Promise<Date | null> {

@@ -1,8 +1,8 @@
-# Four-person work plan
+# Milestone work plan
 
-This is a proposed ownership plan for the Milestone 1 API and Milestone 2 frontend. The official requirements workbook and `../requirements/milestone-1-checklist.md` remain the acceptance sources. Replace Teammate 1-4 with the assigned names before the team begins.
+This work plan groups implementation by feature area. The project is currently being completed by one contributor, so all Milestone 1 requirements below are in scope for that contributor. The official requirements workbook and `../requirements/milestone-1-checklist.md` remain the acceptance sources.
 
-## Teammate 1 - Accounts, admin, and shared platform
+## Accounts, admin, and shared platform
 
 **Backend modules:** `auth`, `accounts`, `admin`, `notifications`, `reference-data`.
 
@@ -14,7 +14,7 @@ This is a proposed ownership plan for the Milestone 1 API and Milestone 2 fronte
 - Own the common country, city, currency, and reference-data seed mechanism. Teammate 2 supplies airport records and their time zones.
 - Milestone 2: build the matching account, admin, report-moderation, and notification views.
 
-## Teammate 2 - Flights and payments
+## Flights and payments
 
 **Backend modules:** `flights`, `payments`.
 
@@ -25,7 +25,7 @@ This is a proposed ownership plan for the Milestone 1 API and Milestone 2 fronte
 - Own the shared Stripe test-mode payment flow: PaymentIntents, webhook verification, payment state, policy acceptance records, and refunds. Teammate 3 integrates hotel reservations with this contract.
 - Milestone 2: build airline, flight search/details, checkout, confirmation, booking-management, and itinerary-to-flight screens.
 
-## Teammate 3 - Hotels and media uploads
+## Hotels and media uploads
 
 **Backend modules:** `hotels`, `media`.
 
@@ -36,7 +36,7 @@ This is a proposed ownership plan for the Milestone 1 API and Milestone 2 fronte
 - Own the shared image-upload service with the required JPG/PNG, size, and per-content limits. Teammates 1, 2, and 4 integrate it for provider logos, hotel images, activity images, and post images as applicable.
 - Milestone 2: build hotel pages, search, room management, booking, reviews, and itinerary-to-hotel screens.
 
-## Teammate 4 - Itineraries, blog, and shared frontend conventions
+## Itineraries, blog, and shared frontend conventions
 
 **Backend modules:** `itineraries`, `blog`.
 
