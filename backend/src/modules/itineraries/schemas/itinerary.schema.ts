@@ -24,8 +24,8 @@ export const ItineraryBudgetSchema = SchemaFactory.createForClass(ItineraryBudge
 @Schema({ _id: true })
 export class ItineraryTransport {
   @Prop({ required: true, trim: true, maxlength: 80 }) mode!: string;
-  @Prop({ required: true, uppercase: true }) fromCityCode!: string;
-  @Prop({ required: true, uppercase: true }) toCityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true }) fromCityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true }) toCityCode!: string;
   @Prop({ required: true, min: 0 }) amount!: number;
   @Prop({ required: true, uppercase: true, minlength: 3, maxlength: 3 }) currency!: string;
 }
@@ -34,7 +34,7 @@ export const ItineraryTransportSchema = SchemaFactory.createForClass(ItineraryTr
 @Schema({ _id: true })
 export class ItineraryDay {
   @Prop({ required: true, min: 1, max: 60 }) dayNumber!: number;
-  @Prop({ required: true, uppercase: true }) cityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true }) cityCode!: string;
   @Prop({ trim: true, maxlength: 2000, default: '' }) notes!: string;
   @Prop({ type: [ItineraryActivitySchema], default: [] }) activities!: ItineraryActivity[];
   @Prop({ type: [ItineraryBudgetSchema], default: [] }) budgets!: ItineraryBudget[];

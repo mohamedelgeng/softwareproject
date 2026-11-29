@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsInt, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsCityCode } from '../../reference-data/city-code';
 
 class CancellationTierDto {
   @ApiProperty() @IsInt() @Min(0) daysBeforeCheckIn!: number;
@@ -10,7 +11,7 @@ class CancellationTierDto {
 export class CreateHotelDto {
   @ApiProperty() @IsString() @MaxLength(160) name!: string;
   @ApiProperty() @IsString() @MaxLength(3000) description!: string;
-  @ApiProperty({ example: 'CAI' }) @IsString() @Matches(/^[A-Z0-9_-]{2,12}$/i) cityCode!: string;
+  @IsCityCode() cityCode!: string;
   @ApiProperty({ example: 'EG' }) @IsString() @Matches(/^[A-Z]{2}$/i) countryCode!: string;
   @ApiProperty() @IsString() @MaxLength(500) address!: string;
   @ApiProperty({ minimum: 1, maximum: 5 }) @IsInt() @Min(1) @Max(5) starClass!: number;

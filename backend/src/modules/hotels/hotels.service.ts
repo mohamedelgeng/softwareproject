@@ -15,6 +15,7 @@ import { RoomInventory } from './schemas/room-inventory.schema';
 import { HotelReview } from './schemas/hotel-review.schema';
 import { Booking, BookingStatus, BookingType } from '../bookings/schemas/booking.schema';
 import { User, UserStatus } from '../accounts/schemas/user.schema';
+import { normalizeCityCode } from '../reference-data/city-code';
 
 @Injectable()
 export class HotelsService {
@@ -23,7 +24,7 @@ export class HotelsService {
   async createHotel(dto: CreateHotelDto) {
     const city = await this.referenceData.findCityByCode(dto.cityCode);
     if (!city || city.countryCode !== dto.countryCode.toUpperCase()) throw new BadRequestException('Choose a valid seeded city and matching country.');
-    const hotel = await this.hotels.create({ ...dto, cityCode: dto.cityCode.toUpperCase(), countryCode: dto.countryCode.toUpperCase(), status: HotelStatus.ACTIVE });
+    const hotel = await this.hotels.create({ ...dto, cityCode: normalizeCityCode(dto.cityCode), countryCode: dto.countryCode.toUpperCase(), status: HotelStatus.ACTIVE });
     return this.publicHotel(hotel.toObject());
   }
 
@@ -49,7 +50,7 @@ export class HotelsService {
     if (!Object.keys(dto).length) throw new BadRequestException('Provide at least one hotel field to update.');
     if (dto.cityCode !== undefined || dto.countryCode !== undefined) {
       const current = await this.hotels.findById(hotelId).lean().exec();
-      const cityCode = dto.cityCode?.toUpperCase() ?? current?.cityCode;
+      const cityCode = dto.cityCode !== undefined ? normalizeCityCode(dto.cityCode) : current?.cityCode;
       const countryCode = dto.countryCode?.toUpperCase() ?? current?.countryCode;
       const city = cityCode ? await this.referenceData.findCityByCode(cityCode) : null;
       if (!city || city.countryCode !== countryCode) throw new BadRequestException('Choose a valid seeded city and matching country.');
@@ -205,7 +206,7 @@ export class HotelsService {
     if (!query.cityCode && !query.countryCode) throw new BadRequestException('Choose a city or country to search.');
     if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) throw new BadRequestException('Minimum price cannot exceed maximum price.');
     const hotelFilter: Record<string, unknown> = { status: HotelStatus.ACTIVE };
-    if (query.cityCode) hotelFilter.cityCode = query.cityCode.toUpperCase();
+    if (query.cityCode) hotelFilter.cityCode = normalizeCityCode(query.cityCode);
     if (query.countryCode) hotelFilter.countryCode = query.countryCode.toUpperCase();
     if (query.minRating !== undefined) hotelFilter.averageRating = { $gte: query.minRating };
     const hotels = await this.hotels.find(hotelFilter).lean().exec();
