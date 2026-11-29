@@ -15,6 +15,8 @@ import { Booking, BookingItem, BookingRefundStatus, BookingStatus, BookingType }
 import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { CreateFlightBookingDto } from './dto/create-flight-booking.dto';
 import { FLIGHT_BOOKING_VISIBLE_STATUSES } from './dto/list-bookings.dto';
+import { ReferenceDataService } from '../reference-data/reference-data.service';
+import { utcToLocalDateTime } from '../flights/local-time';
 
 @Injectable()
 export class BookingsService implements OnModuleInit, OnModuleDestroy {
@@ -29,6 +31,7 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(Airline.name) private readonly airlines: Model<Airline>,
     @InjectConnection() private readonly connection: Connection,
     private readonly notifications: NotificationsService,
+    private readonly referenceData: ReferenceDataService,
   ) {}
 
   onModuleInit() {
@@ -176,7 +179,9 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     if(!booking)throw new NotFoundException('Confirmed flight booking not found.');
     const segments=booking.flightSegments?.length?booking.flightSegments:[{flightNumber:booking.flightId?.flightNumber,departureAirportCode:booking.flightId?.departureAirportCode,arrivalAirportCode:booking.flightId?.arrivalAirportCode,departureAt:booking.flightId?.departureAt,arrivalAt:booking.flightId?.arrivalAt,cabinCategory:booking.cabinCategory}];
     const lines=[`TRAVEL PLATFORM - E-TICKET`,`Booking reference: ${booking.reference??'Pending'}`,`Booking status: ${booking.status}`,`Passengers: ${booking.flightPassengers?.length??booking.passengers??0}`,`Total paid: ${booking.amount.toFixed(2)} ${booking.currency}`,` `];
-    segments.forEach((leg:any,index:number)=>{lines.push(`${index===0?'OUTBOUND':'RETURN'}: ${leg.flightNumber}`,`${leg.departureAirportCode} to ${leg.arrivalAirportCode}`,`Departure: ${new Date(leg.departureAt).toISOString()}`,`Arrival: ${new Date(leg.arrivalAt).toISOString()}`,`Cabin: ${leg.cabinCategory}`,` `);});
+    // GEN-06: print each time in its airport's local time zone, not UTC.
+    const localTime=async(at:Date,airportCode:string)=>{const airport=await this.referenceData.findAirportByCode(airportCode);return airport?`${utcToLocalDateTime(new Date(at),airport.timeZone).replace('T',' ')} local time (${airport.timeZone})`:`${new Date(at).toISOString().slice(0,16).replace('T',' ')} UTC`;};
+    for(const [index,leg] of segments.entries()){lines.push(`${index===0?'OUTBOUND':'RETURN'}: ${leg.flightNumber}`,`${leg.departureAirportCode} to ${leg.arrivalAirportCode}`,`Departure: ${await localTime(leg.departureAt,leg.departureAirportCode)}`,`Arrival: ${await localTime(leg.arrivalAt,leg.arrivalAirportCode)}`,`Cabin: ${leg.cabinCategory}`,` `);}
     lines.push('PASSENGERS');for(const passenger of booking.flightPassengers??[])lines.push(`${passenger.fullName} | ${passenger.passengerType} | Extra bags ${passenger.extraBags}`);
     return makePdf(lines);
   }

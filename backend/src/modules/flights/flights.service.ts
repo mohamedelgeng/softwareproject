@@ -18,7 +18,7 @@ import {
   FlightStatus,
 } from './schemas/flight.schema';
 import { AirlineStatus } from './schemas/airline.schema';
-import { localDateTimeToUtc } from './local-time';
+import { localDateTimeToUtc, utcToLocalDateTime } from './local-time';
 import { BookingsService } from '../bookings/bookings.service';
 import { PaymentsService } from '../payments/payments.service';
 import { BookingRefundStatus, BookingStatus } from '../bookings/schemas/booking.schema';
@@ -164,8 +164,12 @@ export class FlightsService {
     if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
       throw new BadRequestException('Minimum price cannot exceed maximum price.');
     }
-    const departureAirport = await this.referenceData.findAirportByCode(query.departureAirportCode);
+    const [departureAirport, arrivalAirport] = await Promise.all([
+      this.referenceData.findAirportByCode(query.departureAirportCode),
+      this.referenceData.findAirportByCode(query.arrivalAirportCode),
+    ]);
     if (!departureAirport) throw new BadRequestException('Departure airport is not supported.');
+    if (!arrivalAirport) throw new BadRequestException('Arrival airport is not supported.');
     const now = new Date();
     await this.flights.updateMany(
       { status: FlightStatus.SCHEDULED, departureAt: { $lte: now } },
@@ -212,6 +216,11 @@ export class FlightsService {
         arrivalAirportCode: flight.arrivalAirportCode,
         departureAt: flight.departureAt,
         arrivalAt: flight.arrivalAt,
+        // GEN-06: times at each airport, alongside the UTC instants.
+        departureLocalDateTime: utcToLocalDateTime(flight.departureAt, departureAirport.timeZone),
+        arrivalLocalDateTime: utcToLocalDateTime(flight.arrivalAt, arrivalAirport.timeZone),
+        departureTimeZone: departureAirport.timeZone,
+        arrivalTimeZone: arrivalAirport.timeZone,
         durationMinutes: Math.round((flight.arrivalAt.getTime() - flight.departureAt.getTime()) / 60000),
         cabins,
       }];
@@ -254,6 +263,8 @@ export class FlightsService {
       arrivalAt: flight.arrivalAt,
       departureLocalTime: this.formatLocal(flight.departureAt, departureAirport.timeZone),
       arrivalLocalTime: this.formatLocal(flight.arrivalAt, arrivalAirport.timeZone),
+      departureLocalDateTime: utcToLocalDateTime(flight.departureAt, departureAirport.timeZone),
+      arrivalLocalDateTime: utcToLocalDateTime(flight.arrivalAt, arrivalAirport.timeZone),
       durationMinutes: Math.round((flight.arrivalAt.getTime() - flight.departureAt.getTime()) / 60000),
       cabins: flight.cabins.map((cabin) => ({
         category: cabin.category,

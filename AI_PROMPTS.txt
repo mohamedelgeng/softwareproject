@@ -364,3 +364,14 @@ yes start on the two bug fixes
 How the output was used:
 Used assistance to fix two bugs found while testing FLT-29: hold requests responded with 500 because a Mongoose document was spread into the response, and every ID reference field declared as type: Types.ObjectId was stored as an untyped Mixed field, so queries passing string IDs silently matched nothing. All 24 ID fields now use SchemaTypes.ObjectId, and malformed IDs return 400 instead of 500. The same test was run against the previous develop build (2 of 17 checks passed) and the fixed build (17 of 17), plus a hold-response test (16 of 16) and a regression run of the FLT-29 test; all temporary test data was deleted afterwards.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-08, GEN-06, FLT-02
+Prompt:
+do the small rule fixes FLT-08 and GEN-06
+
+How the output was used:
+Used assistance to require an extra-bag price greater than 0 (and a price before extra bags can be allowed), to add each airport's local date-time and time zone to flight search results and flight details, to print local times instead of UTC on the e-ticket PDF, and to reject unknown arrival airports in flight search. Tested end to end against the running API with temporary data that was deleted afterwards (16 of 16 checks passed).
+===============================================================
