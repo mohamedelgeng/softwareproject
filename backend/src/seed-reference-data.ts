@@ -9,7 +9,10 @@ async function seedReferenceData(): Promise<void> {
   try {
     const counts = await app.get(ReferenceDataService).seed();
     console.log(
-      `[reference-seed] Complete. Added ${counts.countries} countries, ${counts.cities} cities, ${counts.currencies} currencies, and ${counts.airports} airports.`,
+      `[reference-seed] Complete. Database now matches the official dataset: ${counts.countries} countries, ${counts.cities} cities, ${counts.airports} airports, ${counts.attractions} attractions and ${counts.currencies} currencies.`,
+    );
+    console.log(
+      `[reference-seed] Removed ${counts.removed} record(s) not in the dataset; updated ${counts.migratedRecords} hotel/itinerary record(s) that used old city codes.`,
     );
   } finally {
     await app.close();
@@ -18,7 +21,7 @@ async function seedReferenceData(): Promise<void> {
 
 void seedReferenceData().catch((error: unknown) => {
   console.error(
-    '[reference-seed] Failed. Check the database connection and try again.',
+    '[reference-seed] Failed. Check the database connection and the CSV files in backend/reference-data, then try again.',
   );
   if (error instanceof Error) console.error(error.message);
   process.exitCode = 1;

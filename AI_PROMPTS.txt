@@ -320,3 +320,14 @@ now add the audit logs endpoint
 How the output was used:
 Used assistance to add GET /api/admin/audit-logs (admin only, newest first, ten per page, filters for action, actor, target type, target ID and date range) and a createdAt index. The endpoint was tested locally against the shared database with temporary audit events that were deleted afterwards, then merged into develop through PR #4.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-12, FLT-02, ITN-21 (project description section 5.1 - official reference datasets)
+Prompt:
+i downloaded the csv files into backend/reference-data
+
+How the output was used:
+Used assistance to replace the hand-written reference seed with the official course datasets (countries, cities, airports, attractions) committed as CSV files in backend/reference-data, with validation of IDs, references and time zones. City IDs were switched from 3-letter codes to the official lowercase city_id values across the city, airport, hotel and itinerary schemas and DTOs, an attractions collection and endpoint were added, and itinerary keyword search was extended to city and country names. The seed was run on the shared database (old reference records removed, one itinerary day migrated from CAI to cairo) and the hotel and itinerary flows were tested with temporary records that were deleted afterwards.
+===============================================================
