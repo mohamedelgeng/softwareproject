@@ -8,6 +8,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { BookingsModule } from '../bookings/bookings.module';
 import { AdminAuditService } from './admin-audit.service';
 import { AdminAccountsController } from './admin-accounts.controller';
+import { AdminAuditController } from './admin-audit.controller';
 import { ContentReportsController } from './content-reports.controller';
 import { ContentReportsService } from './content-reports.service';
 import { ContentReport, ContentReportSchema } from './schemas/content-report.schema';
@@ -36,7 +37,7 @@ import {
       { name: HotelReview.name, schema: HotelReviewSchema }, { name: Itinerary.name, schema: ItinerarySchema }, { name: Hotel.name, schema: HotelSchema },
     ]),
   ],
-  controllers: [AdminAccountsController,ContentReportsController],
+  controllers: [AdminAccountsController,ContentReportsController,AdminAuditController],
   providers: [AdminAuditService,ContentReportsService],
 })
 export class AdminModule {}

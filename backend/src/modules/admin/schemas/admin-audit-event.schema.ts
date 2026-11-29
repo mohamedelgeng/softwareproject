@@ -35,3 +35,5 @@ export class AdminAuditEvent {
 }
 
 export const AdminAuditEventSchema = SchemaFactory.createForClass(AdminAuditEvent);
+// Supports the newest-first audit log listing (GEN-07).
+AdminAuditEventSchema.index({ createdAt: -1 });
