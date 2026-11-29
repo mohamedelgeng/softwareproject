@@ -331,3 +331,14 @@ i downloaded the csv files into backend/reference-data
 How the output was used:
 Used assistance to replace the hand-written reference seed with the official course datasets (countries, cities, airports, attractions) committed as CSV files in backend/reference-data, with validation of IDs, references and time zones. City IDs were switched from 3-letter codes to the official lowercase city_id values across the city, airport, hotel and itinerary schemas and DTOs, an attractions collection and endpoint were added, and itinerary keyword search was extended to city and country names. The seed was run on the shared database (old reference records removed, one itinerary day migrated from CAI to cairo) and the hotel and itinerary flows were tested with temporary records that were deleted afterwards.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-29
+Prompt:
+do the FLT-29 per-flight bookings view
+
+How the output was used:
+Used assistance to add GET /api/flights/:flightId/bookings (seats per cabin and paginated bookings for the owning airline moderator) and GET /api/flights/:flightId/passengers/export, and to fix the passenger CSV export returning 404 because string IDs were compared with untyped ObjectId fields. Tested end to end with temporary airlines, moderators, flights and bookings that were deleted afterwards. Testing also revealed two separate bugs (hold responses failing with 500, untyped ID fields in all schemas) that are recorded in the work plan for follow-up fixes.
+===============================================================
