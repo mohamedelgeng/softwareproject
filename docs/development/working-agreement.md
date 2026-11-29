@@ -1,11 +1,12 @@
-# Team working agreement
+# Working agreement
+
+This project has a single developer, who also acts as the team leader described in the project description (PR reviews, merges, milestone releases). See [`work-plan.md`](work-plan.md) for the order of work.
 
 ## Before coding
 
-1. Replace Teammate 1-4 in `team-work-plan.md` with actual names and confirm ownership.
-2. Check the shared requirements checklist and dependencies before taking a task.
-3. Agree on API payloads for cross-module work before both sides implement against assumptions.
-4. Confirm access to the shared Atlas project privately. Add each developer's current IP address to Atlas; do not broaden access to every IP.
+1. Check the requirements checklist and the requirement's dependencies before starting a task.
+2. For work that spans modules, decide the API payload first and document it in Swagger.
+3. Add your current IP address to the Atlas access list; do not open access to every IP.
 
 ## Branches and changes
 
@@ -40,7 +41,7 @@ git push -u origin feature/FLT-11-flight-search
 # open a pull request: feature/FLT-11-flight-search -> develop
 ```
 
-While a branch is open, sync it with `develop` regularly (`git pull origin develop`) so conflicts stay small. When resolving a conflict, keep both sides' work unless you have agreed otherwise with the other author. The team leader checks that a resolution removed nobody's work.
+While a branch is open, merge the latest `develop` into it regularly (`git pull origin develop`) so conflicts stay small. When resolving a conflict, check that no already-merged work is lost.
 
 ### Pull requests
 
@@ -50,11 +51,11 @@ Every pull request:
 - has a meaningful title and a description that references its requirement IDs;
 - contains only related changes;
 - includes no secrets or environment files;
-- is reviewed and approved by the team leader, with important comments resolved before merging.
+- is self-reviewed against its requirement IDs and the PR template checklist before merging.
 
 ### Milestone release
 
-At each milestone deadline, the team leader opens a pull request `develop -> main`, merges it after the checklist items are verified, and tags the result (`milestone-1`, `milestone-2`).
+At each milestone deadline, open a pull request `develop -> main`, merge it after the checklist items are verified (`main` requires an approval, so use the administrator bypass, since GitHub does not allow approving your own PR), and tag the result (`milestone-1`, `milestone-2`).
 
 ### Commit messages
 
@@ -78,8 +79,8 @@ Generated dependencies, build output, local uploads, `.env`, or secrets.
 
 1. Install the Node.js version required by `backend/package.json`.
 2. Copy the root `.env.example` to a local root `.env` if one does not exist.
-3. Add the team's Atlas URI and generate separate JWT secrets for access and refresh tokens in `.env`. For each secret, run `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` locally and paste the result into your local file. Never share those JWT secrets or commit the file.
+3. Add the Atlas connection string and generate separate JWT secrets for access and refresh tokens in `.env`. For each secret, run `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` locally and paste the result into your local file. Never share those JWT secrets or commit the file.
 4. From `backend/`, run `npm install` once, then `npm run start:dev` while working.
 5. Use `/api/docs` for the Swagger contract and `/api/health` to confirm the API and database connection.
 
-Each developer maintains their own `.env`; only the variable names belong in version control.
+The `.env` file stays local; only the variable names belong in version control (`.env.example`).
