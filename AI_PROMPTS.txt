@@ -287,3 +287,36 @@ Help me complete more of the booking administration and flight cancellation life
 How the output was used:
 Used assistance to add admin and provider booking lists, airline passenger CSV export, completed booking transitions, flight cancellation with seat release and Stripe refund status handling, and schedule-change notifications.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: All requirement areas (gap analysis against the project description and the milestone checklist)
+Prompt:
+study the whole project and tell me whats missing based on this description
+
+How the output was used:
+Used the review to compare the backend against the project description and the 104 workbook requirements. It identified the missing frontend, hard-coded reference data instead of the official datasets, the missing GET /api/admin/audit-logs endpoint, the FXRatesAPI provider mismatch, missing payment/refund/policy read endpoints, and Git workflow problems. The team used it to prioritise the remaining work.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Project description section 10 - Git and GitHub workflow
+Prompt:
+i want u to start fixing the github branches part mentuioned in the project description
+
+How the output was used:
+Used assistance to update docs/development/working-agreement.md with the main/develop model, feature/fix/refactor/docs branch prefixes, PR rules, milestone release flow and commit conventions, and to add .github/pull_request_template.md (PR #3, merged into develop). With the team leader's approval it also deleted the fully merged Implementation and feature/ACC-18-admin-seed branches, set develop as the default branch, and enabled branch protection on main (PR + 1 approval) and develop (PR required).
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-07
+Prompt:
+now add the audit logs endpoint
+
+How the output was used:
+Used assistance to add GET /api/admin/audit-logs (admin only, newest first, ten per page, filters for action, actor, target type, target ID and date range) and a createdAt index. The endpoint was tested locally against the shared database with temporary audit events that were deleted afterwards, then merged into develop through PR #4.
+===============================================================
