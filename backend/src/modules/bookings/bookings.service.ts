@@ -508,8 +508,14 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     for (let time = first; time < last; time += 86_400_000) days.push(new Date(time).toISOString().slice(0, 10));
     return days;
   }
+  /**
+   * Plain JSON shape of a booking with `id` instead of `_id`. Accepts a lean object or a
+   * Mongoose document: spreading a document directly copies its internals (including the
+   * database client), which cannot be serialised and made every hold request fail with 500.
+   */
   private toPublic(booking: Record<string, any>) {
-    const { _id, __v, ...fields } = booking;
+    const plain = typeof booking.toObject === 'function' ? booking.toObject() : booking;
+    const { _id, __v, ...fields } = plain;
     return { id: String(_id), ...fields };
   }
 }
