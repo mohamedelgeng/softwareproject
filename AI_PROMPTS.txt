@@ -335,6 +335,17 @@ Used assistance to replace the hand-written reference seed with the official cou
 Date: 2026-11-29
 Student: [enter contributing student's name]
 Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-29
+Prompt:
+do the FLT-29 per-flight bookings view
+
+How the output was used:
+Used assistance to add GET /api/flights/:flightId/bookings (seats per cabin and paginated bookings for the owning airline moderator) and GET /api/flights/:flightId/passengers/export, and to fix the passenger CSV export returning 404 because string IDs were compared with untyped ObjectId fields. Tested end to end with temporary airlines, moderators, flights and bookings that were deleted afterwards. Testing also revealed two separate bugs (hold responses failing with 500, untyped ID fields in all schemas) that are recorded in the work plan for follow-up fixes.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
 Related requirement / task: Project planning and documentation (single-developer team)
 Prompt:
 rewrite it please as a solo plan

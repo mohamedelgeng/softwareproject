@@ -1,13 +1,16 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { BookingsService } from '../bookings/bookings.service';
+import { FlightBookingsQueryDto } from '../bookings/dto/list-bookings.dto';
 import { UserRole } from '../accounts/schemas/user.schema';
 import { AuthGuard } from '../auth/auth.guard';
 import { AuthenticatedUser } from '../auth/auth.types';
@@ -23,7 +26,7 @@ import { CancelFlightDto } from './dto/cancel-flight.dto';
 @ApiTags('flights')
 @Controller('flights')
 export class FlightsController {
-  constructor(private readonly flights: FlightsService) {}
+  constructor(private readonly flights: FlightsService, private readonly bookingsService: BookingsService) {}
 
   @Get('search')
   @ApiOperation({ summary: '[FLT-11, FLT-15] Search scheduled flights' })
@@ -67,6 +70,32 @@ export class FlightsController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.flights.update(flightId, dto, actor);
+  }
+
+  @Get(':flightId/bookings')
+  @ApiCookieAuth('access_token') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.MODERATOR)
+  @ApiOperation({
+    summary: '[FLT-29] View bookings and seats remaining for an owned flight',
+    description: 'For the airline moderator who owns the flight. Returns the flight with seat count, booked, held and remaining seats per cabin, and its Confirmed, Completed and Cancelled bookings (reference, status, cabin, seats, passenger names), newest first, ten per page, with a count per status. Round-trip bookings show the cabin and seats of the segment on this flight.',
+  })
+  @ApiOkResponse({ description: 'Flight seat summary and paginated bookings.' })
+  @ApiUnauthorizedResponse({ description: 'A valid airline moderator session is required.' })
+  @ApiForbiddenResponse({ description: 'The account is not an airline moderator.' })
+  @ApiNotFoundResponse({ description: 'The flight does not exist or belongs to another airline.' })
+  bookings(@Param('flightId') flightId: string, @Query() query: FlightBookingsQueryDto, @CurrentUser() actor: AuthenticatedUser) {
+    return this.flights.bookingsForModerator(flightId, actor, query);
+  }
+
+  @Get(':flightId/passengers/export')
+  @ApiCookieAuth('access_token') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.MODERATOR)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="flight-passengers.csv"')
+  @ApiProduces('text/csv')
+  @ApiOperation({ summary: '[FLT-29] Export the passenger list of an owned flight as CSV' })
+  @ApiOkResponse({ description: 'CSV with reference, passenger, cabin, passenger type, status and booking user.' })
+  @ApiNotFoundResponse({ description: 'The flight does not exist or belongs to another airline.' })
+  exportPassengers(@Param('flightId') flightId: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.bookingsService.flightPassengerCsv(actor, flightId);
   }
 
   @Post(':flightId/cancel')
