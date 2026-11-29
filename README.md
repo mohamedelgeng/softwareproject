@@ -7,17 +7,17 @@ Milestone 1 delivers the NestJS REST API and MongoDB data layer. The Next.js fro
 ## Start here
 
 - Read [`docs/development/working-agreement.md`](docs/development/working-agreement.md) before making changes.
-- Confirm feature ownership in [`docs/development/team-work-plan.md`](docs/development/team-work-plan.md).
+- Follow the order of work in [`docs/development/work-plan.md`](docs/development/work-plan.md).
 - Use [`docs/requirements/milestone-1-checklist.md`](docs/requirements/milestone-1-checklist.md) as the acceptance checklist.
 - Follow [`docs/development/api-conventions.md`](docs/development/api-conventions.md) for backend module and API contracts.
 
 ## Repository layout
 
 - `backend/` - NestJS API and MongoDB integration.
-- `backend/src/modules/` - independent feature modules with ownership described in the team plan.
+- `backend/src/modules/` - independent feature modules, grouped into feature areas in the work plan.
 - `frontend/` - Milestone 2 application (to be added during that milestone).
 - `docs/requirements/` - requirement tracking.
-- `docs/development/` - team assignments and working conventions.
+- `docs/development/` - work plan, working agreement and API conventions.
 - `AI_PROMPTS.txt` - log of materially used AI assistance; keep entries accurate.
 - `.env.example` - environment variable names and placeholders only.
 
@@ -28,7 +28,7 @@ The official requirements workbook is the acceptance source; its linked tab is r
 From `backend/`:
 
 1. Install dependencies: `npm install`.
-2. Create a root `.env` from `.env.example` if one does not exist, then set `MONGODB_URI` to the team's shared Atlas connection string. Generate distinct values of at least 32 characters for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in each developer's local file.
+2. Create a root `.env` from `.env.example` if one does not exist, then set `MONGODB_URI` to the project's MongoDB Atlas connection string. Generate distinct values of at least 32 characters for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in your local file.
 3. For initial setup, set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local root `.env`, then run `npm run seed:admin` once from `backend/`. The command creates the initial admin if one does not exist; it does not reset an existing account's password.
 4. Seed the reference data: `npm run seed:reference-data` from `backend/`. It loads the official course datasets from `backend/reference-data/` (`countries.csv`, `cities.csv`, `airports.csv`, `attractions.csv`) and makes the database match them exactly. Supported currencies are the currencies of those countries plus the platform currency (USD). City IDs are the official lowercase `city_id` values, e.g. `cairo` or `new_york`. The command is safe to rerun; run it again whenever the CSV files change. To update the data, replace the CSV files (keep the same column headers) rather than editing code.
 5. Start the development server: `npm run start:dev`.
