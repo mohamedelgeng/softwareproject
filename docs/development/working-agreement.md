@@ -9,11 +9,70 @@
 
 ## Branches and changes
 
-- Keep `main` for stable submissions and `develop` for integration.
-- Start a short-lived feature branch from the latest `develop`, using a requirement ID, for example `feat/FLT-11-flight-search`.
-- Keep commits focused and include requirement IDs when relevant.
-- Integrate by reviewing a change against its checklist items, API contract, and module ownership before merging it into `develop`.
-- Do not commit generated dependencies, build output, local uploads, `.env`, or secrets.
+The repository has two long-lived branches:
+
+- `main` holds stable milestone releases only. Nobody commits or pushes to it directly.
+- `develop` is the integration branch for completed work. Every feature reaches it through a pull request.
+
+All other branches are short-lived and created from the latest `develop`:
+
+| Prefix | Use | Example |
+|---|---|---|
+| `feature/<requirement-id>-<description>` | New functionality | `feature/FLT-11-flight-search` |
+| `fix/<requirement-id>-<description>` | Bug fixes | `fix/FLT-22-seat-hold-race-condition` |
+| `refactor/<description>` | Restructuring with no behavior change | `refactor/payments-refund-logic` |
+| `docs/<description>` | Documentation only | `docs/git-workflow` |
+
+Each branch holds one coherent unit of work. Delete it after its pull request is merged.
+
+### Daily flow
+
+```bash
+git checkout develop
+git pull origin develop
+git checkout -b feature/FLT-11-flight-search
+
+# implement, then commit in small focused steps
+git add <files>
+git commit -m "feat(flights): implement search"
+
+git push -u origin feature/FLT-11-flight-search
+# open a pull request: feature/FLT-11-flight-search -> develop
+```
+
+While a branch is open, sync it with `develop` regularly (`git pull origin develop`) so conflicts stay small. When resolving a conflict, keep both sides' work unless you have agreed otherwise with the other author. The team leader checks that a resolution removed nobody's work.
+
+### Pull requests
+
+Every pull request:
+
+- targets `develop` (only the milestone release PR targets `main`);
+- has a meaningful title and a description that references its requirement IDs;
+- contains only related changes;
+- includes no secrets or environment files;
+- is reviewed and approved by the team leader, with important comments resolved before merging.
+
+### Milestone release
+
+At each milestone deadline, the team leader opens a pull request `develop -> main`, merges it after the checklist items are verified, and tags the result (`milestone-1`, `milestone-2`).
+
+### Commit messages
+
+Use Conventional Commits with the module as the scope, and put requirement IDs in the body or the PR:
+
+```
+feat(auth): implement registration
+feat(flights): add round-trip search
+fix(hotels): prevent double booking
+refactor(payments): simplify refund logic
+docs(api): document booking endpoints
+```
+
+Do not use vague messages such as `update`, `changes`, `final`, `fix`, or `lst`.
+
+### Never commit
+
+Generated dependencies, build output, local uploads, `.env`, or secrets.
 
 ## Local setup
 
