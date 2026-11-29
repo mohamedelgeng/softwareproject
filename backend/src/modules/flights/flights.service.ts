@@ -21,7 +21,7 @@ import { AirlineStatus } from './schemas/airline.schema';
 import { localDateTimeToUtc } from './local-time';
 import { BookingsService } from '../bookings/bookings.service';
 import { PaymentsService } from '../payments/payments.service';
-import { BookingRefundStatus } from '../bookings/schemas/booking.schema';
+import { BookingRefundStatus, BookingStatus } from '../bookings/schemas/booking.schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/schemas/notification.schema';
 
@@ -262,6 +262,45 @@ export class FlightsService {
         freeBaggageBags: cabin.freeBaggageBags,
         maxBagWeightKg: cabin.maxBagWeightKg,
       })),
+    };
+  }
+
+  /**
+   * FLT-29: an airline moderator's view of one of their flights (any status), with seat
+   * counts per cabin and the flight's bookings. Other airlines' flights look like 404s.
+   */
+  async bookingsForModerator(flightId: string, actor: AuthenticatedUser, query: { page: number; limit: number; status?: BookingStatus }) {
+    const airline = await this.airlines.requireModeratorAirline(actor);
+    if (!Types.ObjectId.isValid(flightId)) throw new NotFoundException('Flight not found for this airline.');
+    const flight = await this.flights.findOne({ _id: flightId, airlineId: airline._id }).lean().exec();
+    if (!flight) throw new NotFoundException('Flight not found for this airline.');
+    const [departureAirport, arrivalAirport, bookings] = await Promise.all([
+      this.referenceData.findAirportByCode(flight.departureAirportCode),
+      this.referenceData.findAirportByCode(flight.arrivalAirportCode),
+      this.bookings.listForFlight(flightId, query.page, query.limit, query.status),
+    ]);
+    // A Scheduled flight whose departure time has passed is reported as Departed (FLT-30).
+    const status = flight.status === FlightStatus.SCHEDULED && flight.departureAt <= new Date() ? FlightStatus.DEPARTED : flight.status;
+    return {
+      flight: {
+        id: flight._id.toString(),
+        flightNumber: flight.flightNumber,
+        status,
+        departureAirportCode: flight.departureAirportCode,
+        arrivalAirportCode: flight.arrivalAirportCode,
+        departureAt: flight.departureAt,
+        arrivalAt: flight.arrivalAt,
+        departureLocalTime: departureAirport ? this.formatLocal(flight.departureAt, departureAirport.timeZone) : null,
+        arrivalLocalTime: arrivalAirport ? this.formatLocal(flight.arrivalAt, arrivalAirport.timeZone) : null,
+        cabins: flight.cabins.map((cabin) => ({
+          category: cabin.category,
+          seatCount: cabin.seatCount,
+          bookedSeats: cabin.bookedSeats,
+          heldSeats: cabin.heldSeats,
+          seatsRemaining: cabin.seatCount - cabin.bookedSeats - cabin.heldSeats,
+        })),
+      },
+      bookings,
     };
   }
 
