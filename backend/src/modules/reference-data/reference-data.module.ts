@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ReferenceDataController } from './reference-data.controller';
 import { ReferenceDataService } from './reference-data.service';
 import { Airport, AirportSchema } from './schemas/airport.schema';
+import { Attraction, AttractionSchema } from './schemas/attraction.schema';
 import { City, CitySchema } from './schemas/city.schema';
 import { Country, CountrySchema } from './schemas/country.schema';
 import { Currency, CurrencySchema } from './schemas/currency.schema';
@@ -18,6 +19,7 @@ import { ConfigModule } from '@nestjs/config';
       { name: City.name, schema: CitySchema },
       { name: Currency.name, schema: CurrencySchema },
       { name: Airport.name, schema: AirportSchema },
+      { name: Attraction.name, schema: AttractionSchema },
       { name: FxRateCache.name, schema: FxRateCacheSchema },
     ]),
   ],

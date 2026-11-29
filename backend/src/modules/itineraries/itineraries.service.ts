@@ -7,6 +7,7 @@ import { Itinerary, ItineraryDay, ItineraryVisibility } from './schemas/itinerar
 import { ExchangeRatesService } from '../reference-data/exchange-rates.service';
 import { HotelsService } from '../hotels/hotels.service';
 import { FlightsService } from '../flights/flights.service';
+import { normalizeCityCode } from '../reference-data/city-code';
 
 @Injectable()
 export class ItinerariesService {
@@ -49,13 +50,13 @@ export class ItinerariesService {
 
   async addDay(userId: string, id: string, input: { cityCode: string; notes?: string }) {
     const doc = await this.owned(userId, id); if (doc.days.length >= 60) throw new BadRequestException('An itinerary can have at most 60 days.');
-    const cityCode = input.cityCode.toUpperCase(); if (!await this.reference.findCityByCode(cityCode)) throw new BadRequestException('Choose a city from the supported city list.');
+    const cityCode = normalizeCityCode(input.cityCode); if (!await this.reference.findCityByCode(cityCode)) throw new BadRequestException('Choose a city from the supported city list.');
     doc.days.push({ dayNumber: doc.days.length + 1, cityCode, notes: input.notes?.trim() ?? '', activities: [], budgets: [], transports: [] } as unknown as ItineraryDay);
     await doc.save(); return doc.days[doc.days.length - 1];
   }
   async updateDay(userId: string, id: string, dayId: string, patch: { cityCode?: string; notes?: string }) {
     const doc = await this.owned(userId, id); const day = (doc.days as any).id(dayId); if (!day) throw new NotFoundException('Itinerary day not found.');
-    if (patch.cityCode !== undefined) { const code = patch.cityCode.toUpperCase(); if (!await this.reference.findCityByCode(code)) throw new BadRequestException('Choose a city from the supported city list.'); day.cityCode = code; }
+    if (patch.cityCode !== undefined) { const code = normalizeCityCode(patch.cityCode); if (!await this.reference.findCityByCode(code)) throw new BadRequestException('Choose a city from the supported city list.'); day.cityCode = code; }
     if (patch.notes !== undefined) day.notes = patch.notes.trim(); await doc.save(); return day;
   }
   async deleteDay(userId: string, id: string, dayId: string) {
@@ -81,7 +82,7 @@ export class ItinerariesService {
     } else {
       if (!item.mode?.trim() || !Number.isFinite(item.amount) || item.amount < 0 || !item.currency || !await this.reference.findCityByCode(item.fromCityCode) || !await this.reference.findCityByCode(item.toCityCode)) throw new BadRequestException('Provide a valid transport mode, city pair, amount and currency.');
       await this.assertCurrency(item.currency);
-      (day.transports as any).push({ mode: item.mode.trim(), fromCityCode: item.fromCityCode.toUpperCase(), toCityCode: item.toCityCode.toUpperCase(), amount: item.amount, currency: item.currency.toUpperCase() });
+      (day.transports as any).push({ mode: item.mode.trim(), fromCityCode: normalizeCityCode(item.fromCityCode), toCityCode: normalizeCityCode(item.toCityCode), amount: item.amount, currency: item.currency.toUpperCase() });
     }
     await doc.save(); return doc.toObject();
   }
@@ -100,8 +101,16 @@ export class ItinerariesService {
   }
   async search(q: { keyword?: string; minDays?: number; maxDays?: number; countryCode?: string; cityCode?: string; page?: number; limit?: number }) {
     const page = q.page ?? 1, limit = q.limit ?? 10; const query: any = { visibility: ItineraryVisibility.PUBLIC, hidden: false, days: { $exists: true } };
-    if (q.countryCode) query.countryCodes = q.countryCode.toUpperCase(); if (q.cityCode) query['days.cityCode'] = q.cityCode.toUpperCase();
-    if (q.keyword?.trim()) { const regex = new RegExp(q.keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); query.$or = [{ title: regex }, { countryCodes: regex }, { 'days.cityCode': regex }]; }
+    if (q.countryCode) query.countryCodes = q.countryCode.toUpperCase(); if (q.cityCode) query['days.cityCode'] = normalizeCityCode(q.cityCode);
+    if (q.keyword?.trim()) {
+      const regex = new RegExp(q.keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      // Match city and country names too (e.g. "New York" -> new_york, "Egypt" -> EG), not only stored codes.
+      const [cityCodes, countryCodes] = await Promise.all([
+        this.reference.cityCodesMatchingName(q.keyword),
+        this.reference.listCountries().then((countries) => countries.filter((c) => regex.test(c.name)).map((c) => c.code)),
+      ]);
+      query.$or = [{ title: regex }, { countryCodes: regex }, { 'days.cityCode': regex }, { countryCodes: { $in: countryCodes } }, { 'days.cityCode': { $in: cityCodes } }];
+    }
     const docs = await this.itineraries.find(query).populate('ownerId', 'name createdAt status').sort({ updatedAt: -1 }).lean().exec();
     const items = docs.filter((d:any) => d.ownerId?.status !== 'deactivated' && (q.minDays === undefined || d.days.length >= q.minDays) && (q.maxDays === undefined || d.days.length <= q.maxDays)).map((d:any) => ({ ...this.present(d), author: d.ownerId }));
     return { items: items.slice((page-1)*limit,page*limit), page, limit, totalItems: items.length, totalPages: Math.ceil(items.length/limit) };

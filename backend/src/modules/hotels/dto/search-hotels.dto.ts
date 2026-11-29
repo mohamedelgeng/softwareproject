@@ -1,9 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsInt, IsOptional, IsString, Max, Min, Length } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsCityCode } from '../../reference-data/city-code';
 
 export class SearchHotelsDto {
-  @ApiProperty({ required: false }) @IsOptional() @IsString() @Length(3, 3) cityCode?: string;
+  @IsCityCode({ optional: true }) cityCode?: string;
   @ApiProperty({ required: false, example: 'EG' }) @IsOptional() @IsString() @Length(2, 2) countryCode?: string;
   @ApiProperty({ example: '2027-05-10' }) @IsDateString() checkIn!: string;
   @ApiProperty({ example: '2027-05-13' }) @IsDateString() checkOut!: string;

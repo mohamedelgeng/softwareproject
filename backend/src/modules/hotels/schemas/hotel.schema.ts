@@ -8,7 +8,7 @@ export enum HotelStatus { ACTIVE = 'active', DEACTIVATED = 'deactivated' }
 export class Hotel {
   @Prop({ required: true, trim: true, maxlength: 160 }) name!: string;
   @Prop({ required: true, trim: true, maxlength: 3000 }) description!: string;
-  @Prop({ required: true, uppercase: true, index: true }) cityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true, index: true }) cityCode!: string;
   @Prop({ required: true, uppercase: true }) countryCode!: string;
   @Prop({ required: true, trim: true, maxlength: 500 }) address!: string;
   @Prop({ required: true, min: 1, max: 5 }) starClass!: number;
