@@ -200,7 +200,7 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
 
   async flightPassengerCsv(actor:AuthenticatedUser,flightId:string) {
     if(actor.role!==UserRole.MODERATOR||actor.moderatorProviderType!=='airline'||!actor.moderatorProviderId)throw new ForbiddenException('An airline moderator account is required.');
-    // ID fields are untyped in the schemas, so compare as ObjectIds: string IDs would silently match nothing.
+    // Validate first so a malformed ID is a 404 for this endpoint rather than a cast error.
     if(!Types.ObjectId.isValid(flightId)||!Types.ObjectId.isValid(actor.moderatorProviderId))throw new NotFoundException('Flight not found for this airline.');
     const flightObjectId=new Types.ObjectId(flightId);
     const flight=await this.flights.findOne({_id:flightObjectId,airlineId:new Types.ObjectId(actor.moderatorProviderId)}).lean();if(!flight)throw new NotFoundException('Flight not found for this airline.');

@@ -25,8 +25,8 @@ Every area belongs to the same developer. The grouping is kept because it matche
 
 Fix these before building the screens that depend on them, so frontend work is not done against known bugs.
 
-1. **Hold responses return 500** (`FLT-22`, `HTL-18`). Holds are saved, but serialising the response fails, so the client never receives the booking ID. Blocks checkout.
-2. **ID reference fields are untyped** (`type: Types.ObjectId` resolves to `Mixed`). Queries that pass an ID as a string silently match nothing. Fix the schemas, then retest review edit/delete, blog author pages and comments, and hotel room status.
+1. ~~**Hold responses return 500** (`FLT-22`, `HTL-18`).~~ Fixed on branch `fix/FLT-22-hold-response-500`: holds now return 201 with the booking ID.
+2. ~~**ID reference fields are untyped** (`type: Types.ObjectId` resolves to `Mixed`).~~ Fixed on branch `fix/GEN-13-objectid-schema-types`: all 24 ID fields are typed, which repaired comments, author pages, reviews, room status references, date blocking, deactivation checks, schedule-change notifications and flight cancellation.
 3. **FXRatesAPI** (`ITN-18`, description §6.5). Switch the exchange-rate provider to fxratesapi.com with the access token in `.env`.
 4. **Small rule fixes:** extra-bag price must be greater than 0 (`FLT-08`); local times on flight search results and the e-ticket (`GEN-06`).
 5. **Verification:** walk each requirement through Swagger and tick it in the checklist only once its acceptance behaviour is confirmed.
