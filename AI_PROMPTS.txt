@@ -331,3 +331,14 @@ i downloaded the csv files into backend/reference-data
 How the output was used:
 Used assistance to replace the hand-written reference seed with the official course datasets (countries, cities, airports, attractions) committed as CSV files in backend/reference-data, with validation of IDs, references and time zones. City IDs were switched from 3-letter codes to the official lowercase city_id values across the city, airport, hotel and itinerary schemas and DTOs, an attractions collection and endpoint were added, and itinerary keyword search was extended to city and country names. The seed was run on the shared database (old reference records removed, one itinerary day migrated from CAI to cairo) and the hotel and itinerary flows were tested with temporary records that were deleted afterwards.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Project planning and documentation (single-developer team)
+Prompt:
+rewrite it please as a solo plan
+
+How the output was used:
+Used assistance to replace the four-person team work plan with a single-developer work plan (deadlines, feature areas mapped to modules and requirement IDs, remaining backend fixes, Milestone 2 order, and how the PR and release workflow applies when working alone), and to remove team wording from the working agreement, API conventions and README.
+===============================================================
