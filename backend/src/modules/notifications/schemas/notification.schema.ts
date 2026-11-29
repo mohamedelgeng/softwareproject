@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { SchemaTypes, Types } from 'mongoose';
 
 export enum NotificationType {
   BOOKING_CONFIRMED = 'booking_confirmed',
@@ -14,7 +14,7 @@ export enum NotificationType {
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'notifications' })
 export class Notification {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', required: true, index: true })
   recipientUserId!: Types.ObjectId;
 
   @Prop({ required: true, enum: NotificationType, index: true })

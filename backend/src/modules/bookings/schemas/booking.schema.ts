@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { SchemaTypes, Types } from 'mongoose';
 
 export enum BookingType { FLIGHT = 'flight', HOTEL = 'hotel' }
 export enum BookingStatus { PENDING_PAYMENT = 'Pending Payment', CONFIRMED = 'Confirmed', COMPLETED = 'Completed', CANCELLED = 'Cancelled', EXPIRED = 'Expired' }
@@ -7,7 +7,7 @@ export enum BookingRefundStatus { PENDING = 'Pending', REFUNDED = 'Refunded', FA
 
 @Schema({ _id: false })
 export class BookingItem {
-  @Prop({ type: Types.ObjectId, required: true }) roomId!: Types.ObjectId;
+  @Prop({ type: SchemaTypes.ObjectId, required: true }) roomId!: Types.ObjectId;
   @Prop({ required: true, min: 1 }) rooms!: number;
   @Prop({ required: true, min: 0 }) adults!: number;
   @Prop({ required: true, min: 0 }) children!: number;
@@ -30,8 +30,8 @@ const FlightPassengerSchema = SchemaFactory.createForClass(FlightPassenger);
 
 @Schema({ _id:false })
 export class BookingFlightSegment {
-  @Prop({type:Types.ObjectId,ref:'Flight',required:true}) flightId!:Types.ObjectId;
-  @Prop({required:true}) airlineId!:Types.ObjectId;
+  @Prop({type: SchemaTypes.ObjectId,ref:'Flight',required:true}) flightId!:Types.ObjectId;
+  @Prop({type: SchemaTypes.ObjectId,ref:'Airline',required:true}) airlineId!:Types.ObjectId;
   @Prop({required:true}) cabinCategory!:string;
   @Prop({required:true,min:0}) seats!:number;
   @Prop({required:true,min:0}) amount!:number;
@@ -49,11 +49,11 @@ const BookingFlightSegmentSchema=SchemaFactory.createForClass(BookingFlightSegme
 
 @Schema({ timestamps: true, collection: 'bookings' })
 export class Booking {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true }) userId!: Types.ObjectId;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', required: true, index: true }) userId!: Types.ObjectId;
   @Prop({ required: true, enum: BookingType, index: true }) type!: BookingType;
   @Prop({ required: true, enum: BookingStatus, default: BookingStatus.PENDING_PAYMENT, index: true }) status!: BookingStatus;
-  @Prop({ type: Types.ObjectId, ref: 'Hotel', default: null, index: true }) hotelId!: Types.ObjectId | null;
-  @Prop({ type: Types.ObjectId, ref: 'Flight', default: null, index: true }) flightId!: Types.ObjectId | null;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Hotel', default: null, index: true }) hotelId!: Types.ObjectId | null;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Flight', default: null, index: true }) flightId!: Types.ObjectId | null;
   @Prop({ type:[BookingFlightSegmentSchema], default:[] }) flightSegments!:BookingFlightSegment[];
   @Prop({ type: [BookingItemSchema], default: [] }) items!: BookingItem[];
   @Prop({ type: String, default: null }) cabinCategory!: string | null;

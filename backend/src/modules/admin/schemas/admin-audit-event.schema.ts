@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { SchemaTypes, Types } from 'mongoose';
 
 export enum AdminAuditAction {
   USER_SUSPENDED = 'user_suspended',
@@ -18,10 +18,10 @@ export enum AdminAuditAction {
   collection: 'admin_audit_events',
 })
 export class AdminAuditEvent {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', required: true, index: true })
   actorUserId!: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', default: null, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'User', default: null, index: true })
   targetUserId!: Types.ObjectId | null;
 
   @Prop({ type: String, default: 'user' })

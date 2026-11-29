@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { SchemaTypes, Types } from 'mongoose';
 
 export enum CabinCategory {
   ECONOMY = 'Economy',
@@ -42,7 +42,7 @@ const FlightCabinSchema = SchemaFactory.createForClass(FlightCabin);
 
 @Schema({ timestamps: true, collection: 'flights' })
 export class Flight {
-  @Prop({ type: Types.ObjectId, ref: 'Airline', required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Airline', required: true, index: true })
   airlineId!: Types.ObjectId;
 
   @Prop({ required: true, trim: true, uppercase: true, maxlength: 12 })

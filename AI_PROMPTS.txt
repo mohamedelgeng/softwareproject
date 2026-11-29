@@ -353,3 +353,14 @@ rewrite it please as a solo plan
 How the output was used:
 Used assistance to replace the four-person team work plan with a single-developer work plan (deadlines, feature areas mapped to modules and requirement IDs, remaining backend fixes, Milestone 2 order, and how the PR and release workflow applies when working alone), and to remove team wording from the working agreement, API conventions and README.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-22, HTL-18, GEN-13 (and the features they unblocked: ACC-12, FLT-05, FLT-06, HTL-06, HTL-08, HTL-23, BLG-02, BLG-07, BLG-12)
+Prompt:
+yes start on the two bug fixes
+
+How the output was used:
+Used assistance to fix two bugs found while testing FLT-29: hold requests responded with 500 because a Mongoose document was spread into the response, and every ID reference field declared as type: Types.ObjectId was stored as an untyped Mixed field, so queries passing string IDs silently matched nothing. All 24 ID fields now use SchemaTypes.ObjectId, and malformed IDs return 400 instead of 500. The same test was run against the previous develop build (2 of 17 checks passed) and the fixed build (17 of 17), plus a hold-response test (16 of 16) and a regression run of the FLT-29 test; all temporary test data was deleted afterwards.
+===============================================================

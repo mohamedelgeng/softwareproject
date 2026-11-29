@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 
 @Schema({ _id: true })
 export class ItineraryActivity {
@@ -45,13 +45,13 @@ export const ItineraryDaySchema = SchemaFactory.createForClass(ItineraryDay);
 export enum ItineraryVisibility { PRIVATE = 'private', PUBLIC = 'public' }
 @Schema({ timestamps: true, collection: 'itineraries' })
 export class Itinerary {
-  @Prop({ required: true, index: true, type: Types.ObjectId }) ownerId!: Types.ObjectId;
+  @Prop({ required: true, index: true, type: SchemaTypes.ObjectId }) ownerId!: Types.ObjectId;
   @Prop({ required: true, trim: true, maxlength: 100, index: 'text' }) title!: string;
   @Prop({ type: [String], required: true, validate: (v: string[]) => v.length > 0 }) countryCodes!: string[];
   @Prop({ required: true, type: Date, index: true }) startDate!: Date;
   @Prop({ required: true, enum: ItineraryVisibility, default: ItineraryVisibility.PRIVATE, index: true }) visibility!: ItineraryVisibility;
   @Prop({ type: [ItineraryDaySchema], default: [] }) days!: ItineraryDay[];
-  @Prop({ type: Types.ObjectId, default: null }) clonedFrom!: Types.ObjectId | null;
+  @Prop({ type: SchemaTypes.ObjectId, default: null }) clonedFrom!: Types.ObjectId | null;
   @Prop({ type: String, default: null }) creditedAuthorName!: string | null;
   @Prop({ default: false, index: true }) hidden!: boolean;
 }
