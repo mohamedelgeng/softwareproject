@@ -2,7 +2,7 @@
 
 Software Project I - Winter 2026.
 
-Milestone 1 delivers the NestJS REST API and MongoDB data layer. The Next.js frontend and API integration belong to Milestone 2.
+Milestone 1 delivered the NestJS REST API and MongoDB data layer. Milestone 2 adds the Next.js frontend in `frontend/`, integrated with the backend.
 
 ## Start here
 
@@ -15,7 +15,7 @@ Milestone 1 delivers the NestJS REST API and MongoDB data layer. The Next.js fro
 
 - `backend/` - NestJS API and MongoDB integration.
 - `backend/src/modules/` - independent feature modules, grouped into feature areas in the work plan.
-- `frontend/` - Milestone 2 application (to be added during that milestone).
+- `frontend/` - Next.js application (Milestone 2); see [`frontend/README.md`](frontend/README.md).
 - `docs/requirements/` - requirement tracking.
 - `docs/development/` - work plan, working agreement and API conventions.
 - `AI_PROMPTS.txt` - log of materially used AI assistance; keep entries accurate.
@@ -35,6 +35,20 @@ From `backend/`:
 6. Open Swagger UI at `http://localhost:3000/api/docs` and database readiness at `http://localhost:3000/api/health`.
 
 Never commit `.env` or share database credentials in source files, screenshots, or public channels.
+
+### Payments and exchange rates
+
+- **Stripe (test mode):** set `STRIPE_SECRET_KEY` (an `sk_test_` key). Locally, Stripe cannot reach `localhost`, so run the Stripe CLI: `stripe login`, then `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,refund.updated,refund.failed --forward-to localhost:3000/api/payments/webhook`, and put the `whsec_` secret it prints in `STRIPE_WEBHOOK_SECRET`. Keep `stripe listen` running while testing payments.
+- **FXRatesAPI:** set `FXRATES_API_KEY` and `FXRATES_API_BASE_URL=https://api.fxratesapi.com/latest?base={base}&api_key={key}` (the backend fills in `{base}` and `{key}`).
+
+## Frontend setup
+
+From `frontend/` (with the backend running on port 3000):
+
+1. Install dependencies: `npm install`.
+2. Start the development server: `npm run dev`, then open `http://localhost:3001`.
+
+The frontend forwards `/api/*` to the backend, so no extra configuration is needed locally. On Windows PowerShell, if `npm` is blocked by the execution policy, use `npm.cmd`. See [`frontend/README.md`](frontend/README.md) for the architecture and rendering choices.
 
 ## Git workflow
 

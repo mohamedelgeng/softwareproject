@@ -37,7 +37,7 @@ A suggested sequence for the twelve days before the deadline. Each step ends wit
 
 | Step | Work | Requirements |
 |---|---|---|
-| 1 | Backend fixes above; Next.js app scaffold, layout and navigation, API client with cookies, login/register/logout, `/auth/me`, route protection and return-to-action | `ACC-01` to `ACC-10`, `ACC-19`, `GEN-14` |
+| 1 | Next.js app scaffold, layout and navigation, API client with cookies, login/register/logout, `/auth/me`, route protection and return-to-action | `ACC-01` to `ACC-10`, `ACC-19`, `GEN-14` |
 | 2 | Flight search, details, passenger entry, summary, policy acceptance, Stripe Elements checkout, confirmation, e-ticket, my bookings, cancellation | `FLT-11` to `FLT-26`, `PAY-*` |
 | 3 | Hotel search, details and rooms, multi-room booking, reservations, cancellation, reviews | `HTL-02`, `HTL-11` to `HTL-24` |
 | 4 | Itinerary list and editor (days, activities, budgets, transport), budget summary in the preferred currency, visibility, public search, clone, hotel/flight search from an itinerary | `ITN-*` |
@@ -46,6 +46,8 @@ A suggested sequence for the twelve days before the deadline. Each step ends wit
 | 7 | Admin: accounts, moderators, providers, bookings, reports, audit log; notifications bell | `ACC-13` to `ACC-17`, `GEN-01`, `GEN-07`, `GEN-10` |
 | 8 | Polish: field errors, confirmations, empty and loading states, responsive layout, consistent styling; record rendering choices (description §9) | `GEN-02` to `GEN-05`, `GEN-14` to `GEN-17` |
 | 9 | Final README, `AI_PROMPTS.txt`, checklist; release `develop` → `main` and tag `milestone-2` | Deliverables §13.2 |
+
+Step 1 status: done on branch `feature/ACC-10-frontend-foundation` (app scaffold, layout and navigation, same-origin API client, login/register/logout, account page, forced password change, role home pages, route protection with return-to-page). The backend config fixes from the list above are separate.
 
 ## Working alone: what changes
 

@@ -1,0 +1,34 @@
+# Frontend (Next.js)
+
+Next.js 16 (App Router, TypeScript, Tailwind CSS) frontend for the travel platform. It talks only to the NestJS backend in `../backend`.
+
+## Run it
+
+1. Start the backend first (`npm run start:dev` in `backend/`, port 3000).
+2. In `frontend/`: `npm install`, then `npm run dev`. The app runs at http://localhost:3001.
+3. Optional: copy `.env.example` to `.env.local` and set `BACKEND_URL` if the backend is not at `http://localhost:3000`.
+
+On Windows PowerShell, if `npm` is blocked by the script execution policy, use `npm.cmd run dev`.
+
+Other scripts: `npm run build` (production build), `npm start` (serve the build on port 3001), `npm run lint`, `npm run typecheck`.
+
+## How it is put together
+
+- **Same-origin API.** `next.config.ts` forwards `/api/*` and `/uploads/*` to the backend, so the browser sees one site. The backend's httpOnly session cookies are first-party and never readable by scripts (ACC-19).
+- **Sessions.** `src/proxy.ts` runs before page requests: it renews an expired access token from the refresh token, and sends signed-out visitors on protected pages to `/login?next=…` so they return afterwards (ACC-10).
+- **Authorization.** Protected pages call `requireUser()` (`src/lib/server/session.ts`), which checks the session and role on the server. The backend still enforces every rule (GEN-13).
+- **Browser calls.** `src/lib/api.ts` calls the backend through `/api`, retries once after renewing an expired session, and maps validation messages to form fields (GEN-02).
+- **UI.** Shared components in `src/components/ui` and the colour tokens in `src/app/globals.css` keep pages consistent (GEN-17).
+
+## Rendering choices (project description §9)
+
+`cacheComponents` is turned off, so the classic model applies:
+
+| Page | Strategy | Why |
+|---|---|---|
+| `/` home, `/forbidden` | Static | Same for everyone; prerendered at build time. |
+| `/login`, `/register` | Dynamic SSR | Read `?next=` and notice parameters per request. |
+| `/account`, `/account/password`, `/admin`, `/moderator` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
+| Header (signed-in state) | Client component | Loaded in the browser so the shared layout stays static and public pages can be prerendered. |
+
+Later pages follow the table in the project description: ISR for published blog posts, author pages and public itineraries; dynamic SSR for searches, booking pages and dashboards; client components for likes, comments and editors.
