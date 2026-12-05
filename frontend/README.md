@@ -18,7 +18,7 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 - **Sessions.** `src/proxy.ts` runs before page requests: it renews an expired access token from the refresh token, and sends signed-out visitors on protected pages to `/login?next=…` so they return afterwards (ACC-10).
 - **Authorization.** Protected pages call `requireUser()` (`src/lib/server/session.ts`), which checks the session and role on the server. The backend still enforces every rule (GEN-13).
 - **Browser calls.** `src/lib/api.ts` calls the backend through `/api`, retries once after renewing an expired session, and maps validation messages to form fields (GEN-02).
-- **UI.** Shared components in `src/components/ui` and the colour tokens in `src/app/globals.css` keep pages consistent (GEN-17).
+- **UI.** Shared components in `src/components/ui` and the colour tokens in `src/app/globals.css` keep pages consistent (GEN-17). Every token has a light and a dark value, chosen to meet WCAG AA contrast; the dark theme follows the operating system or browser setting.
 
 ## Rendering choices (project description §9)
 

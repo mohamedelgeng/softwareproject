@@ -1,6 +1,9 @@
-import { ButtonLink } from "@/components/ui/button";
+import { HeroActions } from "./hero-actions";
 
-/** Static page: it reads no request data, so Next.js prerenders it at build time. */
+/**
+ * Static page: it reads no request data, so Next.js prerenders it at build time.
+ * Only the banner buttons depend on the visitor, and they render in the browser.
+ */
 export default function HomePage() {
   const features = [
     { title: "Flights", text: "Search one-way and round trips, compare cabins and prices, and book with secure payment." },
@@ -11,19 +14,12 @@ export default function HomePage() {
 
   return (
     <div className="space-y-12">
-      <section className="rounded-2xl bg-brand px-6 py-14 text-white sm:px-12">
+      <section className="rounded-2xl bg-hero px-6 py-14 text-white sm:px-12">
         <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Plan, book and share your trips in one place.</h1>
         <p className="mt-4 max-w-xl text-white/85">
           Flights, hotels, day-by-day itineraries with budgets, and a community of travellers sharing what they found.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/register" className="bg-white text-brand hover:bg-white/90">
-            Create a free account
-          </ButtonLink>
-          <ButtonLink href="/login" variant="ghost" className="text-white hover:bg-white/10">
-            Sign in
-          </ButtonLink>
-        </div>
+        <HeroActions />
       </section>
 
       <section aria-labelledby="features" className="space-y-4">
