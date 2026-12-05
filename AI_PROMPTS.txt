@@ -386,3 +386,14 @@ yes start the frontend
 How the output was used:
 Used assistance to create the Next.js 16 frontend after reading the version's bundled documentation: Cache Components turned off so the classic static/ISR vs dynamic SSR model from project description section 9 applies, a same-origin /api proxy to the NestJS backend so the httpOnly session cookies are first-party, a proxy.ts that renews expired access tokens and redirects signed-out visitors with a return path, server-side requireUser() checks, a browser API client that maps validation messages to form fields, shared UI components and colour tokens, and the login, registration, account (profile, password, deactivation with confirmation), forced password change, admin and moderator home pages. The backend session cookies were made site-wide so the Next.js server receives them on page requests, and the public user now includes the moderator's provider. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend; test accounts were deleted afterwards.
 ===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, PAY-01, PAY-02, PAY-03, GEN-04, GEN-05, GEN-06 (Milestone 2, step 2)
+Prompt:
+i added the publishable key, start step 2
+
+How the output was used:
+Used assistance to build the flight booking flow in the Next.js frontend: server-rendered search with one-way and round-trip results, passenger counts by type, cabin and price filters and sorting; a flight details page with baggage and cancellation policies; a passenger and extra-baggage form with a booking summary and policy acceptance before the seat hold; a Stripe Elements payment page with the hold countdown that waits for webhook confirmation; and My bookings, booking details, e-ticket download and cancellation with the refund quote. The backend flight details now include the airline's extra-baggage rules. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend, including a real Stripe test payment, the e-ticket and a refunded cancellation; test data was deleted afterwards.
+===============================================================

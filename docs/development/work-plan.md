@@ -49,6 +49,8 @@ A suggested sequence for the twelve days before the deadline. Each step ends wit
 
 Step 1 status: done on branch `feature/ACC-10-frontend-foundation` (app scaffold, layout and navigation, same-origin API client, login/register/logout, account page, forced password change, role home pages, route protection with return-to-page). The backend config fixes from the list above are separate.
 
+Step 2 status: done on branch `feature/FLT-11-flight-search-booking` (flight search with filters and sorting, round trips, flight details, passenger and baggage entry, booking summary with policy acceptance, Stripe Elements payment with the hold countdown, confirmation, e-ticket, My bookings, booking details and cancellation with refund).
+
 ## Working alone: what changes
 
 - **Branches and PRs stay the same.** Every change still goes through a `feature/`, `fix/`, `refactor/` or `docs/` branch and a PR into `develop`, as described in [`working-agreement.md`](working-agreement.md). This keeps the history readable for grading.

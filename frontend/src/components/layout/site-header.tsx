@@ -8,7 +8,10 @@ import { buttonClass } from "@/components/ui/button";
 import { homeFor, loginUrl } from "@/lib/navigation";
 
 /** Main navigation (GEN-14). Links are added here as each area of the app is built. */
-const PUBLIC_LINKS: { href: string; label: string }[] = [{ href: "/", label: "Home" }];
+const PUBLIC_LINKS: { href: string; label: string }[] = [
+  { href: "/", label: "Home" },
+  { href: "/flights", label: "Flights" },
+];
 
 export function SiteHeader() {
   const { user, logout } = useAuth();
@@ -17,7 +20,13 @@ export function SiteHeader() {
   const [signingOut, setSigningOut] = useState(false);
 
   const roleLink =
-    user?.role === "admin" ? { href: "/admin", label: "Admin" } : user?.role === "moderator" ? { href: "/moderator", label: "Dashboard" } : null;
+    user?.role === "admin"
+      ? { href: "/admin", label: "Admin" }
+      : user?.role === "moderator"
+        ? { href: "/moderator", label: "Dashboard" }
+        : user?.role === "user"
+          ? { href: "/bookings", label: "My bookings" }
+          : null;
   const links = [...PUBLIC_LINKS, ...(roleLink ? [roleLink] : [])];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   // Keep the current page so signing in returns here (ACC-10); never loop back to the auth pages.
