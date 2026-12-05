@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { HydratedDocument, Model } from 'mongoose';
 import { AuthenticatedUser } from '../auth/auth.types';
@@ -32,6 +32,12 @@ export class AirlinesService {
 
   async updateOwn(dto: UpdateAirlineDto, actor: AuthenticatedUser) {
     const airline = await this.requireModeratorAirline(actor);
+    // FLT-08: offering extra bags requires a price for them (a new airline starts with price 0).
+    const maxExtraBags = dto.maxExtraBags ?? airline.maxExtraBags;
+    const extraBagPrice = dto.extraBagPrice ?? airline.extraBagPrice;
+    if (maxExtraBags > 0 && !(extraBagPrice > 0)) {
+      throw new BadRequestException('Set an extra bag price greater than 0 before allowing extra bags.');
+    }
     const updated = await this.airlines
       .findOneAndUpdate(
         { _id: airline._id, status: AirlineStatus.ACTIVE },
