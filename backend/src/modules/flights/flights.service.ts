@@ -254,7 +254,8 @@ export class FlightsService {
     }
     return {
       id: flight._id.toString(),
-      airline: { id: airline._id.toString(), name: airline.name, code: airline.code, cancellationTiers: airline.cancellationTiers },
+      // FLT-17, FLT-08: the booking form needs the extra-baggage rules and the cancellation policy.
+      airline: { id: airline._id.toString(), name: airline.name, code: airline.code, logoUrl: airline.logoUrl, cancellationTiers: airline.cancellationTiers, extraBagPrice: airline.extraBagPrice, maxExtraBags: airline.maxExtraBags },
       flightNumber: flight.flightNumber,
       status: flight.status,
       departureAirport: departureAirport,
