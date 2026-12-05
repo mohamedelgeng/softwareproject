@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (GEN-17): one palette, used through Tailwind classes such as
+ * bg-surface, text-muted, border-line, bg-brand. Each token has a light and a dark value;
+ * the dark values apply when the operating system or browser prefers dark mode.
+ * Declaring both schemes also stops browsers from auto-darkening the light design.
+ */
+:root {
+  color-scheme: light dark;
+
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #16202e;
+  --muted: #5b6676;
+  --line: #dfe3e9;
+
+  --brand: #0f6b6b; /* buttons, links, focus */
+  --on-brand: #ffffff; /* text on brand backgrounds */
+  --brand-strong: #0b5454; /* hover, text on brand-soft */
+  --brand-soft: #e3f1f0;
+  --hero: #0f6b6b; /* home banner, always with white text */
+
+  --danger: #b42318;
+  --on-danger: #ffffff;
+  --danger-soft: #fdecea;
+  --success: #1a7f45;
+  --success-soft: #e6f4ec;
+  --warning: #8a5a00;
+  --warning-soft: #fdf3dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0f141b;
+    --surface: #161d26;
+    --ink: #e6eaf0;
+    --muted: #9aa5b4;
+    --line: #2a3441;
+
+    --brand: #3cc4b9;
+    --on-brand: #052b29;
+    --brand-strong: #7fe0d8;
+    --brand-soft: #12302f;
+    --hero: #0e4f4c;
+
+    --danger: #f2555a;
+    --on-danger: #2a0a0b;
+    --danger-soft: #3a1618;
+    --success: #3dd68c;
+    --success-soft: #0f2e1f;
+    --warning: #f5b84a;
+    --warning-soft: #33260b;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-hero: var(--hero);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* Visible keyboard focus everywhere (GEN-15). */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}

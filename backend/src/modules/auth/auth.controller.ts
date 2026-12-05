@@ -85,8 +85,8 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
     await this.auth.logout(request.headers.cookie);
-    response.clearCookie('access_token', this.cookieOptions('/api'));
-    response.clearCookie('refresh_token', this.cookieOptions('/api/auth'));
+    response.clearCookie('access_token', this.cookieOptions());
+    response.clearCookie('refresh_token', this.cookieOptions());
   }
 
   @Get('me')
@@ -117,8 +117,8 @@ export class AuthController {
       dto.currentPassword,
       dto.newPassword,
     );
-    response.clearCookie('access_token', this.cookieOptions('/api'));
-    response.clearCookie('refresh_token', this.cookieOptions('/api/auth'));
+    response.clearCookie('access_token', this.cookieOptions());
+    response.clearCookie('refresh_token', this.cookieOptions());
     return { status: 'ok' };
   }
 
@@ -128,21 +128,27 @@ export class AuthController {
     refreshToken: string,
   ): void {
     response.cookie('access_token', accessToken, {
-      ...this.cookieOptions('/api'),
+      ...this.cookieOptions(),
       maxAge: 15 * 60 * 1000,
     });
     response.cookie('refresh_token', refreshToken, {
-      ...this.cookieOptions('/api/auth'),
+      ...this.cookieOptions(),
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
   }
 
-  private cookieOptions(path: string): CookieOptions {
+  /**
+   * ACC-19: httpOnly, Secure, SameSite cookies. They are site-wide (path "/") because the
+   * Next.js frontend serves the API on the same origin (/api/* is proxied) and its server
+   * must receive the session on page requests to render authenticated pages and to renew
+   * an expired access token.
+   */
+  private cookieOptions(): CookieOptions {
     return {
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
-      path,
+      path: '/',
     };
   }
 }

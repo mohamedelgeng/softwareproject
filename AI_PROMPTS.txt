@@ -375,3 +375,14 @@ do the small rule fixes FLT-08 and GEN-06
 How the output was used:
 Used assistance to require an extra-bag price greater than 0 (and a price before extra bags can be allowed), to add each airport's local date-time and time zone to flight search results and flight details, to print local times instead of UTC on the e-ticket PDF, and to reject unknown arrival airports in flight search. Tested end to end against the running API with temporary data that was deleted afterwards (16 of 16 checks passed).
 ===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: ACC-01, ACC-04 to ACC-10, ACC-12, ACC-13, ACC-19, GEN-02, GEN-03, GEN-13, GEN-14, GEN-16, GEN-17 (Milestone 2, step 1)
+Prompt:
+yes start the frontend
+
+How the output was used:
+Used assistance to create the Next.js 16 frontend after reading the version's bundled documentation: Cache Components turned off so the classic static/ISR vs dynamic SSR model from project description section 9 applies, a same-origin /api proxy to the NestJS backend so the httpOnly session cookies are first-party, a proxy.ts that renews expired access tokens and redirects signed-out visitors with a return path, server-side requireUser() checks, a browser API client that maps validation messages to form fields, shared UI components and colour tokens, and the login, registration, account (profile, password, deactivation with confirmation), forced password change, admin and moderator home pages. The backend session cookies were made site-wide so the Next.js server receives them on page requests, and the public user now includes the moderator's provider. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend; test accounts were deleted afterwards.
+===============================================================
