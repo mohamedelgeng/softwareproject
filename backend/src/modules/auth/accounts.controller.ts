@@ -38,10 +38,11 @@ export class AccountsController {
   async deactivate(@CurrentUser() user:AuthenticatedUser,@Body() dto:DeactivateAccountDto,@Res({passthrough:true}) response:Response) {
     await this.accounts.deactivateOwnAccount(user.id);
     await this.auth.revokeAllSessionsForUser(user.id);
-    response.clearCookie('access_token',this.cookieOptions('/api'));
-    response.clearCookie('refresh_token',this.cookieOptions('/api/auth'));
+    response.clearCookie('access_token',this.cookieOptions());
+    response.clearCookie('refresh_token',this.cookieOptions());
     return {deactivated:true};
   }
 
-  private cookieOptions(path:string):CookieOptions { return {httpOnly:true,secure:true,sameSite:'lax',path}; }
+  // Same options as AuthController: site-wide so the Next.js server can read the session on page requests.
+  private cookieOptions():CookieOptions { return {httpOnly:true,secure:true,sameSite:'lax',path:'/'}; }
 }
