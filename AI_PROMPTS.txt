@@ -386,3 +386,14 @@ yes start the frontend
 How the output was used:
 Used assistance to create the Next.js 16 frontend after reading the version's bundled documentation: Cache Components turned off so the classic static/ISR vs dynamic SSR model from project description section 9 applies, a same-origin /api proxy to the NestJS backend so the httpOnly session cookies are first-party, a proxy.ts that renews expired access tokens and redirects signed-out visitors with a return path, server-side requireUser() checks, a browser API client that maps validation messages to form fields, shared UI components and colour tokens, and the login, registration, account (profile, password, deactivation with confirmation), forced password change, admin and moderator home pages. The backend session cookies were made site-wide so the Next.js server receives them on page requests, and the public user now includes the moderator's provider. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend; test accounts were deleted afterwards.
 ===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Demo data for trying the application and for evaluation
+Prompt:
+yes push it, open the PR and write the demo script
+
+How the output was used:
+Used assistance to write `npm run seed:demo-data`, which creates two fictional airlines with moderators, baggage and cancellation policies, daily flights on 10 routes in both directions for the next 14 days, one fictional hotel per official city with four room types bookable for 90 days, a hotel moderator and a demo traveller. It goes through the normal services so every business rule applies, reads the demo password from DEMO_PASSWORD in .env, and is safe to rerun. It was run on the shared database and verified with flight and hotel searches and sign-ins to every demo account.
+===============================================================
