@@ -58,6 +58,7 @@ export function PaymentPanel({
   currency,
   expiresAt,
   whenExpired,
+  searchHref = "/flights",
 }: {
   bookingId: string;
   amount: number;
@@ -65,6 +66,8 @@ export function PaymentPanel({
   expiresAt: string;
   /** Shown when the hold runs out, e.g. a button to hold the same seats again. */
   whenExpired?: React.ReactNode;
+  /** Where "search again" leads: flight or hotel search. */
+  searchHref?: string;
 }) {
   const secondsLeft = useSecondsLeft(expiresAt);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -103,8 +106,8 @@ export function PaymentPanel({
         </Alert>
         <div className="flex flex-wrap items-start gap-3">
           {whenExpired}
-          <ButtonLink href="/flights" variant="secondary">
-            Search other flights
+          <ButtonLink href={searchHref} variant="secondary">
+            {searchHref === "/hotels" ? "Search other stays" : "Search other flights"}
           </ButtonLink>
         </div>
       </div>

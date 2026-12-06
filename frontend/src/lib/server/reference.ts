@@ -41,3 +41,22 @@ export async function getAirportOptions(): Promise<AirportOption[]> {
 export type Attraction = { attractionId: string; name: string; cityCode: string };
 /** The official attractions (reference dataset). */
 export const getAttractions = () => getAll<Attraction>("attractions");
+
+export type DestinationOption = { value: string; title: string; subtitle?: string; tag?: string; display: string; keywords?: string[] };
+
+/**
+ * Hotel destinations (HTL-11 searches by city or country): every official city, then every
+ * country. Values are "city:<cityId>" or "country:<code>".
+ */
+export async function getDestinationOptions(): Promise<DestinationOption[]> {
+  const [cities, countries] = await Promise.all([getCities(), getCountries()]);
+  const country = new Map(countries.map((c) => [c.code, c.name]));
+  return [
+    ...cities
+      .map((c) => ({ value: `city:${c.code}`, title: c.name, subtitle: country.get(c.countryCode), tag: "City", display: c.name, keywords: [country.get(c.countryCode) ?? ""] }))
+      .sort((a, b) => a.title.localeCompare(b.title)),
+    ...countries
+      .map((c) => ({ value: `country:${c.code}`, title: c.name, subtitle: "Every city", tag: "Country", display: c.name, keywords: [c.code] }))
+      .sort((a, b) => a.title.localeCompare(b.title)),
+  ];
+}

@@ -191,6 +191,13 @@ export class HotelsService {
     await this.recalculateRating(hotelId);return review;
   }
 
+  /** HTL-23: the signed-in user's review for one of their reservations, or null if none yet. */
+  async reviewForBooking(userId:string,bookingId:string) {
+    if(!Types.ObjectId.isValid(bookingId))throw new BadRequestException('Reservation ID must be valid.');
+    const review=await this.reviews.findOne({bookingId:new Types.ObjectId(bookingId),userId:new Types.ObjectId(userId)}).lean().exec();
+    return {review:review?{id:String(review._id),rating:review.rating,text:review.text,hidden:review.hidden,createdAt:(review as {createdAt?:Date}).createdAt}:null};
+  }
+
   async updateReview(userId:string,reviewId:string,patch:{rating?:number;text?:string}) {
     const review=await this.reviews.findOne({_id:reviewId,userId});if(!review)throw new NotFoundException('Review not found.');
     if(patch.rating!==undefined)review.rating=patch.rating;if(patch.text!==undefined)review.text=patch.text.trim();await review.save();await this.recalculateRating(String(review.hotelId));return review;

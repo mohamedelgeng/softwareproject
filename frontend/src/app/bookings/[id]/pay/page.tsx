@@ -5,6 +5,7 @@ import type { Booking } from "@/lib/bookings";
 import { backendFetch, requireUser } from "@/lib/server/session";
 import { PaymentPanel } from "./payment-panel";
 import { RebookFlight } from "@/components/bookings/rebook-flight";
+import { RebookHotel } from "@/components/bookings/rebook-hotel";
 
 export const metadata: Metadata = { title: "Payment" };
 
@@ -25,7 +26,14 @@ export default async function PayPage({ params }: PageProps<"/bookings/[id]/pay"
         amount={booking.amount}
         currency={booking.currency}
         expiresAt={booking.expiresAt}
-        whenExpired={booking.type === "flight" ? <RebookFlight booking={booking} /> : undefined}
+        searchHref={booking.type === "hotel" ? "/hotels" : "/flights"}
+        whenExpired={
+          booking.type === "flight" ? (
+            <RebookFlight booking={booking} />
+          ) : typeof booking.hotelId === "object" && booking.hotelId ? (
+            <RebookHotel booking={booking} hotelId={booking.hotelId._id} />
+          ) : undefined
+        }
       />
     </div>
   );

@@ -44,7 +44,7 @@ export type Booking = {
   hotelId: { _id: string; name: string; cityCode: string; countryCode: string; checkInTime: string; checkOutTime: string } | string | null;
   checkIn: string | null;
   checkOut: string | null;
-  items: { roomId: string; rooms: number; adults: number; children: number }[];
+  items: { roomId: string; rooms: number; adults: number; children: number; occupancies: { adults: number; children: number }[]; nightlyPrices: { day: string; price: number }[] }[];
   stripePaymentStatus: string | null;
   refundStatus: "Pending" | "Refunded" | "Failed" | null;
   refundAmount: number | null;
