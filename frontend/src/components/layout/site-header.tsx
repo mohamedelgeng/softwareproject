@@ -8,7 +8,10 @@ import { buttonClass } from "@/components/ui/button";
 import { homeFor, loginUrl } from "@/lib/navigation";
 
 /** Main navigation (GEN-14). Links are added here as each area of the app is built. */
-const PUBLIC_LINKS: { href: string; label: string }[] = [{ href: "/flights", label: "Flights" }];
+const PUBLIC_LINKS: { href: string; label: string }[] = [
+  { href: "/flights", label: "Flights" },
+  { href: "/hotels", label: "Stays" },
+];
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (

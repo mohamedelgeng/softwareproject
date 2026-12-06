@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Eyebrow } from "@/components/ui/card";
-import { getAirportOptions, getAttractions, getCities, getCountries } from "@/lib/server/reference";
-import { FlightSearchForm } from "./flights/search-form";
+import { getAirportOptions, getAttractions, getCities, getCountries, getDestinationOptions } from "@/lib/server/reference";
+import { HomeSearch } from "./home-search";
 import { HeroActions } from "./hero-actions";
 
 /**
@@ -24,7 +24,7 @@ const WASHES = [
 ];
 
 export default async function HomePage() {
-  const [airports, cities, countries, attractions] = await Promise.all([getAirportOptions(), getCities(), getCountries(), getAttractions()]);
+  const [airports, cities, countries, attractions, destinationOptions] = await Promise.all([getAirportOptions(), getCities(), getCountries(), getAttractions(), getDestinationOptions()]);
   const country = new Map(countries.map((c) => [c.code, c.name]));
   const destinations = cities.map((c) => ({
     city: c,
@@ -67,7 +67,7 @@ export default async function HomePage() {
 
         <div className="relative z-10 mx-auto -mt-28 max-w-5xl px-2 sm:px-6">
           <div className="rounded-3xl border border-line bg-surface p-6 shadow-float sm:p-8">
-            <FlightSearchForm airports={airports} compact />
+            <HomeSearch airports={airports} destinations={destinationOptions} />
           </div>
         </div>
       </section>
@@ -95,7 +95,7 @@ export default async function HomePage() {
                 <span className="text-xs uppercase tracking-[0.2em] text-white/70">{d.country}</span>
                 <span className="font-display text-3xl font-semibold">{d.city.name}</span>
                 {d.highlight && <span className="mt-1 text-sm text-hero-accent">{d.highlight}</span>}
-                <span className="mt-3 text-xs text-white/70 transition-colors group-hover:text-white">Find flights →</span>
+                <span className="mt-3 text-xs text-white/70 transition-colors group-hover:text-white">Flights & stays →</span>
               </Link>
             </li>
           ))}
