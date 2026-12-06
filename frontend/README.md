@@ -29,6 +29,11 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/` home, `/forbidden` | Static | Same for everyone; prerendered at build time. |
 | `/login`, `/register` | Dynamic SSR | Read `?next=` and notice parameters per request. |
 | `/account`, `/account/password`, `/admin`, `/moderator` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
+| `/flights` (search and results) | Dynamic SSR | Results depend on the query and live seat availability. |
+| `/flights/[id]` | Dynamic SSR | Seats remaining change with every booking. |
+| `/flights/book` | Dynamic SSR + client form | Signed-in user and current prices; the passenger form and summary are interactive. |
+| `/bookings`, `/bookings/[id]` | Dynamic SSR | The signed-in user's own bookings. |
+| `/bookings/[id]/pay` | Dynamic SSR + client component | Stripe Elements runs in the browser, so card details go straight to Stripe. |
 | Header (signed-in state) | Client component | Loaded in the browser so the shared layout stays static and public pages can be prerendered. |
 
 Later pages follow the table in the project description: ISR for published blog posts, author pages and public itineraries; dynamic SSR for searches, booking pages and dashboards; client components for likes, comments and editors.
