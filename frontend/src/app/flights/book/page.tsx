@@ -61,7 +61,7 @@ export default async function BookFlightPage({ searchParams }: PageProps<"/fligh
   const party = { adults: count(params.adults, 1), children: count(params.children, 0), infants: count(params.infants, 0) };
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Book your flight" description="Enter each passenger as on their passport or ID, then review and confirm." />
+      <PageHeader eyebrow="Flights" title="Book your flight" description="Enter each passenger as on their passport or ID, then review and confirm." />
       <BookingForm legs={legs} party={party} />
     </div>
   );

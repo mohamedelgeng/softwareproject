@@ -10,7 +10,7 @@ import { inZone, money, shortDate } from "@/lib/format";
 import { getAirports } from "@/lib/server/reference";
 import { backendFetch, requireUser } from "@/lib/server/session";
 
-export const metadata: Metadata = { title: "My bookings" };
+export const metadata: Metadata = { title: "My trips" };
 
 /** FLT-25, HTL-20: bookings grouped as Upcoming, Past and Cancelled. Dynamic SSR (per user). */
 export default async function BookingsPage({ searchParams }: PageProps<"/bookings">) {
@@ -66,7 +66,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/booking
 
   return (
     <div className="space-y-8">
-      <PageHeader title="My bookings" actions={<ButtonLink href="/flights">Book a flight</ButtonLink>} />
+      <PageHeader eyebrow="Your travel" title="My trips" actions={<ButtonLink href="/flights">Book a flight</ButtonLink>} />
       {result.data.totalItems === 0 ? (
         <EmptyState title="You have no bookings yet" description="Search for a flight to plan your next trip." action={<ButtonLink href="/flights">Search flights</ButtonLink>} />
       ) : (

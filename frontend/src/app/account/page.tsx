@@ -15,7 +15,7 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Your account" description={user.email} />
+      <PageHeader eyebrow="Account" title="Your account" description={user.email} />
       <div className="space-y-6">
         <Card title="Profile" description="Your name, phone number and the currency used to show itinerary budgets.">
           <ProfileForm user={user} currencies={currencies.ok ? currencies.data.items : [{ code: user.preferredCurrency, name: user.preferredCurrency, symbol: "" }]} />

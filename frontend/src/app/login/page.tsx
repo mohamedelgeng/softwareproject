@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
+import { AuthShell } from "@/components/layout/auth-shell";
 import { Alert } from "@/components/ui/alert";
 import { safeNext } from "@/lib/navigation";
 import { LoginForm } from "./login-form";
@@ -19,18 +19,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const notice = typeof params.notice === "string" ? NOTICES[params.notice] : undefined;
 
   return (
-    <div className="mx-auto max-w-md space-y-4">
+    <AuthShell eyebrow="Welcome back" title="Sign in" quote="The journey is the reward, and planning it should be a pleasure too.">
       {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
       {next && !notice && <Alert tone="info">Sign in to continue.</Alert>}
-      <Card title="Sign in" description="Welcome back. Enter your email and password.">
-        <LoginForm next={next} />
-      </Card>
-      <p className="text-center text-sm text-muted">
+      <LoginForm next={next} />
+      <p className="text-sm text-muted">
         New here?{" "}
-        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-medium text-brand hover:underline">
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-medium text-accent-ink underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

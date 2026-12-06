@@ -4,7 +4,7 @@ import { useId } from "react";
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 
 const control =
-  "w-full rounded-lg border bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none aria-[invalid=true]:border-danger";
+  "h-11 w-full rounded-xl border bg-surface px-3.5 text-sm text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.04)] transition-colors placeholder:text-muted/70 hover:border-accent/60 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 aria-[invalid=true]:border-danger";
 
 type Common = { label: string; errors?: string[]; hint?: ReactNode };
 
@@ -12,7 +12,7 @@ type Common = { label: string; errors?: string[]; hint?: ReactNode };
 function Wrapper({ id, label, errors, hint, children }: Common & { id: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
+      <label htmlFor={id} className="block text-xs font-medium uppercase tracking-[0.12em] text-muted">
         {label}
       </label>
       {children}

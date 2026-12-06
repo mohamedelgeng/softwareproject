@@ -4,7 +4,7 @@ import { Card, PageHeader } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import type { OneWaySearch, RoundTripSearch } from "@/lib/flights";
 import { shortDate } from "@/lib/format";
-import { getAirports } from "@/lib/server/reference";
+import { getAirportOptions } from "@/lib/server/reference";
 import { FlightSearchForm, type SearchValues } from "./search-form";
 import { OneWayResults, RoundTripResults } from "./results";
 
@@ -35,7 +35,7 @@ export default async function FlightsPage({ searchParams }: PageProps<"/flights"
   };
   const page = int(params.page, 1);
   const party = { adults: values.adults, children: values.children, infants: values.infants };
-  const airports = await getAirports();
+  const airports = await getAirportOptions();
 
   let results: OneWaySearch | RoundTripSearch | null = null;
   let errors: string[] = [];
@@ -65,11 +65,12 @@ export default async function FlightsPage({ searchParams }: PageProps<"/flights"
   }
 
   const pageParams = { ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, str(v)])) };
-  const route = values.from && values.to ? `${values.from} → ${values.to}` : "";
+  const cityOf = (code: string) => airports.find((a) => a.code === code)?.city ?? code;
+  const route = values.from && values.to ? `${cityOf(values.from)} → ${cityOf(values.to)}` : "";
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Search flights" description="Prices are per seat in USD. Times are shown in each airport's local time." />
+      <PageHeader eyebrow="Flights" title="Where to next?" description="Prices are per seat in USD. Times are shown in each airport's local time." />
       <Card>
         <FlightSearchForm airports={airports} initial={values} />
       </Card>
@@ -82,7 +83,7 @@ export default async function FlightsPage({ searchParams }: PageProps<"/flights"
 
       {results && "roundTrip" in results ? (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold">
+          <h2 className="font-display text-2xl font-semibold">
             {route} · {shortDate(values.date)} – {shortDate(values.returnDate)}
           </h2>
           <RoundTripResults outbound={results.outbound} inbound={results.return} party={party} />
@@ -95,7 +96,7 @@ export default async function FlightsPage({ searchParams }: PageProps<"/flights"
         </section>
       ) : results ? (
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold">
+          <h2 className="font-display text-2xl font-semibold">
             {route} · {shortDate(values.date)}{" "}
             <span className="text-sm font-normal text-muted">
               ({results.totalItems} flight{results.totalItems === 1 ? "" : "s"})
