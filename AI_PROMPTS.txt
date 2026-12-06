@@ -401,6 +401,17 @@ Used assistance to build the flight booking flow in the Next.js frontend: server
 Date: 2026-12-06
 Student: [enter contributing student's name]
 Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Demo data for trying the application and for evaluation
+Prompt:
+yes push it, open the PR and write the demo script
+
+How the output was used:
+Used assistance to write `npm run seed:demo-data`, which creates two fictional airlines with moderators, baggage and cancellation policies, daily flights on 10 routes in both directions for the next 14 days, one fictional hotel per official city with four room types bookable for 90 days, a hotel moderator and a demo traveller. It goes through the normal services so every business rule applies, reads the demo password from DEMO_PASSWORD in .env, and is safe to rerun. It was run on the shared database and verified with flight and hotel searches and sign-ins to every demo account.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
 Related requirements: PAY-01, GEN-16
 Prompt:
 (screenshots of the payment page: a hydration issue, "Unhandled payment Element loaderror", and "Internal server error" when starting the payment)
