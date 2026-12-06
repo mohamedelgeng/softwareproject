@@ -27,7 +27,7 @@ Fix these before building the screens that depend on them, so frontend work is n
 
 1. ~~**Hold responses return 500** (`FLT-22`, `HTL-18`).~~ Fixed on branch `fix/FLT-22-hold-response-500`: holds now return 201 with the booking ID.
 2. ~~**ID reference fields are untyped** (`type: Types.ObjectId` resolves to `Mixed`).~~ Fixed on branch `fix/GEN-13-objectid-schema-types`: all 24 ID fields are typed, which repaired comments, author pages, reviews, room status references, date blocking, deactivation checks, schedule-change notifications and flight cancellation.
-3. **FXRatesAPI** (`ITN-18`, description §6.5). Switch the exchange-rate provider to fxratesapi.com with the access token in `.env`.
+3. ~~**FXRatesAPI** (`ITN-18`, description §6.5).~~ Done on branch `feature/ITN-01-itineraries`: FXRatesAPI is the default provider (key in `.env`), and the rate date is stored and shown as a date.
 4. ~~**Small rule fixes** (`FLT-08`, `GEN-06`).~~ Fixed on branch `fix/FLT-08-GEN-06-rule-fixes`: extra-bag price must be greater than 0, and search results, flight details and the e-ticket show local airport times.
 5. **Verification:** walk each requirement through Swagger and tick it in the checklist only once its acceptance behaviour is confirmed.
 
