@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
 
 /** Pages that require a signed-in account. Pages also verify the session on the server. */
-const PROTECTED = ["/account", "/admin", "/moderator"];
+const PROTECTED = ["/account", "/admin", "/moderator", "/bookings", "/flights/book"];
 
 const isProtected = (pathname: string) => PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
