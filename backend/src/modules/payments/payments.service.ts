@@ -31,15 +31,22 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       'automatic_payment_methods[enabled]': 'true',
       'metadata[bookingId]': booking.id,
     });
-    let response: Response;
-    try {
-      response = await fetch('https://api.stripe.com/v1/payment_intents', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': `booking-${booking.id}` },
-        body: form,
-      });
-    } catch { throw new BadGatewayException('Could not reach Stripe. Check the internet connection and retry while the hold is active.'); }
-    if (!response.ok) throw new BadGatewayException('Stripe could not start this payment. Check the test-mode keys and try again.');
+    // One PaymentIntent per booking: the idempotency key makes a retry return the same intent.
+    // If an identical request is still in progress (a double click, two tabs), Stripe answers
+    // 409 instead of waiting, so wait briefly and ask again until the first one has finished.
+    let response: Response | undefined;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        response = await fetch('https://api.stripe.com/v1/payment_intents', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': `booking-${booking.id}` },
+          body: form,
+        });
+      } catch { throw new BadGatewayException('Could not reach Stripe. Check the internet connection and retry while the hold is active.'); }
+      if (response.status !== 409) break;
+      await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+    }
+    if (!response?.ok) throw new BadGatewayException('Stripe could not start this payment. Check the test-mode keys and try again.');
     const intent = await response.json() as StripePaymentIntent;
     if (!intent.client_secret || intent.amount !== Math.round(booking.amount * 100) || intent.currency.toUpperCase() !== booking.currency) throw new BadGatewayException('Stripe returned payment details that do not match the booking.');
     await this.bookings.recordPaymentIntent(userId, booking.id, intent.id, intent.status);

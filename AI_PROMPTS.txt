@@ -397,3 +397,14 @@ i added the publishable key, start step 2
 How the output was used:
 Used assistance to build the flight booking flow in the Next.js frontend: server-rendered search with one-way and round-trip results, passenger counts by type, cabin and price filters and sorting; a flight details page with baggage and cancellation policies; a passenger and extra-baggage form with a booking summary and policy acceptance before the seat hold; a Stripe Elements payment page with the hold countdown that waits for webhook confirmation; and My bookings, booking details, e-ticket download and cancellation with the refund quote. The backend flight details now include the airline's extra-baggage rules. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend, including a real Stripe test payment, the e-ticket and a refunded cancellation; test data was deleted afterwards.
 ===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: PAY-01, GEN-16
+Prompt:
+(screenshots of the payment page: a hydration issue, "Unhandled payment Element loaderror", and "Internal server error" when starting the payment)
+
+How the output was used:
+Used assistance to diagnose the payment page problems. The publishable key had an extra character (confirmed by checking it against a test PaymentIntent without printing it). Concurrent PaymentIntent requests for the same booking (React Strict Mode runs effects twice in development) made Stripe reject the second request with an idempotency conflict, shown as "Internal server error". Fixes: the backend retries while Stripe reports the identical request in progress, the page sends one request per booking, deliberate 502/503 messages now reach the user, the countdown renders only in the browser, the Stripe options are created once, and the Pay button waits until the card form has loaded. Verified with three simultaneous requests returning the same PaymentIntent.
+===============================================================
