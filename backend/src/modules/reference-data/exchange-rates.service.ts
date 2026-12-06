@@ -46,7 +46,8 @@ export class ExchangeRatesService {
   private async fetchRates(today: string): Promise<DailyRates> {
     try {
       const rawBase = this.config.get<string>('FXRATES_API_BASE_URL')?.trim();
-      const template = rawBase || 'https://open.er-api.com/v6/latest/{base}';
+      // FXRatesAPI (description §6.5). {base} and {key} are filled in from the code and FXRATES_API_KEY.
+      const template = rawBase || 'https://api.fxratesapi.com/latest?base={base}&api_key={key}';
       const apiKey = this.config.get<string>('FXRATES_API_KEY')?.trim() || '';
       const url = template.replaceAll('{base}', 'USD').replaceAll('{key}', encodeURIComponent(apiKey));
       const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
@@ -63,9 +64,10 @@ export class ExchangeRatesService {
         throw new Error('Rate service returned invalid rate data.');
       }
 
-      const sourceDate = payload.time_last_update_utc
-        ? new Date(payload.time_last_update_utc).toISOString().slice(0, 10)
-        : payload.date ?? today;
+      // Providers send a full timestamp (FXRatesAPI: "2026-12-06T16:04:00.000Z"); only the date is shown (ITN-18).
+      const stamp = payload.time_last_update_utc ?? payload.date;
+      const parsed = stamp ? new Date(stamp) : null;
+      const sourceDate = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString().slice(0, 10) : today;
       const normalized: Record<string, number> = {};
       for (const [code, value] of Object.entries(rates)) {
         const rate = Number(value);
@@ -90,6 +92,7 @@ export class ExchangeRatesService {
   private result(doc: any): DailyRates {
     const rates: Record<string, number> = {};
     for (const [key, value] of Object.entries(doc.rates ?? {})) rates[key] = Number(value);
-    return { rateDate: doc.rateDate, rates };
+    // Older cache entries may hold a full timestamp; return the date only.
+    return { rateDate: String(doc.rateDate ?? '').slice(0, 10), rates };
   }
 }

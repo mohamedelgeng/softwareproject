@@ -37,6 +37,10 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/hotels` (search and results) | Dynamic SSR | Results depend on the destination, dates and live room availability. |
 | `/hotels/[id]` | Dynamic SSR + client room picker | Room prices and availability depend on the chosen dates; reviews change as guests post them. |
 | `/hotels/[id]/book` | Dynamic SSR + client form | Signed-in user and current room prices; guest allocation and policy acceptance are interactive. |
+| `/itineraries`, `/itineraries/new` | Dynamic SSR | The signed-in user's own itineraries. |
+| `/itineraries/[id]` | Dynamic SSR + client editor | Private to the owner; every change re-renders from the backend so day numbers, dates, groups and converted totals match what was saved. |
+| `/explore` (public itinerary search) | Dynamic SSR | Results depend on the keyword and filters. |
+| `/explore/[id]` | ISR (5 minutes) + on-demand revalidation | Public and read-only, so it is cached; the owner's edits and switching to Private revalidate it immediately (server action). Clone and Report are client components. |
 | Header (signed-in state) | Client component | Loaded in the browser so the shared layout stays static and public pages can be prerendered. |
 
 Later pages follow the table in the project description: ISR for published blog posts, author pages and public itineraries; dynamic SSR for searches, booking pages and dashboards; client components for likes, comments and editors.

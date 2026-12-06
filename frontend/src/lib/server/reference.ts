@@ -1,7 +1,7 @@
 import "server-only";
 import type { AirportOption } from "@/components/search/airport-combobox";
 import type { Airport } from "../flights";
-import type { Page } from "../types";
+import type { Currency, Page } from "../types";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
 
@@ -27,6 +27,8 @@ export const getAirports = () => getAll<Airport>("airports");
 export const getCities = () => getAll<City>("cities");
 /** The official countries (GEN-12). */
 export const getCountries = () => getAll<Country>("countries");
+/** The supported currencies (ACC-09, ITN-14). */
+export const getCurrencies = () => getAll<Currency>("currencies");
 
 /** Airports labelled with their city and country names, for the airport picker. */
 export async function getAirportOptions(): Promise<AirportOption[]> {

@@ -88,12 +88,19 @@ export class ItinerariesService {
   }
   async editItem(userId: string, id: string, dayId: string, type: 'activities'|'budgets'|'transports', itemId: string, patch: Record<string, any>) {
     const doc = await this.owned(userId, id); const day = (doc.days as any).id(dayId); if (!day) throw new NotFoundException('Itinerary day not found.'); const sub = (day as any)[type]; const item = sub.id(itemId); if (!item) throw new NotFoundException('Itinerary item not found.');
-    if(patch.currency!==undefined)await this.assertCurrency(patch.currency);
+    // null clears an activity's currency together with its cost (ITN-10); other values must be supported currencies.
+    if(patch.currency!=null)await this.assertCurrency(patch.currency);
+    // Only an activity's time, cost and currency are optional; null for any other field is not a valid edit.
+    const nullable=type==='activities'?['time','cost','currency']:[];
+    const nulled=Object.keys(patch).filter(key=>patch[key]===null&&!nullable.includes(key));
+    if(nulled.length)throw new BadRequestException(`${nulled.join(', ')} cannot be empty.`);
     if(type==='activities'&&patch.name!==undefined&&!patch.name.trim())throw new BadRequestException('Activity name cannot be empty.');
     if(type==='budgets'&&patch.category!==undefined&&!['food','accommodation','transport','activities'].includes(patch.category))throw new BadRequestException('Choose a valid budget category.');
     if(type==='transports'){if(patch.mode!==undefined&&!patch.mode.trim())throw new BadRequestException('Transport mode cannot be empty.');for(const key of ['fromCityCode','toCityCode'])if(patch[key]!==undefined&&!await this.reference.findCityByCode(patch[key]))throw new BadRequestException('Choose supported cities for the transport entry.');}
     for (const key of Object.keys(patch)) if (patch[key] !== undefined && key !== '_id') item[key] = typeof patch[key] === 'string' && ['name','description','mode'].includes(key) ? patch[key].trim() : typeof patch[key] === 'string' && ['currency'].includes(key) ? patch[key].toUpperCase() : patch[key];
     if (item.amount !== undefined && item.amount < 0 || item.cost !== undefined && item.cost !== null && item.cost < 0) throw new BadRequestException('Amounts must be non-negative.');
+    // An activity's currency exists only with a cost: cleared with it, USD when a cost is added without one.
+    if (type === 'activities') { if (item.cost == null) item.currency = null; else if (!item.currency) item.currency = 'USD'; }
     await doc.save(); return doc.toObject();
   }
   async deleteItem(userId: string, id: string, dayId: string, type: 'activities'|'budgets'|'transports', itemId: string) {

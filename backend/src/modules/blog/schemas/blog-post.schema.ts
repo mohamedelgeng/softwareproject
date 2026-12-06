@@ -3,7 +3,7 @@ import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 export enum BlogPostStatus { DRAFT = 'draft', PUBLISHED = 'published' }
 @Schema({ timestamps: true, collection: 'blog_posts' })
 export class BlogPost {
-  @Prop({ required: true, type: SchemaTypes.ObjectId, index: true }) authorId!: Types.ObjectId;
+  @Prop({ required: true, type: SchemaTypes.ObjectId, ref: 'User', index: true }) authorId!: Types.ObjectId;
   @Prop({ required: true, trim: true, maxlength: 150, index: 'text' }) title!: string;
   @Prop({ required: true, maxlength: 50000 }) body!: string;
   @Prop({ required: true, enum: BlogPostStatus, default: BlogPostStatus.DRAFT, index: true }) status!: BlogPostStatus;

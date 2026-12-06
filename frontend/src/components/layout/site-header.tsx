@@ -11,6 +11,7 @@ import { homeFor, loginUrl } from "@/lib/navigation";
 const PUBLIC_LINKS: { href: string; label: string }[] = [
   { href: "/flights", label: "Flights" },
   { href: "/hotels", label: "Stays" },
+  { href: "/explore", label: "Explore" },
 ];
 
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -36,15 +37,18 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  const roleLink =
+  const roleLinks =
     user?.role === "admin"
-      ? { href: "/admin", label: "Admin" }
+      ? [{ href: "/admin", label: "Admin" }]
       : user?.role === "moderator"
-        ? { href: "/moderator", label: "Dashboard" }
+        ? [{ href: "/moderator", label: "Dashboard" }]
         : user?.role === "user"
-          ? { href: "/bookings", label: "My trips" }
-          : null;
-  const links = [...PUBLIC_LINKS, ...(roleLink ? [roleLink] : [])];
+          ? [
+              { href: "/itineraries", label: "My plans" },
+              { href: "/bookings", label: "My trips" },
+            ]
+          : [];
+  const links = [...PUBLIC_LINKS, ...roleLinks];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   // Keep the current page so signing in returns here (ACC-10); never loop back to the auth pages.
   const next = pathname === "/login" || pathname === "/register" ? null : pathname;

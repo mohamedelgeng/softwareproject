@@ -74,3 +74,37 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   }
   return data as T;
 }
+
+export const MAX_IMAGES = 5;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+/** Problems with chosen image files under the shared upload rule (GEN-08), checked before uploading. */
+export function imageProblems(files: File[], alreadyAttached = 0): string[] {
+  const problems: string[] = [];
+  if (files.length + alreadyAttached > MAX_IMAGES) problems.push(`Attach at most ${MAX_IMAGES} images.`);
+  for (const f of files) {
+    if (!["image/jpeg", "image/png"].includes(f.type)) problems.push(`${f.name}: only JPG and PNG images are accepted.`);
+    else if (f.size > MAX_IMAGE_BYTES) problems.push(`${f.name}: images must be 5 MB or smaller.`);
+  }
+  return problems;
+}
+
+/** Uploads JPG/PNG images (GEN-08) and returns their /uploads/... URLs. */
+export async function uploadImages(files: File[]): Promise<string[]> {
+  const form = new FormData();
+  for (const f of files) form.append("files", f);
+  const send = () => fetch("/api/media/images", { method: "POST", body: form, credentials: "same-origin" });
+  let response: Response;
+  try {
+    response = await send();
+    if (response.status === 401 && (await refreshSession())) response = await send();
+  } catch {
+    throw new ApiError(0, ["Could not reach the server. Check your connection and try again."]);
+  }
+  const data = (await response.json().catch(() => null)) as { items?: { url: string }[]; message?: string | string[] } | null;
+  if (!response.ok) {
+    const message = data?.message;
+    throw new ApiError(response.status, Array.isArray(message) ? message : message ? [message] : ["The images could not be uploaded."]);
+  }
+  return (data?.items ?? []).map((i) => i.url);
+}
