@@ -38,7 +38,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     if (isCastError) {
       message = `"${exception.path}" is not a valid ID.`;
-    } else if (exception instanceof HttpException && statusCode < 500) {
+    } else if (
+      exception instanceof HttpException &&
+      // Client errors, plus the deliberate 502/503 messages written for users (e.g. "Stripe could
+      // not start this payment"). Unexpected errors keep the generic message below.
+      (statusCode < 500 || statusCode === HttpStatus.BAD_GATEWAY || statusCode === HttpStatus.SERVICE_UNAVAILABLE)
+    ) {
+      if (statusCode >= 500) this.logger.warn(`${statusCode} ${request.method} ${request.url}`);
       const exceptionResponse = exception.getResponse();
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;

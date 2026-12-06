@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/card";
 import type { Booking } from "@/lib/bookings";
 import { backendFetch, requireUser } from "@/lib/server/session";
 import { PaymentPanel } from "./payment-panel";
+import { RebookFlight } from "@/components/bookings/rebook-flight";
 
 export const metadata: Metadata = { title: "Payment" };
 
@@ -19,7 +20,13 @@ export default async function PayPage({ params }: PageProps<"/bookings/[id]/pay"
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader title="Payment" description="Pay securely with Stripe. Card details go straight to Stripe and never reach our servers." />
-      <PaymentPanel bookingId={booking.id} amount={booking.amount} currency={booking.currency} expiresAt={booking.expiresAt} />
+      <PaymentPanel
+        bookingId={booking.id}
+        amount={booking.amount}
+        currency={booking.currency}
+        expiresAt={booking.expiresAt}
+        whenExpired={booking.type === "flight" ? <RebookFlight booking={booking} /> : undefined}
+      />
     </div>
   );
 }

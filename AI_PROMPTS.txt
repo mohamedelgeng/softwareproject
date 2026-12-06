@@ -408,3 +408,25 @@ yes push it, open the PR and write the demo script
 How the output was used:
 Used assistance to write `npm run seed:demo-data`, which creates two fictional airlines with moderators, baggage and cancellation policies, daily flights on 10 routes in both directions for the next 14 days, one fictional hotel per official city with four room types bookable for 90 days, a hotel moderator and a demo traveller. It goes through the normal services so every business rule applies, reads the demo password from DEMO_PASSWORD in .env, and is safe to rerun. It was run on the shared database and verified with flight and hotel searches and sign-ins to every demo account.
 ===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: PAY-01, GEN-16
+Prompt:
+(screenshots of the payment page: a hydration issue, "Unhandled payment Element loaderror", and "Internal server error" when starting the payment)
+
+How the output was used:
+Used assistance to diagnose the payment page problems. The publishable key had an extra character (confirmed by checking it against a test PaymentIntent without printing it). Concurrent PaymentIntent requests for the same booking (React Strict Mode runs effects twice in development) made Stripe reject the second request with an idempotency conflict, shown as "Internal server error". Fixes: the backend retries while Stripe reports the identical request in progress, the page sends one request per booking, deliberate 502/503 messages now reach the user, the countdown renders only in the browser, the Stripe options are created once, and the Pay button waits until the card form has loaded. Verified with three simultaneous requests returning the same PaymentIntent.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-22, PAY-02, GEN-11, GEN-15
+Prompt:
+make like a button that makes me try again and the countdown starts over again without needing to fill the whole information again
+
+How the output was used:
+Used assistance to add a "Hold the same seats again" button for expired flight bookings, on the booking page and on the payment page when the countdown ends. Because Expired is a final state (GEN-11), it creates a new hold with the same flights, cabins, passengers and extra bags after the traveller accepts the airline's current policies in a dialog (PAY-02), then opens payment with a fresh 10-minute hold. Verified through the frontend: the button appears on an expired booking, and the new hold has the same passengers and a new 10-minute expiry.
+===============================================================
