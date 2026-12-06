@@ -10,6 +10,7 @@ import { inZone, money, shortDate } from "@/lib/format";
 import { getAirports } from "@/lib/server/reference";
 import { backendFetch, requireUser } from "@/lib/server/session";
 import { CancelBooking } from "./cancel-booking";
+import { RebookFlight } from "@/components/bookings/rebook-flight";
 
 export const metadata: Metadata = { title: "Booking details" };
 
@@ -47,7 +48,13 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           </Link>
         </Alert>
       )}
-      {b.status === "Expired" && <Alert tone="info">The payment was not completed in time, so the hold expired and the seats were released.</Alert>}
+      {b.status === "Expired" && (
+        <Alert tone="info" title="The hold expired">
+          The payment was not completed in time, so the seats were released and you were not charged.
+          {b.type === "flight" && " You can hold the same seats again without re-entering the passenger details."}
+        </Alert>
+      )}
+      {b.status === "Expired" && b.type === "flight" && !departed && <RebookFlight booking={b} />}
 
       {b.type === "flight" &&
         b.flightSegments.map((s, i) => (

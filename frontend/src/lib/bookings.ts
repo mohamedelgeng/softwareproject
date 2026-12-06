@@ -20,6 +20,7 @@ export type FlightSegment = {
 export type FlightPassenger = {
   fullName: string;
   dateOfBirth: string;
+  identityNumber: string;
   passengerType: PassengerType;
   extraBags: number;
   extraBagWeightsKg: number[];

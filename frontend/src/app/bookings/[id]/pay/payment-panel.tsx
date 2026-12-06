@@ -52,7 +52,20 @@ function useSecondsLeft(expiresAt: string): number | null {
 }
 
 /** PAY-01: card payment with Stripe Elements within the 10-minute hold, retryable until it expires. */
-export function PaymentPanel({ bookingId, amount, currency, expiresAt }: { bookingId: string; amount: number; currency: string; expiresAt: string }) {
+export function PaymentPanel({
+  bookingId,
+  amount,
+  currency,
+  expiresAt,
+  whenExpired,
+}: {
+  bookingId: string;
+  amount: number;
+  currency: string;
+  expiresAt: string;
+  /** Shown when the hold runs out, e.g. a button to hold the same seats again. */
+  whenExpired?: React.ReactNode;
+}) {
   const secondsLeft = useSecondsLeft(expiresAt);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [setupError, setSetupError] = useState<string[]>([]);
@@ -86,8 +99,14 @@ export function PaymentPanel({ bookingId, amount, currency, expiresAt }: { booki
       <div className="space-y-4">
         <Alert tone="warning" title="Your hold has expired">
           The 10 minutes to pay have passed, so the seats were released and you have not been charged.
+          {whenExpired ? " You can hold the same seats again without re-entering anything." : ""}
         </Alert>
-        <ButtonLink href="/flights">Search again</ButtonLink>
+        <div className="flex flex-wrap items-start gap-3">
+          {whenExpired}
+          <ButtonLink href="/flights" variant="secondary">
+            Search other flights
+          </ButtonLink>
+        </div>
       </div>
     );
   }
