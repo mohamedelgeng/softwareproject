@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
+import { AuthShell } from "@/components/layout/auth-shell";
 import { safeNext, loginUrl } from "@/lib/navigation";
 import { RegisterForm } from "./register-form";
 
@@ -9,16 +9,14 @@ export const metadata: Metadata = { title: "Create account" };
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const next = safeNext((await searchParams).next);
   return (
-    <div className="mx-auto max-w-md space-y-4">
-      <Card title="Create your account" description="Book flights and hotels, plan itineraries and share your trips.">
-        <RegisterForm next={next} />
-      </Card>
-      <p className="text-center text-sm text-muted">
+    <AuthShell eyebrow="Join TripPlanner" title="Create your account" quote="Every great trip begins with a single, well-planned step.">
+      <RegisterForm next={next} />
+      <p className="text-sm text-muted">
         Already have an account?{" "}
-        <Link href={loginUrl(next)} className="font-medium text-brand hover:underline">
+        <Link href={loginUrl(next)} className="font-medium text-accent-ink underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

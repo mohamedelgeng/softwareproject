@@ -148,7 +148,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         )}
         {b.status === "Confirmed" && !departed && <CancelBooking bookingId={b.id} />}
         <ButtonLink href="/bookings" variant="ghost">
-          Back to my bookings
+          Back to my trips
         </ButtonLink>
       </div>
     </div>

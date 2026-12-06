@@ -1,21 +1,43 @@
 import "server-only";
+import type { AirportOption } from "@/components/search/airport-combobox";
 import type { Airport } from "../flights";
 import type { Page } from "../types";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
 
-/**
- * The read-only airport list (FLT-02). Public data, cached for an hour so search pages
- * do not refetch it on every request.
- */
-export async function getAirports(): Promise<Airport[]> {
-  const airports: Airport[] = [];
+export type City = { code: string; name: string; countryCode: string };
+export type Country = { code: string; name: string; currency: string };
+
+/** Every page of a read-only reference list. Public data, cached for an hour. */
+async function getAll<T>(path: string): Promise<T[]> {
+  const items: T[] = [];
   for (let page = 1; page <= 20; page++) {
-    const response = await fetch(`${BACKEND_URL}/api/reference-data/airports?page=${page}&limit=10`, { next: { revalidate: 3600 } });
+    const response = await fetch(`${BACKEND_URL}/api/reference-data/${path}?page=${page}&limit=10`, { next: { revalidate: 3600 } });
     if (!response.ok) break;
-    const data = (await response.json()) as Page<Airport>;
-    airports.push(...data.items);
+    const data = (await response.json()) as Page<T>;
+    items.push(...data.items);
     if (page >= data.totalPages) break;
   }
-  return airports;
+  return items;
 }
+
+/** The official airports (FLT-02). */
+export const getAirports = () => getAll<Airport>("airports");
+/** The official cities (GEN-12). */
+export const getCities = () => getAll<City>("cities");
+/** The official countries (GEN-12). */
+export const getCountries = () => getAll<Country>("countries");
+
+/** Airports labelled with their city and country names, for the airport picker. */
+export async function getAirportOptions(): Promise<AirportOption[]> {
+  const [airports, cities, countries] = await Promise.all([getAirports(), getCities(), getCountries()]);
+  const city = new Map(cities.map((c) => [c.code, c.name]));
+  const country = new Map(countries.map((c) => [c.code, c.name]));
+  return airports
+    .map((a) => ({ code: a.iataCode, name: a.name, city: city.get(a.cityCode) ?? a.cityCode, country: country.get(a.countryCode) ?? a.countryCode }))
+    .sort((a, b) => a.city.localeCompare(b.city));
+}
+
+export type Attraction = { attractionId: string; name: string; cityCode: string };
+/** The official attractions (reference dataset). */
+export const getAttractions = () => getAll<Attraction>("attractions");

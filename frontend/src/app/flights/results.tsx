@@ -19,14 +19,35 @@ export function bookingHref(party: Party, outbound: { flight: string; cabin: str
   return `/flights/book?${query.toString()}`;
 }
 
-function FlightCard({ flight, children }: { flight: FlightResult; children: React.ReactNode }) {
+/** Labels that help compare the results at a glance. */
+type Badge = "Lowest price" | "Fastest";
+const lowestFare = (f: FlightResult) => Math.min(...f.cabins.map((c) => c.price));
+
+function badgesFor(flights: FlightResult[]): Map<string, Badge[]> {
+  const badges = new Map<string, Badge[]>();
+  if (flights.length < 2) return badges;
+  const cheapest = flights.reduce((a, b) => (lowestFare(b) < lowestFare(a) ? b : a));
+  const fastest = flights.reduce((a, b) => (b.durationMinutes < a.durationMinutes ? b : a));
+  badges.set(cheapest.id, ["Lowest price"]);
+  badges.set(fastest.id, [...(badges.get(fastest.id) ?? []), "Fastest"]);
+  return badges;
+}
+
+function FlightCard({ flight, badges = [], children }: { flight: FlightResult; badges?: Badge[]; children: React.ReactNode }) {
   return (
-    <li className="rounded-xl border border-line bg-surface p-5">
+    <li className="rounded-2xl border border-line bg-surface p-6 shadow-card transition-shadow hover:shadow-float">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-3">
-          <p className="text-sm text-muted">
-            <span className="font-medium text-ink">{flight.airline.name}</span> · {flight.flightNumber}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm text-muted">
+              <span className="font-medium text-ink">{flight.airline.name}</span> · {flight.flightNumber}
+            </p>
+            {badges.map((b) => (
+              <span key={b} className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-ink">
+                {b}
+              </span>
+            ))}
+          </div>
           <FlightTimes
             departureCode={flight.departureAirportCode}
             arrivalCode={flight.arrivalAirportCode}
@@ -35,11 +56,15 @@ function FlightCard({ flight, children }: { flight: FlightResult; children: Reac
             durationMinutes={flight.durationMinutes}
           />
         </div>
-        <Link href={`/flights/${flight.id}`} className="text-sm font-medium text-brand hover:underline">
-          Flight details
-        </Link>
+        <div className="text-right">
+          <p className="text-xs uppercase tracking-[0.12em] text-muted">From</p>
+          <p className="font-display text-2xl font-semibold text-ink">{money(lowestFare(flight))}</p>
+          <Link href={`/flights/${flight.id}`} className="text-sm text-accent-ink underline-offset-4 hover:underline">
+            Flight details
+          </Link>
+        </div>
       </div>
-      <div className="mt-4 overflow-x-auto">{children}</div>
+      <div className="mt-5 overflow-x-auto">{children}</div>
     </li>
   );
 }
@@ -47,7 +72,7 @@ function FlightCard({ flight, children }: { flight: FlightResult; children: Reac
 function CabinRows({ cabins, action }: { cabins: CabinOffer[]; action: (cabin: CabinOffer) => React.ReactNode }) {
   return (
     <table className="w-full min-w-[32rem] text-left text-sm">
-      <thead className="text-xs text-muted">
+      <thead className="text-xs uppercase tracking-[0.08em] text-muted">
         <tr>
           <th className="py-2 font-medium">Cabin</th>
           <th className="py-2 font-medium">Price per seat</th>
@@ -59,13 +84,15 @@ function CabinRows({ cabins, action }: { cabins: CabinOffer[]; action: (cabin: C
       <tbody className="divide-y divide-line border-t border-line">
         {cabins.map((cabin) => (
           <tr key={cabin.category}>
-            <td className="py-2 font-medium">{cabin.category}</td>
-            <td className="py-2">{money(cabin.price)}</td>
-            <td className={`py-2 ${cabin.seatsRemaining <= 3 ? "font-medium text-warning" : ""}`}>{cabin.seatsRemaining}</td>
-            <td className="py-2 text-muted">
+            <td className="py-2.5 font-medium">{cabin.category}</td>
+            <td className="py-2.5">{money(cabin.price)}</td>
+            <td className={`py-2.5 ${cabin.seatsRemaining <= 3 ? "font-medium text-warning" : ""}`}>
+              {cabin.seatsRemaining <= 3 ? `Only ${cabin.seatsRemaining} left` : cabin.seatsRemaining}
+            </td>
+            <td className="py-2.5 text-muted">
               {cabin.freeBaggageBags} × {cabin.maxBagWeightKg} kg
             </td>
-            <td className="py-2 text-right">{action(cabin)}</td>
+            <td className="py-2.5 text-right">{action(cabin)}</td>
           </tr>
         ))}
       </tbody>
@@ -78,14 +105,15 @@ export function OneWayResults({ flights, party }: { flights: FlightResult[]; par
   if (!flights.length) {
     return <EmptyState title="No flights found" description="Try another date, fewer passengers, a different cabin or a wider price range." />;
   }
+  const badges = badgesFor(flights);
   return (
     <ul className="space-y-4">
       {flights.map((flight) => (
-        <FlightCard key={flight.id} flight={flight}>
+        <FlightCard key={flight.id} flight={flight} badges={badges.get(flight.id)}>
           <CabinRows
             cabins={flight.cabins}
             action={(cabin) => (
-              <ButtonLink href={bookingHref(party, { flight: flight.id, cabin: cabin.category })} className="px-3 py-1.5">
+              <ButtonLink href={bookingHref(party, { flight: flight.id, cabin: cabin.category })} className="px-4 py-1.5">
                 Select
               </ButtonLink>
             )}
@@ -112,48 +140,51 @@ export function RoundTripResults({ outbound, inbound, party }: { outbound: Fligh
     );
   }
 
-  const list = (flights: FlightResult[], chosen: Choice, choose: (c: Choice) => void, name: string) => (
-    <ul className="space-y-4">
-      {flights.map((flight) => (
-        <FlightCard key={flight.id} flight={flight}>
-          <CabinRows
-            cabins={flight.cabins}
-            action={(cabin) => {
-              const selected = chosen?.flight === flight.id && chosen.cabin === cabin.category;
-              return (
-                <label className={buttonClass(selected ? "primary" : "secondary", "cursor-pointer px-3 py-1.5")}>
-                  <input
-                    type="radio"
-                    name={name}
-                    className="sr-only"
-                    checked={selected}
-                    onChange={() => choose({ flight: flight.id, cabin: cabin.category, price: cabin.price })}
-                  />
-                  {selected ? "Selected" : "Select"}
-                </label>
-              );
-            }}
-          />
-        </FlightCard>
-      ))}
-    </ul>
-  );
+  const list = (flights: FlightResult[], chosen: Choice, choose: (c: Choice) => void, name: string) => {
+    const badges = badgesFor(flights);
+    return (
+      <ul className="space-y-4">
+        {flights.map((flight) => (
+          <FlightCard key={flight.id} flight={flight} badges={badges.get(flight.id)}>
+            <CabinRows
+              cabins={flight.cabins}
+              action={(cabin) => {
+                const selected = chosen?.flight === flight.id && chosen.cabin === cabin.category;
+                return (
+                  <label className={buttonClass(selected ? "primary" : "secondary", "cursor-pointer px-4 py-1.5")}>
+                    <input
+                      type="radio"
+                      name={name}
+                      className="sr-only"
+                      checked={selected}
+                      onChange={() => choose({ flight: flight.id, cabin: cabin.category, price: cabin.price })}
+                    />
+                    {selected ? "Selected" : "Select"}
+                  </label>
+                );
+              }}
+            />
+          </FlightCard>
+        ))}
+      </ul>
+    );
+  };
 
   return (
-    <div className="space-y-8 pb-24">
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">1. Outbound flight</h2>
+    <div className="space-y-10 pb-24">
+      <section className="space-y-4">
+        <h2 className="font-display text-xl font-semibold">1. Outbound flight</h2>
         {list(outbound, out, setOut, "outbound")}
       </section>
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">2. Return flight</h2>
+      <section className="space-y-4">
+        <h2 className="font-display text-xl font-semibold">2. Return flight</h2>
         {list(inbound, back, setBack, "return")}
       </section>
-      <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 shadow-lg">
+      <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/95 p-4 shadow-float backdrop-blur">
         <p className="text-sm">
           {out && back ? (
             <>
-              Seat price for both flights: <span className="font-semibold">{money(out.price + back.price)}</span> per passenger
+              Both flights from <span className="font-display text-lg font-semibold">{money(out.price + back.price)}</span> per passenger
             </>
           ) : (
             <span className="text-muted">Select one outbound and one return flight to continue.</span>

@@ -1,48 +1,66 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (GEN-17): one palette, used through Tailwind classes such as
- * bg-surface, text-muted, border-line, bg-brand. Each token has a light and a dark value;
- * the dark values apply when the operating system or browser prefers dark mode.
- * Declaring both schemes also stops browsers from auto-darkening the light design.
+ * Design tokens (GEN-17). One palette used through Tailwind classes such as bg-surface,
+ * text-muted, border-line, bg-brand, text-accent-ink. Every token has a light value
+ * (warm ivory, midnight navy, champagne gold) and a dark value (midnight with gold), and
+ * every text/background pair meets WCAG AA contrast. Declaring both colour schemes also
+ * stops browsers from auto-darkening the light design.
  */
 :root {
   color-scheme: light dark;
 
-  --page: #f6f7f9;
-  --surface: #ffffff;
-  --ink: #16202e;
-  --muted: #5b6676;
-  --line: #dfe3e9;
+  --page: #f6f3ec;
+  --surface: #fffdf9;
+  --surface-2: #f1ece2; /* subtle panels, table headers */
+  --ink: #18202c;
+  --muted: #5c6370;
+  --line: #e4ddcf;
 
-  --brand: #0f6b6b; /* buttons, links, focus */
-  --on-brand: #ffffff; /* text on brand backgrounds */
-  --brand-strong: #0b5454; /* hover, text on brand-soft */
-  --brand-soft: #e3f1f0;
-  --hero: #0f6b6b; /* home banner, always with white text */
+  --brand: #16243a; /* primary actions: midnight navy */
+  --on-brand: #fbf7ef;
+  --brand-strong: #0d1828;
+  --brand-soft: #e8ecf2;
+
+  --accent: #b8955a; /* champagne gold: rules, icons, highlights (not body text) */
+  --accent-ink: #7a5c2c; /* gold for text on light surfaces */
+  --accent-soft: #f4ecdc;
+
+  --hero: #0f1a2c; /* banners: always light text */
+  --hero-accent: #e2c58f;
 
   --danger: #b42318;
   --on-danger: #ffffff;
-  --danger-soft: #fdecea;
-  --success: #1a7f45;
-  --success-soft: #e6f4ec;
+  --danger-soft: #fbeae7;
+  --success: #176e3c;
+  --success-soft: #e5f3ea;
   --warning: #8a5a00;
-  --warning-soft: #fdf3dc;
+  --warning-soft: #fbf1db;
+
+  --shadow-card: 0 1px 2px rgb(16 27 45 / 0.04), 0 12px 32px -16px rgb(16 27 45 / 0.18);
+  --shadow-float: 0 2px 4px rgb(16 27 45 / 0.06), 0 24px 48px -20px rgb(16 27 45 / 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0f141b;
-    --surface: #161d26;
-    --ink: #e6eaf0;
-    --muted: #9aa5b4;
-    --line: #2a3441;
+    --page: #0a0f17;
+    --surface: #111823;
+    --surface-2: #161f2c;
+    --ink: #efe9dd;
+    --muted: #a6acb6;
+    --line: #243042;
 
-    --brand: #3cc4b9;
-    --on-brand: #052b29;
-    --brand-strong: #7fe0d8;
-    --brand-soft: #12302f;
-    --hero: #0e4f4c;
+    --brand: #d9bd84;
+    --on-brand: #1a140a;
+    --brand-strong: #ecd6a8;
+    --brand-soft: #2a2416;
+
+    --accent: #d9bd84;
+    --accent-ink: #e3c891;
+    --accent-soft: #241f14;
+
+    --hero: #0d1626;
+    --hero-accent: #e2c58f;
 
     --danger: #f2555a;
     --on-danger: #2a0a0b;
@@ -51,15 +69,20 @@
     --success-soft: #0f2e1f;
     --warning: #f5b84a;
     --warning-soft: #33260b;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+    --shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.75);
   }
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
 
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -67,7 +90,11 @@
   --color-on-brand: var(--on-brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-hero: var(--hero);
+  --color-hero-accent: var(--hero-accent);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
   --color-danger-soft: var(--danger-soft);
@@ -75,19 +102,47 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
 }
 
 body {
   background: var(--page);
   color: var(--ink);
+  font-feature-settings: "ss01", "cv11";
 }
 
 /* Visible keyboard focus everywhere (GEN-15). */
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(5 9 16 / 0.6);
+  backdrop-filter: blur(3px);
+}
+
+/* A thin gold rule used under section eyebrows. */
+.gold-rule {
+  display: inline-block;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lining numerals in the display serif, so prices and times read cleanly. */
+.font-display {
+  font-variant-numeric: lining-nums proportional-nums;
 }
