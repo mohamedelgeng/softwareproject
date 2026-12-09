@@ -316,6 +316,79 @@ export class FlightsService {
     };
   }
 
+  /**
+   * FLT-03/FLT-05/FLT-29: the airline moderator's own flights. Upcoming flights come first
+   * (soonest first), then past and cancelled ones (most recent first).
+   */
+  async listMine(actor: AuthenticatedUser, query: { page: number; limit: number; status?: FlightStatus }) {
+    const airline = await this.airlines.requireModeratorAirline(actor);
+    const now = new Date();
+    // A Scheduled flight whose departure time has passed is Departed (FLT-30).
+    await this.flights.updateMany({ airlineId: airline._id, status: FlightStatus.SCHEDULED, departureAt: { $lte: now } }, { $set: { status: FlightStatus.DEPARTED } }).exec();
+    const match: Record<string, unknown> = { airlineId: airline._id };
+    if (query.status) match.status = query.status;
+    const [rows, totalItems] = await Promise.all([
+      this.flights.aggregate([
+        { $match: match },
+        { $addFields: { past: { $or: [{ $lte: ['$departureAt', now] }, { $ne: ['$status', FlightStatus.SCHEDULED] }] }, at: { $toLong: '$departureAt' } } },
+        { $addFields: { sortKey: { $cond: ['$past', { $multiply: ['$at', -1] }, '$at'] } } },
+        { $sort: { past: 1, sortKey: 1, _id: 1 } },
+        { $skip: (query.page - 1) * query.limit },
+        { $limit: query.limit },
+      ]).exec(),
+      this.flights.countDocuments(match).exec(),
+    ]);
+    const counts = await this.flights.aggregate<{ _id: FlightStatus; n: number }>([{ $match: { airlineId: airline._id } }, { $group: { _id: '$status', n: { $sum: 1 } } }]).exec();
+    const items = await Promise.all(rows.map((flight) => this.moderatorView(flight)));
+    return {
+      items,
+      statusCounts: Object.fromEntries(Object.values(FlightStatus).map((s) => [s, counts.find((c) => c._id === s)?.n ?? 0])),
+      page: query.page, limit: query.limit, totalItems, totalPages: Math.ceil(totalItems / query.limit),
+    };
+  }
+
+  /** FLT-05: one of the moderator's own flights with the values the edit form needs. */
+  async getMine(flightId: string, actor: AuthenticatedUser) {
+    const airline = await this.airlines.requireModeratorAirline(actor);
+    if (!Types.ObjectId.isValid(flightId)) throw new NotFoundException('Flight not found for this airline.');
+    await this.flights.updateOne({ _id: flightId, status: FlightStatus.SCHEDULED, departureAt: { $lte: new Date() } }, { $set: { status: FlightStatus.DEPARTED } }).exec();
+    const flight = await this.flights.findOne({ _id: flightId, airlineId: airline._id }).lean().exec();
+    if (!flight) throw new NotFoundException('Flight not found for this airline.');
+    return this.moderatorView(flight);
+  }
+
+  private async moderatorView(flight: Record<string, any>) {
+    const [departureAirport, arrivalAirport] = await Promise.all([
+      this.referenceData.findAirportByCode(flight.departureAirportCode),
+      this.referenceData.findAirportByCode(flight.arrivalAirportCode),
+    ]);
+    const cabins = (flight.cabins as FlightCabin[]).map((cabin) => ({
+      category: cabin.category,
+      seatCount: cabin.seatCount,
+      price: cabin.price,
+      freeBaggageBags: cabin.freeBaggageBags,
+      maxBagWeightKg: cabin.maxBagWeightKg,
+      bookedSeats: cabin.bookedSeats,
+      heldSeats: cabin.heldSeats,
+      seatsRemaining: cabin.seatCount - cabin.bookedSeats - cabin.heldSeats,
+    }));
+    return {
+      id: String(flight._id),
+      flightNumber: flight.flightNumber,
+      status: flight.status,
+      departureAirportCode: flight.departureAirportCode,
+      arrivalAirportCode: flight.arrivalAirportCode,
+      departureAt: flight.departureAt,
+      arrivalAt: flight.arrivalAt,
+      departureLocalDateTime: departureAirport ? utcToLocalDateTime(flight.departureAt, departureAirport.timeZone) : null,
+      arrivalLocalDateTime: arrivalAirport ? utcToLocalDateTime(flight.arrivalAt, arrivalAirport.timeZone) : null,
+      durationMinutes: Math.round((new Date(flight.arrivalAt).getTime() - new Date(flight.departureAt).getTime()) / 60000),
+      cabins,
+      // FLT-05/FLT-06: only Scheduled flights that have not departed can be edited or cancelled.
+      editable: flight.status === FlightStatus.SCHEDULED && new Date(flight.departureAt) > new Date(),
+    };
+  }
+
   private async findOwnedScheduled(flightId: string, airlineId: string) {
     if (!Types.ObjectId.isValid(flightId)) throw new NotFoundException('Flight not found.');
     const flight = await this.flights.findOne({

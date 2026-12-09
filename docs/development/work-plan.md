@@ -57,6 +57,8 @@ Step 4 status: done on branch `feature/ITN-01-itineraries` (itinerary list and e
 
 Step 5 status: done on branch `feature/BLG-01-blog` (journal with keyword and tag search ordered by likes + comments, post page with likes, paginated comments and reporting, editor with drafts, tags, photos, preview and delete, My stories, public author pages with posts and itineraries, and a "From the journal" section on the home page).
 
+Step 6 status: done on branch `feature/FLT-01-moderator-dashboards` (airline dashboard with overview, flights list with status tabs, schedule/edit/cancel flight, seats by cabin, bookings by status and passenger CSV, airline profile with baggage and cancellation policies; hotel dashboard with overview, rooms with availability periods and prices, block and unblock dates, deactivate and delete, an availability grid, reservations by status, and hotel profile with policies).
+
 ## Working alone: what changes
 
 - **Branches and PRs stay the same.** Every change still goes through a `feature/`, `fix/`, `refactor/` or `docs/` branch and a PR into `develop`, as described in [`working-agreement.md`](working-agreement.md). This keeps the history readable for grading.

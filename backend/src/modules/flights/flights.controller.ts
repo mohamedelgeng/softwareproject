@@ -22,6 +22,7 @@ import { SearchFlightsDto } from './dto/search-flights.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
 import { FlightsService } from './flights.service';
 import { CancelFlightDto } from './dto/cancel-flight.dto';
+import { MyFlightsQueryDto } from './dto/my-flights.dto';
 
 @ApiTags('flights')
 @Controller('flights')
@@ -33,6 +34,23 @@ export class FlightsController {
   @ApiOkResponse({ description: 'Matching flights with available cabins and prices.' })
   search(@Query() query: SearchFlightsDto) {
     return this.flights.search(query);
+  }
+
+  @Get('mine')
+  @ApiCookieAuth('access_token') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.MODERATOR)
+  @ApiOperation({ summary: '[FLT-03, FLT-05, FLT-29] List the airline moderator’s own flights, ten per page', description: 'Upcoming flights first (by departure), then past ones. Optional status filter: Scheduled, Departed or Cancelled. Each flight has local times, cabins with seats booked, held and remaining, and whether it can still be edited.' })
+  @ApiUnauthorizedResponse({ description: 'A valid airline moderator session is required.' })
+  @ApiForbiddenResponse({ description: 'The account is not an airline moderator.' })
+  mine(@Query() query: MyFlightsQueryDto, @CurrentUser() actor: AuthenticatedUser) {
+    return this.flights.listMine(actor, query);
+  }
+
+  @Get('mine/:flightId')
+  @ApiCookieAuth('access_token') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.MODERATOR)
+  @ApiOperation({ summary: '[FLT-05] View one of the airline moderator’s own flights with its editable values' })
+  @ApiNotFoundResponse({ description: 'The flight does not exist or belongs to another airline.' })
+  mineOne(@Param('flightId') flightId: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.flights.getMine(flightId, actor);
   }
 
   @Get(':flightId')

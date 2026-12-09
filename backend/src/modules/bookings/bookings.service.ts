@@ -193,11 +193,12 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     return {items:items.map((b:any)=>({...this.toPublic(b),user:b.userId,provider:b.type===BookingType.HOTEL?b.hotelId:b.flightId?.airlineId,travelDate:b.type===BookingType.HOTEL?b.checkIn:b.flightId?.departureAt})),page:query.page,limit:query.limit,totalItems,totalPages:Math.ceil(totalItems/query.limit)};
   }
 
-  async listForModerator(actor:AuthenticatedUser, page:number, limit:number) {
+  async listForModerator(actor:AuthenticatedUser, page:number, limit:number, status?:BookingStatus) {
     if(actor.role!==UserRole.MODERATOR||!actor.moderatorProviderId||!actor.moderatorProviderType)throw new ForbiddenException('A provider moderator account is required.');
     let filter:any;
     if(actor.moderatorProviderType==='hotel')filter={type:BookingType.HOTEL,hotelId:new Types.ObjectId(actor.moderatorProviderId)};
     else {const flights=await this.flights.find({airlineId:new Types.ObjectId(actor.moderatorProviderId)}).select('_id').lean();filter={type:BookingType.FLIGHT,$or:[{flightId:{$in:flights.map(f=>f._id)}},{'flightSegments.flightId':{$in:flights.map(f=>f._id)}}]};}
+    if(status)filter={...filter,status};
     const [items,totalItems]=await Promise.all([this.bookings.find(filter).populate('userId','name email').populate('hotelId','name').populate('flightId','flightNumber departureAirportCode arrivalAirportCode departureAt cabins').sort({createdAt:-1}).skip((page-1)*limit).limit(limit).lean().exec(),this.bookings.countDocuments(filter)]);
     const visibleFlights=actor.moderatorProviderType==='airline'?new Set((await this.flights.find({airlineId:actor.moderatorProviderId}).distinct('_id').exec()).map(id=>String(id))):null;
     return {items:items.map((b:any)=>({...this.toPublic(b),guest:b.userId,provider:b.type===BookingType.HOTEL?b.hotelId:b.flightId,flightSegments:b.flightSegments?.filter((segment:any)=>!visibleFlights||visibleFlights.has(String(segment.flightId)))})),page,limit,totalItems,totalPages:Math.ceil(totalItems/limit)};
