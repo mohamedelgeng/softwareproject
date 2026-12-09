@@ -86,7 +86,7 @@ export default async function HotelsPage({ searchParams }: PageProps<"/hotels">)
                 const bestTotal = Math.min(...h.matchingRooms.map((r) => r.totalStayPrice ?? Infinity));
                 return (
                   <li key={h.id} className="grid overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-shadow hover:shadow-float sm:grid-cols-[14rem_1fr]">
-                    <HotelBadge name={h.name} index={i} stars={h.starClass} />
+                    <HotelBadge name={h.name} index={i} stars={h.starClass} cityCode={h.cityCode} />
                     <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3">

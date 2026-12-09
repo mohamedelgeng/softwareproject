@@ -2,6 +2,7 @@ import "server-only";
 import type { AirportOption } from "@/components/search/airport-combobox";
 import type { Airport } from "../flights";
 import type { Currency, Page } from "../types";
+import { cityPhoto, countryPhoto } from "../destinations";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
 
@@ -36,7 +37,7 @@ export async function getAirportOptions(): Promise<AirportOption[]> {
   const city = new Map(cities.map((c) => [c.code, c.name]));
   const country = new Map(countries.map((c) => [c.code, c.name]));
   return airports
-    .map((a) => ({ code: a.iataCode, name: a.name, city: city.get(a.cityCode) ?? a.cityCode, country: country.get(a.countryCode) ?? a.countryCode }))
+    .map((a) => ({ code: a.iataCode, name: a.name, cityCode: a.cityCode, city: city.get(a.cityCode) ?? a.cityCode, country: country.get(a.countryCode) ?? a.countryCode }))
     .sort((a, b) => a.city.localeCompare(b.city));
 }
 
@@ -44,7 +45,7 @@ export type Attraction = { attractionId: string; name: string; cityCode: string 
 /** The official attractions (reference dataset). */
 export const getAttractions = () => getAll<Attraction>("attractions");
 
-export type DestinationOption = { value: string; title: string; subtitle?: string; tag?: string; display: string; keywords?: string[] };
+export type DestinationOption = { value: string; title: string; subtitle?: string; tag?: string; display: string; keywords?: string[]; image?: string };
 
 /**
  * Hotel destinations (HTL-11 searches by city or country): every official city, then every
@@ -55,10 +56,10 @@ export async function getDestinationOptions(): Promise<DestinationOption[]> {
   const country = new Map(countries.map((c) => [c.code, c.name]));
   return [
     ...cities
-      .map((c) => ({ value: `city:${c.code}`, title: c.name, subtitle: country.get(c.countryCode), tag: "City", display: c.name, keywords: [country.get(c.countryCode) ?? ""] }))
+      .map((c) => ({ value: `city:${c.code}`, title: c.name, subtitle: country.get(c.countryCode), tag: "City", display: c.name, keywords: [country.get(c.countryCode) ?? ""], image: cityPhoto(c.code)?.thumb }))
       .sort((a, b) => a.title.localeCompare(b.title)),
     ...countries
-      .map((c) => ({ value: `country:${c.code}`, title: c.name, subtitle: "Every city", tag: "Country", display: c.name, keywords: [c.code] }))
+      .map((c) => ({ value: `country:${c.code}`, title: c.name, subtitle: "Every city", tag: "Country", display: c.name, keywords: [c.code], image: countryPhoto(c.code)?.thumb }))
       .sort((a, b) => a.title.localeCompare(b.title)),
   ];
 }

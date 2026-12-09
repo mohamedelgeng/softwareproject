@@ -3,8 +3,10 @@ import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
 import { ExploreForm } from "@/components/itineraries/explore-form";
 import { endDate, isoDay, type PublicItinerary } from "@/lib/itineraries";
+import { cityPhoto, countryPhoto } from "@/lib/destinations";
 import { shortDate } from "@/lib/format";
 import type { Page } from "@/lib/types";
 import { getCities, getCountries } from "@/lib/server/reference";
@@ -42,8 +44,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   const cityName = new Map(cities.map((c) => [c.code, c.name]));
   const countryName = new Map(countries.map((c) => [c.code, c.name]));
   const places = [
-    ...cities.map((c) => ({ value: `city:${c.code}`, title: c.name, subtitle: countryName.get(c.countryCode), tag: "City", display: c.name, keywords: [countryName.get(c.countryCode) ?? ""] })).sort((a, b) => a.title.localeCompare(b.title)),
-    ...countries.map((c) => ({ value: `country:${c.code}`, title: c.name, subtitle: "Anywhere in the country", tag: "Country", display: c.name, keywords: [c.code] })).sort((a, b) => a.title.localeCompare(b.title)),
+    ...cities.map((c) => ({ value: `city:${c.code}`, title: c.name, subtitle: countryName.get(c.countryCode), tag: "City", display: c.name, keywords: [countryName.get(c.countryCode) ?? ""], image: cityPhoto(c.code)?.thumb })).sort((a, b) => a.title.localeCompare(b.title)),
+    ...countries.map((c) => ({ value: `country:${c.code}`, title: c.name, subtitle: "Anywhere in the country", tag: "Country", display: c.name, keywords: [c.code], image: countryPhoto(c.code)?.thumb })).sort((a, b) => a.title.localeCompare(b.title)),
   ];
   const filtered = Object.values(values).some(Boolean);
 
@@ -77,9 +79,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
                     href={`/explore/${it._id}`}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-float"
                   >
-                    <div className="bg-hero px-6 py-5 text-white" style={{ backgroundImage: "radial-gradient(28rem 12rem at 100% 0%, rgb(226 197 143 / 0.25), transparent 60%)" }}>
-                      <p className="text-xs uppercase tracking-[0.18em] text-hero-accent">{it.countryCodes.map((c) => countryName.get(c) ?? c).join(" · ")}</p>
-                      <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight">{it.title}</h2>
+                    <div className="relative flex min-h-44 flex-col justify-end overflow-hidden bg-hero px-6 py-5 text-white">
+                      <PhotoBackdrop photo={cityPhoto(it.days[0]?.cityCode) ?? countryPhoto(it.countryCodes[0])} overlay="tile" zoomOnHover sizes="(min-width: 768px) 50vw, 100vw" />
+                      <p className="relative text-xs uppercase tracking-[0.18em] text-hero-accent">{it.countryCodes.map((c) => countryName.get(c) ?? c).join(" · ")}</p>
+                      <h2 className="relative mt-2 font-display text-2xl font-semibold tracking-tight">{it.title}</h2>
                     </div>
                     <div className="flex flex-1 flex-col px-6 py-5">
                       <p className="text-sm text-muted">

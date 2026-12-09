@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { Combobox } from "@/components/search/combobox";
 import { api, ApiError } from "@/lib/api";
+import { countryPhoto } from "@/lib/destinations";
 import type { Itinerary } from "@/lib/itineraries";
 
 export type CountryOption = { code: string; name: string };
@@ -22,7 +23,7 @@ function CountryPicker({ countries, value, onChange, errors }: { countries: Coun
   const name = new Map(countries.map((c) => [c.code, c.name]));
   const options = countries
     .filter((c) => !value.includes(c.code))
-    .map((c) => ({ value: c.code, title: c.name, tag: c.code, display: c.name, keywords: [c.code] }));
+    .map((c) => ({ value: c.code, title: c.name, tag: c.code, display: c.name, keywords: [c.code], image: countryPhoto(c.code)?.thumb }));
   return (
     <div className="space-y-2">
       <Combobox

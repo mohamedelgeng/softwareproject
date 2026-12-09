@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card, EmptyState, Eyebrow } from "@/components/ui/card";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import { cityPhoto } from "@/lib/destinations";
 import { Pagination } from "@/components/ui/pagination";
 import { RatingPill, Stars } from "@/components/hotels/hotel-bits";
 import { describeTiers } from "@/lib/flights";
@@ -57,9 +59,9 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ho
   return (
     <div className="space-y-10">
       <section
-        className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-12 text-white ring-1 ring-white/10 sm:px-12"
-        style={{ backgroundImage: "radial-gradient(50rem 24rem at 90% -20%, rgb(226 197 143 / 0.22), transparent 60%)" }}
+        className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-white ring-1 ring-white/10 sm:px-12 sm:py-20"
       >
+        <PhotoBackdrop photo={cityPhoto(hotel.cityCode)} priority />
         <div className="relative max-w-3xl space-y-4">
           <Eyebrow tone="hero">{place}</Eyebrow>
           <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{hotel.name}</h1>
