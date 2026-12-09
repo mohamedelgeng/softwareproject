@@ -6,6 +6,10 @@ export class ListBookingsDto {
   @Type(() => Number) @IsInt() @Min(1) page = 1;
   @Type(() => Number) @IsInt() @Min(1) @Max(10) limit = 10;
 }
+/** HTL-22/FLT-29: the moderator's provider bookings, optionally one status. */
+export class ProviderBookingsQueryDto extends ListBookingsDto {
+  @IsOptional() @IsEnum(BookingStatus) status?: BookingStatus;
+}
 /** Booking statuses an airline moderator sees for a flight (FLT-29); holds and expired holds are not bookings yet. */
 export const FLIGHT_BOOKING_VISIBLE_STATUSES = [BookingStatus.CONFIRMED, BookingStatus.COMPLETED, BookingStatus.CANCELLED] as const;
 export class FlightBookingsQueryDto {

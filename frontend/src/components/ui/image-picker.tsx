@@ -17,6 +17,7 @@ export function ImagePicker({
   onUploadingChange,
   errors = [],
   columns = "grid-cols-5",
+  max = MAX_IMAGES,
 }: {
   id: string;
   label?: string;
@@ -25,6 +26,7 @@ export function ImagePicker({
   onUploadingChange?: (uploading: boolean) => void;
   errors?: string[];
   columns?: string;
+  max?: number;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -34,7 +36,7 @@ export function ImagePicker({
     const files = Array.from(list ?? []);
     if (fileInput.current) fileInput.current.value = "";
     if (!files.length) return;
-    const found = imageProblems(files, images.length);
+    const found = imageProblems(files, images.length, max);
     setProblems(found);
     if (found.length) return;
     setUploading(true);
@@ -71,10 +73,10 @@ export function ImagePicker({
           ))}
         </ul>
       )}
-      <input ref={fileInput} type="file" accept="image/jpeg,image/png" multiple className="sr-only" id={id} onChange={(e) => void add(e.target.files)} />
-      {images.length < MAX_IMAGES && (
+      <input ref={fileInput} type="file" accept="image/jpeg,image/png" multiple={max > 1} className="sr-only" id={id} onChange={(e) => void add(e.target.files)} />
+      {images.length < max && (
         <label htmlFor={id} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted transition-colors hover:border-accent hover:text-ink">
-          {uploading ? "Uploading…" : `Add images (JPG or PNG, up to 5 MB, ${MAX_IMAGES - images.length} left)`}
+          {uploading ? "Uploading…" : max === 1 ? "Add an image (JPG or PNG, up to 5 MB)" : `Add images (JPG or PNG, up to 5 MB, ${max - images.length} left)`}
         </label>
       )}
       {[...problems, ...errors].map((m) => (

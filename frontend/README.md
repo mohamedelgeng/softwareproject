@@ -29,7 +29,7 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/forbidden`, `/credits` | Static | Same for everyone; prerendered at build time. |
 | `/` home | ISR (1 hour) + on-demand revalidation | Same for everyone; reference data and the top stories refresh hourly, and immediately when a story is published, unpublished or deleted. |
 | `/login`, `/register` | Dynamic SSR | Read `?next=` and notice parameters per request. |
-| `/account`, `/account/password`, `/admin`, `/moderator` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
+| `/account`, `/account/password`, `/admin` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
 | `/flights` (search and results) | Dynamic SSR | Results depend on the query and live seat availability. |
 | `/flights/[id]` | Dynamic SSR | Seats remaining change with every booking. |
 | `/flights/book` | Dynamic SSR + client form | Signed-in user and current prices; the passenger form and summary are interactive. |
@@ -46,6 +46,11 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/blog/[id]` | ISR (5 minutes) + on-demand revalidation | A published post is the same for every reader, so it is cached; a like, a comment, the author's edit or unpublishing revalidates it immediately (server action). Like, comments, Edit and Report are client components that work out who is reading in the browser. |
 | `/blog/authors/[id]` | Dynamic SSR | Public, but paginated by query; shows the author's published posts and public itineraries as they are now. |
 | `/blog/mine`, `/blog/new`, `/blog/mine/[id]` | Dynamic SSR + client editor | The signed-in user's own posts, drafts included; writing, tags, photos, preview, publish and delete are interactive. |
+| `/moderator` (airline or hotel overview) | Dynamic SSR | Counts, next departures or latest reservations and policies for the moderator's own provider, read per request. |
+| `/moderator/flights`, `/moderator/flights/[id]` | Dynamic SSR + client forms | Seats, holds and bookings change constantly; editing times and cabins and cancelling the flight are interactive forms with confirmation. |
+| `/moderator/flights/new`, `/moderator/airline`, `/moderator/hotel` | Dynamic SSR + client forms | Load the provider's current data, then edit it in the browser with live validation (policy tiers show what travellers will see). |
+| `/moderator/rooms`, `/moderator/rooms/new`, `/moderator/rooms/[id]` | Dynamic SSR + client forms | Rooms, prices and the 21-day status strip are read per request; availability periods, blocking, deactivation and deletion are interactive. |
+| `/moderator/availability`, `/moderator/reservations` | Dynamic SSR | Depend on the chosen date range, status tab and page, and on live holds and bookings. |
 | Header (signed-in state) | Client component | Loaded in the browser so the shared layout stays static and public pages can be prerendered. |
 
 Later pages follow the table in the project description: dynamic SSR for dashboards, client components for interactive tools. Author pages are dynamic SSR rather than ISR because their post list is paginated by query parameter.

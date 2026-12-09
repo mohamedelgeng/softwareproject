@@ -79,9 +79,9 @@ export const MAX_IMAGES = 5;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 /** Problems with chosen image files under the shared upload rule (GEN-08), checked before uploading. */
-export function imageProblems(files: File[], alreadyAttached = 0): string[] {
+export function imageProblems(files: File[], alreadyAttached = 0, max = MAX_IMAGES): string[] {
   const problems: string[] = [];
-  if (files.length + alreadyAttached > MAX_IMAGES) problems.push(`Attach at most ${MAX_IMAGES} images.`);
+  if (files.length + alreadyAttached > max) problems.push(max === 1 ? "Attach one image." : `Attach at most ${max} images.`);
   for (const f of files) {
     if (!["image/jpeg", "image/png"].includes(f.type)) problems.push(`${f.name}: only JPG and PNG images are accepted.`);
     else if (f.size > MAX_IMAGE_BYTES) problems.push(`${f.name}: images must be 5 MB or smaller.`);
