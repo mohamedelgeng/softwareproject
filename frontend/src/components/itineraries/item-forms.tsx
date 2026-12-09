@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import { ErrorList } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Combobox } from "@/components/search/combobox";
-import { ApiError, imageProblems, MAX_IMAGES, uploadImages } from "@/lib/api";
+import { ImagePicker } from "@/components/ui/image-picker";
+import { ApiError } from "@/lib/api";
 import { BUDGET_CATEGORIES, CATEGORY_LABEL, type Activity, type BudgetCategory, type BudgetEntry, type Transport } from "@/lib/itineraries";
 import { useEditor } from "./editor-context";
 
@@ -67,26 +67,7 @@ export function ActivityForm({ dayId, cityCode, activity, onDone }: { dayId: str
   const [errors, setErrors] = useState<Errors>({ general: [] });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const suggestions = activity ? [] : (ideas[cityCode] ?? []).slice(0, 6);
-
-  async function addImages(list: FileList | null) {
-    const files = Array.from(list ?? []);
-    if (fileInput.current) fileInput.current.value = "";
-    if (!files.length) return;
-    const problems = imageProblems(files, form.images.length);
-    if (problems.length) return setErrors({ ...errors, images: problems });
-    setUploading(true);
-    setErrors({ ...errors, images: undefined });
-    try {
-      const urls = await uploadImages(files);
-      setForm((f) => ({ ...f, images: [...f.images, ...urls] }));
-    } catch (error) {
-      setErrors({ ...errors, images: error instanceof ApiError ? error.messages : ["The images could not be uploaded."] });
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -145,39 +126,13 @@ export function ActivityForm({ dayId, cityCode, activity, onDone }: { dayId: str
         <TextField label="Cost" inputMode="decimal" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} errors={errors.cost} hint="Optional; counted under Activities." />
         <CurrencySelect value={form.currency} onChange={(currency) => setForm({ ...form, currency })} errors={errors.currency} />
       </div>
-      <div className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">Images</p>
-        {form.images.length > 0 && (
-          <ul className="grid grid-cols-5 gap-2">
-            {form.images.map((src) => (
-              <li key={src} className="group relative aspect-square overflow-hidden rounded-lg border border-line">
-                <Image src={src} alt="" fill unoptimized sizes="96px" className="object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, images: form.images.filter((i) => i !== src) })}
-                  aria-label="Remove image"
-                  className="absolute right-1 top-1 rounded-full bg-hero/80 p-1 text-white opacity-90 hover:opacity-100"
-                >
-                  <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden>
-                    <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <input ref={fileInput} type="file" accept="image/jpeg,image/png" multiple className="sr-only" id={`img-${dayId}-${activity?._id ?? "new"}`} onChange={(e) => void addImages(e.target.files)} />
-        {form.images.length < MAX_IMAGES && (
-          <label htmlFor={`img-${dayId}-${activity?._id ?? "new"}`} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line px-4 py-3 text-sm text-muted transition-colors hover:border-accent hover:text-ink">
-            {uploading ? "Uploading…" : `Add images (JPG or PNG, up to 5 MB, ${MAX_IMAGES - form.images.length} left)`}
-          </label>
-        )}
-        {errors.images?.map((m) => (
-          <p key={m} className="text-xs text-danger">
-            {m}
-          </p>
-        ))}
-      </div>
+      <ImagePicker
+        id={`img-${dayId}-${activity?._id ?? "new"}`}
+        images={form.images}
+        onChange={(images) => setForm((f) => ({ ...f, images }))}
+        onUploadingChange={setUploading}
+        errors={errors.images}
+      />
       <FormActions saving={saving || uploading} onCancel={onDone} label={activity ? "Save activity" : "Add activity"} />
     </form>
   );

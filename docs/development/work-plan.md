@@ -51,6 +51,12 @@ Step 1 status: done on branch `feature/ACC-10-frontend-foundation` (app scaffold
 
 Step 2 status: done on branch `feature/FLT-11-flight-search-booking` (flight search with filters and sorting, round trips, flight details, passenger and baggage entry, booking summary with policy acceptance, Stripe Elements payment with the hold countdown, confirmation, e-ticket, My bookings, booking details and cancellation with refund).
 
+Step 3 status: done on branch `feature/HTL-11-hotel-search-booking` (luxury redesign, hotel search with filters and sorting, hotel page with rooms and reviews, multi-room booking with guest allocation and Stripe payment, cancellation and reviews).
+
+Step 4 status: done on branch `feature/ITN-01-itineraries` (itinerary list and editor with days, activities, budgets and transport, budget summary in the preferred currency, visibility, public search, clone, report, and hotel/flight search from an itinerary).
+
+Step 5 status: done on branch `feature/BLG-01-blog` (journal with keyword and tag search ordered by likes + comments, post page with likes, paginated comments and reporting, editor with drafts, tags, photos, preview and delete, My stories, public author pages with posts and itineraries, and a "From the journal" section on the home page).
+
 ## Working alone: what changes
 
 - **Branches and PRs stay the same.** Every change still goes through a `feature/`, `fix/`, `refactor/` or `docs/` branch and a PR into `develop`, as described in [`working-agreement.md`](working-agreement.md). This keeps the history readable for grading.

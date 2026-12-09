@@ -26,7 +26,8 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 
 | Page | Strategy | Why |
 |---|---|---|
-| `/` home, `/forbidden` | Static | Same for everyone; prerendered at build time. |
+| `/forbidden`, `/credits` | Static | Same for everyone; prerendered at build time. |
+| `/` home | ISR (1 hour) + on-demand revalidation | Same for everyone; reference data and the top stories refresh hourly, and immediately when a story is published, unpublished or deleted. |
 | `/login`, `/register` | Dynamic SSR | Read `?next=` and notice parameters per request. |
 | `/account`, `/account/password`, `/admin`, `/moderator` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
 | `/flights` (search and results) | Dynamic SSR | Results depend on the query and live seat availability. |
@@ -41,6 +42,10 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/itineraries/[id]` | Dynamic SSR + client editor | Private to the owner; every change re-renders from the backend so day numbers, dates, groups and converted totals match what was saved. |
 | `/explore` (public itinerary search) | Dynamic SSR | Results depend on the keyword and filters. |
 | `/explore/[id]` | ISR (5 minutes) + on-demand revalidation | Public and read-only, so it is cached; the owner's edits and switching to Private revalidate it immediately (server action). Clone and Report are client components. |
+| `/blog` (stories list and search) | Dynamic SSR | Results depend on the keyword, tag and page, ordered by likes + comments. |
+| `/blog/[id]` | ISR (5 minutes) + on-demand revalidation | A published post is the same for every reader, so it is cached; a like, a comment, the author's edit or unpublishing revalidates it immediately (server action). Like, comments, Edit and Report are client components that work out who is reading in the browser. |
+| `/blog/authors/[id]` | Dynamic SSR | Public, but paginated by query; shows the author's published posts and public itineraries as they are now. |
+| `/blog/mine`, `/blog/new`, `/blog/mine/[id]` | Dynamic SSR + client editor | The signed-in user's own posts, drafts included; writing, tags, photos, preview, publish and delete are interactive. |
 | Header (signed-in state) | Client component | Loaded in the browser so the shared layout stays static and public pages can be prerendered. |
 
-Later pages follow the table in the project description: ISR for published blog posts, author pages and public itineraries; dynamic SSR for searches, booking pages and dashboards; client components for likes, comments and editors.
+Later pages follow the table in the project description: dynamic SSR for dashboards, client components for interactive tools. Author pages are dynamic SSR rather than ISR because their post list is paginated by query parameter.
