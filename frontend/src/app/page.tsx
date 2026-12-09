@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Eyebrow } from "@/components/ui/card";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import { cityPhoto } from "@/lib/destinations";
 import { getAirportOptions, getAttractions, getCities, getCountries, getDestinationOptions } from "@/lib/server/reference";
 import { HomeSearch } from "./home-search";
 import { HeroActions } from "./hero-actions";
@@ -11,17 +13,8 @@ import { HeroActions } from "./hero-actions";
  */
 export const revalidate = 3600;
 
-/** A distinct, subtle colour wash per destination tile (no stock photos needed). */
-const WASHES = [
-  "from-[#1d3557] to-[#0f1a2c]",
-  "from-[#5c3d1e] to-[#1f150b]",
-  "from-[#1f4e4a] to-[#0c1d1c]",
-  "from-[#3b2a4f] to-[#140e1d]",
-  "from-[#4a3a1a] to-[#18120a]",
-  "from-[#2a3f5f] to-[#0e1625]",
-  "from-[#5a2e2e] to-[#1c0e0e]",
-  "from-[#23433a] to-[#0b1612]",
-];
+/** Destination tiles: the first is large and the last is wide, so eight tiles fill the grid evenly. */
+const TILE_SPAN = (i: number, n: number) => (i === 0 ? "sm:col-span-2 sm:row-span-2" : i === n - 1 ? "sm:col-span-2" : "");
 
 export default async function HomePage() {
   const [airports, cities, countries, attractions, destinationOptions] = await Promise.all([getAirportOptions(), getCities(), getCountries(), getAttractions(), getDestinationOptions()]);
@@ -45,14 +38,11 @@ export default async function HomePage() {
       <section className="relative">
         <div
           className="relative overflow-hidden rounded-[2rem] bg-hero px-6 pb-40 pt-16 text-white ring-1 ring-white/10 sm:px-12 sm:pt-20"
-          style={{
-            backgroundImage:
-              "radial-gradient(60rem 30rem at 85% -10%, rgb(226 197 143 / 0.22), transparent 60%), radial-gradient(40rem 24rem at -10% 110%, rgb(59 92 140 / 0.35), transparent 60%)",
-          }}
         >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.07]"
-            style={{ backgroundImage: "linear-gradient(rgb(255 255 255) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255) 1px, transparent 1px)", backgroundSize: "56px 56px" }}
+          <PhotoBackdrop photo={cityPhoto("dubai")} priority />
+          <span
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundImage: "radial-gradient(60rem 30rem at 85% -10%, rgb(226 197 143 / 0.18), transparent 60%)" }}
             aria-hidden
           />
           <div className="relative max-w-3xl space-y-6">
@@ -79,27 +69,29 @@ export default async function HomePage() {
             Where will you go next?
           </h2>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid auto-rows-[15rem] gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {destinations.map((d, i) => (
-            <li key={d.city.code}>
+            <li key={d.city.code} className={TILE_SPAN(i, destinations.length)}>
               <Link
                 href={d.airport ? `/flights?to=${d.airport.code}` : "/flights"}
-                className={`group relative flex h-56 flex-col justify-end overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-white shadow-card transition-transform duration-300 hover:-translate-y-1 hover:shadow-float ${WASHES[i % WASHES.length]}`}
+                className="group relative flex h-full flex-col justify-end overflow-hidden rounded-2xl bg-hero p-5 text-white shadow-card ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-float sm:p-6"
               >
-                <span className="absolute right-4 top-4 rounded-full border border-white/25 px-2.5 py-0.5 font-mono text-xs text-white/85">{d.airport?.code}</span>
-                <span
-                  className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-30 blur-2xl transition-opacity group-hover:opacity-50"
-                  style={{ background: "radial-gradient(circle, rgb(226 197 143), transparent 70%)" }}
-                  aria-hidden
-                />
-                <span className="text-xs uppercase tracking-[0.2em] text-white/70">{d.country}</span>
-                <span className="font-display text-3xl font-semibold">{d.city.name}</span>
-                {d.highlight && <span className="mt-1 text-sm text-hero-accent">{d.highlight}</span>}
-                <span className="mt-3 text-xs text-white/70 transition-colors group-hover:text-white">Flights & stays →</span>
+                <PhotoBackdrop photo={cityPhoto(d.city.code)} overlay="tile" zoomOnHover sizes={i === 0 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"} />
+                <span className="absolute right-4 top-4 rounded-full border border-white/30 bg-black/20 px-2.5 py-0.5 font-mono text-xs text-white backdrop-blur-sm">{d.airport?.code}</span>
+                <span className="relative text-xs uppercase tracking-[0.2em] text-white/80">{d.country}</span>
+                <span className={`relative font-display font-semibold ${i === 0 ? "text-5xl" : "text-3xl"}`}>{d.city.name}</span>
+                {d.highlight && <span className="relative mt-1 text-sm text-hero-accent">{d.highlight}</span>}
+                <span className="relative mt-3 text-xs text-white/75 transition-colors group-hover:text-white">Flights & stays →</span>
               </Link>
             </li>
           ))}
         </ul>
+        <p className="text-xs text-muted">
+          Photographs from Wikimedia Commons ·{" "}
+          <Link href="/credits" className="underline-offset-2 hover:text-ink hover:underline">
+            Photo credits
+          </Link>
+        </p>
       </section>
 
       <section aria-labelledby="features" className="grid gap-10 lg:grid-cols-[1fr_2fr]">

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Alert } from "@/components/ui/alert";
-import { Card, PageHeader } from "@/components/ui/card";
+import { Card, Eyebrow, PageHeader } from "@/components/ui/card";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import { cityPhoto } from "@/lib/destinations";
 import { Pagination } from "@/components/ui/pagination";
 import type { OneWaySearch, RoundTripSearch } from "@/lib/flights";
 import { shortDate } from "@/lib/format";
@@ -67,10 +69,24 @@ export default async function FlightsPage({ searchParams }: PageProps<"/flights"
   const pageParams = { ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, str(v)])) };
   const cityOf = (code: string) => airports.find((a) => a.code === code)?.city ?? code;
   const route = values.from && values.to ? `${cityOf(values.from)} → ${cityOf(values.to)}` : "";
+  // With a destination chosen (e.g. from a home page tile), the header shows that city.
+  const destination = airports.find((a) => a.code === values.to);
+  const destinationPhoto = cityPhoto(destination?.cityCode);
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Flights" title="Where to next?" description="Prices are per seat in USD. Times are shown in each airport's local time." />
+      {destination && destinationPhoto ? (
+        <section className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-12 text-white ring-1 ring-white/10 sm:px-12 sm:py-16">
+          <PhotoBackdrop photo={destinationPhoto} priority />
+          <div className="relative max-w-2xl space-y-3">
+            <Eyebrow tone="hero">Flights · {destination.country}</Eyebrow>
+            <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Fly to {destination.city}</h1>
+            <p className="text-white/75">Prices are per seat in USD. Times are shown in each airport&apos;s local time.</p>
+          </div>
+        </section>
+      ) : (
+        <PageHeader eyebrow="Flights" title="Where to next?" description="Prices are per seat in USD. Times are shown in each airport's local time." />
+      )}
       <Card>
         <FlightSearchForm airports={airports} initial={values} />
       </Card>

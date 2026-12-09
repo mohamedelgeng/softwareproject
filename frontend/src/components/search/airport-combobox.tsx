@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
+import { cityPhoto } from "@/lib/destinations";
 import { Combobox } from "./combobox";
 
-export type AirportOption = { code: string; name: string; city: string; country: string };
+export type AirportOption = { code: string; name: string; cityCode?: string; city: string; country: string };
 
 /** Airport picker: "lon" finds London Heathrow by city, code, airport name or country. */
 export function AirportCombobox({
@@ -30,6 +31,7 @@ export function AirportCombobox({
         tag: o.code,
         display: `${o.city} (${o.code})`,
         keywords: [o.city, o.country, o.name, o.code],
+        image: cityPhoto(o.cityCode)?.thumb,
       })),
     [options],
   );

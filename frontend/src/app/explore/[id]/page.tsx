@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, Eyebrow } from "@/components/ui/card";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import { cityPhoto, countryPhoto } from "@/lib/destinations";
 import { PublicActions } from "@/components/itineraries/public-actions";
 import { money, shortDate } from "@/lib/format";
 import { BUDGET_CATEGORIES, byTime, CATEGORY_LABEL, endDate, formatSubtotals, isoDay, sumByCurrency, weekday, type PublicItinerary } from "@/lib/itineraries";
@@ -52,9 +54,9 @@ export default async function PublicItineraryPage({ params }: PageProps<"/explor
   return (
     <div className="space-y-10">
       <section
-        className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-12 text-white ring-1 ring-white/10 sm:px-12"
-        style={{ backgroundImage: "radial-gradient(50rem 24rem at 95% -10%, rgb(226 197 143 / 0.22), transparent 60%)" }}
+        className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-12 text-white ring-1 ring-white/10 sm:px-12 sm:py-16"
       >
+        <PhotoBackdrop photo={cityPhoto(it.days[0]?.cityCode) ?? countryPhoto(it.countryCodes[0])} priority />
         <div className="relative max-w-3xl space-y-5">
           <Eyebrow tone="hero">{it.countryCodes.map((c) => countryName.get(c) ?? c).join(" · ")}</Eyebrow>
           <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{it.title}</h1>

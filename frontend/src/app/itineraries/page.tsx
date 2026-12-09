@@ -4,6 +4,8 @@ import { Alert } from "@/components/ui/alert";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import { cityPhoto, countryPhoto } from "@/lib/destinations";
 import { VisibilityBadge } from "@/components/itineraries/bits";
 import { endDate, isoDay, type Itinerary } from "@/lib/itineraries";
 import { shortDate } from "@/lib/format";
@@ -53,8 +55,12 @@ export default async function ItinerariesPage({ searchParams }: PageProps<"/itin
                 <li key={it._id}>
                   <Link
                     href={`/itineraries/${it._id}`}
-                    className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-float"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-float"
                   >
+                    <div className="relative h-28 overflow-hidden bg-hero" aria-hidden>
+                      <PhotoBackdrop photo={cityPhoto(it.days[0]?.cityCode) ?? countryPhoto(it.countryCodes[0])} overlay="soft" zoomOnHover sizes="(min-width: 768px) 50vw, 100vw" />
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent-ink">{it.countryCodes.map((c) => countryName.get(c) ?? c).join(" · ")}</p>
                       <VisibilityBadge visibility={it.visibility} hidden={it.hidden} />
@@ -69,6 +75,7 @@ export default async function ItinerariesPage({ searchParams }: PageProps<"/itin
                     <p className="mt-auto pt-5 text-xs text-muted">
                       {it.creditedAuthorName ? `Based on a plan by ${it.creditedAuthorName} · ` : ""}Updated {new Date(it.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                     </p>
+                    </div>
                   </Link>
                 </li>
               );

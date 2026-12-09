@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import Image from "next/image";
 
 export type ComboOption = {
   value: string;
@@ -14,6 +15,8 @@ export type ComboOption = {
   display: string;
   /** Extra words that should match, e.g. the country name. */
   keywords?: string[];
+  /** A small photo of the place, shown beside the option. */
+  image?: string;
 };
 
 /**
@@ -133,9 +136,14 @@ export function Combobox({
                 onMouseEnter={() => setActive(i)}
                 className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${i === active ? "bg-surface-2" : ""}`}
               >
-                <span>
+                <span className="flex min-w-0 items-center gap-3">
+                  {o.image && (
+                    <Image src={o.image} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-line" />
+                  )}
+                  <span className="min-w-0">
                   <span className="block text-sm font-medium text-ink">{o.title}</span>
                   {o.subtitle && <span className="block text-xs text-muted">{o.subtitle}</span>}
+                  </span>
                 </span>
                 {o.tag && <span className="rounded-md border border-line px-2 py-0.5 font-mono text-xs text-accent-ink">{o.tag}</span>}
               </li>

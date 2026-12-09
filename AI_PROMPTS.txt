@@ -463,3 +463,14 @@ yes start step 4
 How the output was used:
 Used assistance to build the itinerary part of the frontend. My plans lists the user's itineraries; a new itinerary takes a title, several countries and a start date. The editor shows consecutive days in one city as a stop with its day count and budget subtotal, and each day has activities (time, cost, up to five uploaded images), budget entries by category and intercity transport, all added, edited and deleted in dialogs; days can be added several at a time, moved and deleted with renumbering. A side panel shows the total budget converted to the preferred currency by category and by day, with the rate date, and searches flights to the first city; each stop can search hotels for its dates. Itineraries can be made public; public ones are searchable by keyword, place and duration, open read-only (cached with ISR and refreshed when the owner changes them), and can be cloned or reported. Backend fixes found while building it: author names were missing from public itineraries and blog posts (missing references), clearing an activity's cost caused a server error, and FXRatesAPI became the default exchange-rate provider with the rate date shown as a date. Verified with an end-to-end test through the frontend (26 checks), headless Edge screenshots in light, dark and mobile layouts, lint, type-check and a production build; all test data was removed.
 ===============================================================
+
+Date: 2026-12-08
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-14, GEN-15, GEN-17
+Prompt:
+can u put like real pictures in the options of the countries as i want the web app to feel like its very realistic and anyone whos using it feels like he already went their or got excityed to book the ticket and travel
+
+How the output was used:
+Used assistance to add real destination photos for the eight cities in the reference data (Cairo, Dubai, Frankfurt, London, New York, Paris, Riyadh, Tokyo). The photos were chosen from Wikimedia Commons under free licences (CC0, CC BY, CC BY-SA), resized and stored in the frontend with small thumbnails. They appear as thumbnails in the airport, destination, place and country pickers, as photo tiles on the home page, as the home hero, behind hotel cards and hotel pages, on itinerary and public itinerary headers and stop headings, on explore and My plans cards, and as a "Fly to" banner on flight search. A Photo credits page lists each photo's title, author and licence, linked from the footer and the home page. Verified with headless Edge screenshots in light, dark and mobile layouts, the itinerary end-to-end test (26 checks), lint, type-check and a production build.
+===============================================================

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
@@ -11,6 +12,8 @@ import { ItineraryActions } from "@/components/itineraries/itinerary-actions";
 import { FindFlights, FindStays } from "@/components/itineraries/trip-search";
 import { money, shortDate } from "@/lib/format";
 import { BUDGET_CATEGORIES, CATEGORY_LABEL, endDate, formatSubtotals, isoDay, sumByCurrency, type BudgetSummary, type Itinerary } from "@/lib/itineraries";
+import { cityPhoto, countryPhoto } from "@/lib/destinations";
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
 import { getAirportOptions, getAirports, getAttractions, getCities, getCountries, getCurrencies } from "@/lib/server/reference";
 import { backendFetch, requireUser } from "@/lib/server/session";
 
@@ -47,7 +50,7 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
     .map((c) => ({ code: c.code, name: c.name, countryCode: c.countryCode, country: countryOf.get(c.countryCode)?.name ?? c.countryCode, currency: countryOf.get(c.countryCode)?.currency ?? "USD" }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const cityName = new Map(cityInfo.map((c) => [c.code, c.name]));
-  const cityOptions = cityInfo.map((c) => ({ value: c.code, title: c.name, subtitle: c.country, display: c.name, keywords: [c.country] }));
+  const cityOptions = cityInfo.map((c) => ({ value: c.code, title: c.name, subtitle: c.country, display: c.name, keywords: [c.country], image: cityPhoto(c.code)?.thumb }));
   const ideas: Record<string, string[]> = {};
   for (const a of attractions) (ideas[a.cityCode] ??= []).push(a.name);
   const countryOptions = countries.map((c) => ({ code: c.code, name: c.name })).sort((a, b) => a.name.localeCompare(b.name));
@@ -77,6 +80,7 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
           className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-10 text-white ring-1 ring-white/10 sm:px-12 sm:py-12"
           style={{ backgroundImage: "radial-gradient(50rem 24rem at 95% -10%, rgb(226 197 143 / 0.22), transparent 60%)" }}
         >
+          <PhotoBackdrop photo={cityPhoto(first?.cityCode) ?? countryPhoto(it.countryCodes[0])} priority />
           <div className="relative space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Eyebrow tone="hero">{it.countryCodes.map((c) => countryOf.get(c)?.name ?? c).join(" · ")}</Eyebrow>
@@ -102,7 +106,11 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
             {it.cityGroups.map((group, g) => (
               <section key={`${group.cityCode}-${group.startDate}`} aria-labelledby={`group-${g}`} className="space-y-4">
                 <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
-                  <div>
+                  <div className="flex items-center gap-4">
+                    {cityPhoto(group.cityCode) && (
+                      <Image src={cityPhoto(group.cityCode)!.thumb} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-accent/50 ring-offset-2 ring-offset-page" />
+                    )}
+                    <div>
                     <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent-ink">
                       Stop {g + 1} · {group.dayCount} day{group.dayCount === 1 ? "" : "s"}
                     </p>
@@ -112,6 +120,7 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
                     <p className="text-sm text-muted">
                       {group.startDate === group.endDate ? shortDate(group.startDate) : `${shortDate(group.startDate)} – ${shortDate(group.endDate)}`} · {formatSubtotals(group.budgetSubtotalByCurrency)}
                     </p>
+                    </div>
                   </div>
                   <FindStays cityCode={group.cityCode} cityName={cityName.get(group.cityCode) ?? group.cityCode} startDate={group.startDate} endDate={group.endDate} />
                 </div>

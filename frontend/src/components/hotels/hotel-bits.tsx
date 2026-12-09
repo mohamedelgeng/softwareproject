@@ -1,4 +1,6 @@
 /** Small, shared pieces of hotel UI. */
+import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import { cityPhoto } from "@/lib/destinations";
 
 const WASHES = [
   "from-[#1d3557] to-[#0f1a2c]",
@@ -33,7 +35,8 @@ export function RatingPill({ rating, count }: { rating: number; count: number })
 }
 
 /** Decorative panel for a hotel without photos: a colour wash with its monogram and stars. */
-export function HotelBadge({ name, index, stars }: { name: string; index: number; stars: number }) {
+/** The hotel's monogram over a photo of its city (no hotel photos exist in the demo data). */
+export function HotelBadge({ name, index, stars, cityCode }: { name: string; index: number; stars: number; cityCode?: string }) {
   const monogram = name
     .split(/\s+/)
     .filter((w) => /^[A-Za-z]/.test(w))
@@ -41,13 +44,14 @@ export function HotelBadge({ name, index, stars }: { name: string; index: number
     .map((w) => w[0])
     .join("");
   return (
-    <div className={`relative flex min-h-36 items-center justify-center overflow-hidden bg-gradient-to-br text-white ${WASHES[index % WASHES.length]}`} aria-hidden>
+    <div className={`group relative flex min-h-40 items-center justify-center overflow-hidden bg-gradient-to-br text-white ${WASHES[index % WASHES.length]}`} aria-hidden>
+      <PhotoBackdrop photo={cityPhoto(cityCode)} overlay="soft" sizes="(min-width: 640px) 14rem, 100vw" zoomOnHover />
       <span
         className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-30 blur-2xl"
         style={{ background: "radial-gradient(circle, rgb(226 197 143), transparent 70%)" }}
       />
-      <span className="font-display text-5xl font-semibold tracking-wide text-white/90">{monogram}</span>
-      <span className="absolute bottom-3 text-xs tracking-[0.3em] text-hero-accent">{"★".repeat(stars)}</span>
+      <span className="relative font-display text-5xl font-semibold tracking-wide text-white drop-shadow-[0_2px_8px_rgb(0_0_0/0.5)]">{monogram}</span>
+      <span className="absolute bottom-3 text-xs tracking-[0.3em] text-hero-accent drop-shadow">{"★".repeat(stars)}</span>
     </div>
   );
 }

@@ -40,7 +40,11 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted sm:px-6">Software Project I · Winter 2026 · Demo data is fictional.</p>
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted sm:px-6">Software Project I · Winter 2026 · Demo data is fictional ·{" "}
+          <Link href="/credits" className="underline-offset-2 hover:text-ink hover:underline">
+            Photo credits
+          </Link>
+        </p>
       </div>
     </footer>
   );
