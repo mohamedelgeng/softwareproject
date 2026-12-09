@@ -12,6 +12,7 @@ const PUBLIC_LINKS: { href: string; label: string }[] = [
   { href: "/flights", label: "Flights" },
   { href: "/hotels", label: "Stays" },
   { href: "/explore", label: "Explore" },
+  { href: "/blog", label: "Stories" },
 ];
 
 export function Wordmark({ className = "" }: { className?: string }) {

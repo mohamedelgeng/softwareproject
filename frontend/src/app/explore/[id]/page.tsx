@@ -67,7 +67,12 @@ export default async function PublicItineraryPage({ params }: PageProps<"/explor
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-hero-accent font-display text-lg text-hero">{it.author.name.charAt(0).toUpperCase()}</span>
             <div className="text-sm">
-              <p className="text-white">by {it.author.name}</p>
+              <p className="text-white">
+                by{" "}
+                <Link href={`/blog/authors/${it.author._id}`} className="underline-offset-2 hover:text-hero-accent hover:underline">
+                  {it.author.name}
+                </Link>
+              </p>
               <p className="text-white/60">
                 Member since {joined}
                 {it.creditedAuthorName ? ` · based on a plan by ${it.creditedAuthorName}` : ""}

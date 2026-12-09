@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { PostCard } from "@/components/blog/bits";
 import { Eyebrow } from "@/components/ui/card";
 import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
+import type { PublicPost } from "@/lib/blog";
 import { cityPhoto } from "@/lib/destinations";
+import type { Page } from "@/lib/types";
 import { getAirportOptions, getAttractions, getCities, getCountries, getDestinationOptions } from "@/lib/server/reference";
 import { HomeSearch } from "./home-search";
 import { HeroActions } from "./hero-actions";
@@ -13,11 +16,21 @@ import { HeroActions } from "./hero-actions";
  */
 export const revalidate = 3600;
 
+const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
+
+/** The three most liked and discussed stories (BLG-09 order), for "From the journal". */
+async function getTopStories(): Promise<PublicPost[]> {
+  const response = await fetch(`${BACKEND_URL}/api/blog/posts?page=1&limit=3`, { next: { revalidate: 3600 } }).catch(() => null);
+  const data: Page<PublicPost> | null = response?.ok ? await response.json() : null;
+  return data?.items ?? [];
+}
+
 /** Destination tiles: the first is large and the last is wide, so eight tiles fill the grid evenly. */
 const TILE_SPAN = (i: number, n: number) => (i === 0 ? "sm:col-span-2 sm:row-span-2" : i === n - 1 ? "sm:col-span-2" : "");
 
 export default async function HomePage() {
   const [airports, cities, countries, attractions, destinationOptions] = await Promise.all([getAirportOptions(), getCities(), getCountries(), getAttractions(), getDestinationOptions()]);
+  const stories = await getTopStories();
   const country = new Map(countries.map((c) => [c.code, c.name]));
   const destinations = cities.map((c) => ({
     city: c,
@@ -93,6 +106,29 @@ export default async function HomePage() {
           </Link>
         </p>
       </section>
+
+      {stories.length > 0 && (
+        <section aria-labelledby="journal" className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-3">
+              <Eyebrow>From the journal</Eyebrow>
+              <h2 id="journal" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+                Told by people who just got back.
+              </h2>
+            </div>
+            <Link href="/blog" className="text-sm font-medium text-accent-ink underline-offset-2 hover:underline">
+              All stories →
+            </Link>
+          </div>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {stories.map((p) => (
+              <li key={p._id}>
+                <PostCard post={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="features" className="grid gap-10 lg:grid-cols-[1fr_2fr]">
         <div className="space-y-3">

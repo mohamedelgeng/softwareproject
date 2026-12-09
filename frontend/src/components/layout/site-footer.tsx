@@ -21,8 +21,14 @@ export function SiteFooter() {
           <Link href="/explore" className="text-muted hover:text-ink">
             Explore itineraries
           </Link>
+          <Link href="/blog" className="text-muted hover:text-ink">
+            Travel stories
+          </Link>
           <Link href="/itineraries" className="text-muted hover:text-ink">
             My plans
+          </Link>
+          <Link href="/blog/mine" className="text-muted hover:text-ink">
+            My stories
           </Link>
           <Link href="/account" className="text-muted hover:text-ink">
             Your account
