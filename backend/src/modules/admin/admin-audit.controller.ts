@@ -13,6 +13,7 @@ import { AuthGuard } from '../auth/auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { AdminAuditService } from './admin-audit.service';
+import { AdminProvidersService } from './admin-providers.service';
 import { ListAuditLogsDto } from './dto/list-audit-logs.dto';
 
 @ApiTags('admin')
@@ -21,7 +22,7 @@ import { ListAuditLogsDto } from './dto/list-audit-logs.dto';
 @UseGuards(AuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN)
 export class AdminAuditController {
-  constructor(private readonly audit: AdminAuditService) {}
+  constructor(private readonly audit: AdminAuditService, private readonly providers: AdminProvidersService) {}
 
   @Get()
   @ApiOperation({
@@ -33,7 +34,10 @@ export class AdminAuditController {
   @ApiBadRequestResponse({ description: 'A filter value is invalid, or "from" is after "to".' })
   @ApiUnauthorizedResponse({ description: 'A valid login session is required.' })
   @ApiForbiddenResponse({ description: 'Only administrators may read the audit log.' })
-  list(@Query() query: ListAuditLogsDto) {
-    return this.audit.list(query);
+  async list(@Query() query: ListAuditLogsDto) {
+    const result = await this.audit.list(query);
+    // Provider events show the hotel or airline name.
+    const names = await this.providers.names(result.items.filter((e) => e.targetId && (e.targetType === 'hotel' || e.targetType === 'airline')).map((e) => ({ type: e.targetType, id: e.targetId as string })));
+    return { ...result, items: result.items.map((e) => ({ ...e, targetLabel: names.get(`${e.targetType}:${e.targetId}`) ?? null })) };
   }
 }

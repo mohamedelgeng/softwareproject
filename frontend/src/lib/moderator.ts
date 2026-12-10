@@ -140,4 +140,7 @@ export const STATUS_TONE: Record<string, string> = {
   "Pending Payment": "bg-warning-soft text-warning",
   active: "bg-success-soft text-success",
   inactive: "bg-surface-2 text-muted ring-1 ring-line",
+  suspended: "bg-warning-soft text-warning",
+  deactivated: "bg-danger-soft text-danger",
+  hidden: "bg-warning-soft text-warning",
 };

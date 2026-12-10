@@ -12,9 +12,10 @@ export class ContentReportsService {
   constructor(@InjectModel(ContentReport.name) private readonly reports:Model<ContentReport>,@InjectModel(BlogPost.name)private readonly posts:Model<BlogPost>,@InjectModel(BlogComment.name)private readonly comments:Model<BlogComment>,@InjectModel(HotelReview.name)private readonly reviews:Model<HotelReview>,@InjectModel(Itinerary.name)private readonly itineraries:Model<Itinerary>,@InjectModel(Hotel.name)private readonly hotels:Model<Hotel>){ }
   async create(reporterId:string,input:{targetType:ReportTargetType;targetId:string;reason:string}){if(!Types.ObjectId.isValid(input.targetId))throw new BadRequestException('Content ID must be valid.');const target=await this.target(input.targetType,input.targetId);if(!target)throw new NotFoundException('Content not found.');if(target.hidden||input.targetType===ReportTargetType.POST&&target.status!==BlogPostStatus.PUBLISHED||input.targetType===ReportTargetType.ITINERARY&&target.visibility!==ItineraryVisibility.PUBLIC)throw new NotFoundException('Content not found.');try{return await this.reports.create({reporterId:new Types.ObjectId(reporterId),targetType:input.targetType,targetId:new Types.ObjectId(input.targetId),reason:input.reason.trim()});}catch(e:any){if(e?.code===11000)throw new ConflictException('You have already reported this item.');throw e;}}
   async listOpen(page=1,limit=10){const filter={status:ReportStatus.OPEN};const [reports,totalItems]=await Promise.all([this.reports.find(filter).populate('reporterId','name email status').sort({createdAt:1}).skip((page-1)*limit).limit(limit).lean().exec(),this.reports.countDocuments(filter)]);const items=await Promise.all(reports.map(async(report:any)=>({...report,reporter:report.reporterId?.status==='deactivated'?{name:'Deleted user'}:report.reporterId,target:await this.reportedContent(report.targetType,String(report.targetId))})));return{items,page,limit,totalItems,totalPages:Math.ceil(totalItems/limit)};}
-  async moderate(type:ReportTargetType,id:string,resolution:ReportResolution.HIDDEN|ReportResolution.DELETED){
+  async moderate(type:ReportTargetType,id:string,resolution:ReportResolution.HIDDEN|ReportResolution.DELETED,adminId?:string){
     if(!Types.ObjectId.isValid(id))throw new BadRequestException('Content ID must be valid.');
     const target=await this.applyModeration(type,id,resolution);
+    await this.closeOpenReports(type,id,resolution,adminId);
     return{targetType:type,targetId:id,resolution,moderated:Boolean(target)};
   }
   async resolve(adminId:string,reportId:string,resolution:ReportResolution){
@@ -22,7 +23,13 @@ export class ContentReportsService {
     const report=await this.reports.findOne({_id:reportId,status:ReportStatus.OPEN});
     if(!report)throw new NotFoundException('Open report not found.');
     if(resolution!==ReportResolution.DISMISSED)await this.applyModeration(report.targetType,String(report.targetId),resolution);
-    report.status=ReportStatus.RESOLVED;report.resolution=resolution;report.resolvedBy=new Types.ObjectId(adminId);report.resolvedAt=new Date();await report.save();return report;
+    report.status=ReportStatus.RESOLVED;report.resolution=resolution;report.resolvedBy=new Types.ObjectId(adminId);report.resolvedAt=new Date();await report.save();
+    // Hidden or deleted content leaves nothing to review in the other open reports on it.
+    if(resolution!==ReportResolution.DISMISSED)await this.closeOpenReports(report.targetType,String(report.targetId),resolution,adminId);
+    return report;
+  }
+  private async closeOpenReports(type:ReportTargetType,id:string,resolution:ReportResolution,adminId?:string){
+    await this.reports.updateMany({targetType:type,targetId:new Types.ObjectId(id),status:ReportStatus.OPEN},{$set:{status:ReportStatus.RESOLVED,resolution,resolvedBy:adminId?new Types.ObjectId(adminId):null,resolvedAt:new Date()}});
   }
   private async applyModeration(type:ReportTargetType,id:string,resolution:ReportResolution.HIDDEN|ReportResolution.DELETED){
     const target=await this.modelFor(type).findById(id);
