@@ -29,7 +29,7 @@ Fix these before building the screens that depend on them, so frontend work is n
 2. ~~**ID reference fields are untyped** (`type: Types.ObjectId` resolves to `Mixed`).~~ Fixed on branch `fix/GEN-13-objectid-schema-types`: all 24 ID fields are typed, which repaired comments, author pages, reviews, room status references, date blocking, deactivation checks, schedule-change notifications and flight cancellation.
 3. ~~**FXRatesAPI** (`ITN-18`, description §6.5).~~ Done on branch `feature/ITN-01-itineraries`: FXRatesAPI is the default provider (key in `.env`), and the rate date is stored and shown as a date.
 4. ~~**Small rule fixes** (`FLT-08`, `GEN-06`).~~ Fixed on branch `fix/FLT-08-GEN-06-rule-fixes`: extra-bag price must be greater than 0, and search results, flight details and the e-ticket show local airport times.
-5. **Verification:** walk each requirement through Swagger and tick it in the checklist only once its acceptance behaviour is confirmed.
+5. ~~**Verification:** walk each requirement through Swagger and tick it in the checklist only once its acceptance behaviour is confirmed.~~ Done for the Milestone 2 release: all 104 rows were exercised end to end and ticked, each with the checks that confirmed it.
 
 ## Milestone 2 order
 
@@ -62,6 +62,8 @@ Step 6 status: done on branch `feature/FLT-01-moderator-dashboards` (airline das
 Step 7 status: done on branch `feature/ACC-13-admin-dashboard` (admin overview, accounts with search, role and status filters, suspend/reactivate and password reset, moderator creation linked to one provider, providers list with deactivate/reactivate and forms to add hotels and airlines, read-only bookings with type, status and date filters, the reports queue with dismiss/hide/delete plus direct Hide/Delete on content for admins, the audit log, and the notification bell with a notifications page for every signed-in role).
 
 Step 8 status: done on branch `feature/GEN-14-polish` (a page loading bar for server-rendered navigation, field-level validation messages in the remaining forms, pagination for the moderator rooms list, labelled card layout for wide tables on phones, 404, error and no-access pages in the shared header style, and a mobile visual audit of every role's pages; rendering choices recorded in the frontend README).
+
+Step 9 status: done on branch `docs/milestone-2-release` (final README with a role overview and demo accounts, every requirement verified end to end and ticked in the checklist with its evidence, and the `AI_PROMPTS.txt` entry). The release itself is the `develop` → `main` PR, tagged `milestone-2`.
 
 ## Working alone: what changes
 
