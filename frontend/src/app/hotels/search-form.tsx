@@ -8,6 +8,7 @@ import { Combobox, type ComboOption } from "@/components/search/combobox";
 import { RecentSearches, rememberSearch } from "@/components/search/recent-searches";
 import { nightsBetween } from "@/lib/hotels";
 import { shortDate, today } from "@/lib/format";
+import { startNavigation } from "@/components/layout/navigation-progress";
 
 export type HotelSearchValues = {
   dest: string;
@@ -60,6 +61,7 @@ export function HotelSearchForm({ destinations, initial = EMPTY_HOTEL_SEARCH, co
       detail: `${shortDate(v.checkIn)} – ${shortDate(v.checkOut)} · ${v.guests} guest${v.guests === 1 ? "" : "s"}`,
     });
     setSubmitting(true);
+    startNavigation(href);
     router.push(href);
     setTimeout(() => setSubmitting(false), 800);
   }

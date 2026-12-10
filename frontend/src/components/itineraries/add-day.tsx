@@ -18,6 +18,7 @@ export function AddDay({ lastCity }: { lastCity: string | null }) {
   const [cityCode, setCityCode] = useState(lastCity ?? "");
   const [count, setCount] = useState(1);
   const [errors, setErrors] = useState<string[]>([]);
+  const [cityError, setCityError] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const left = MAX_DAYS - dayCount;
 
@@ -27,9 +28,10 @@ export function AddDay({ lastCity }: { lastCity: string | null }) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!cityCode) return setErrors(["Choose the city for the new day."]);
-    setSaving(true);
     setErrors([]);
+    if (!cityCode) return setCityError(["Choose the city for the new day."]);
+    setCityError([]);
+    setSaving(true);
     try {
       for (let i = 0; i < Math.min(count, left); i++) await save("/days", "POST", { cityCode });
       setCount(1);
@@ -47,7 +49,18 @@ export function AddDay({ lastCity }: { lastCity: string | null }) {
       <div className="mt-4 space-y-3">
         <ErrorList messages={errors} />
         <div className="grid gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-start">
-          <Combobox label="City" options={cityOptions} value={cityCode} onChange={setCityCode} placeholder="Where will you be?" emptyText="No city matches" />
+          <Combobox
+            label="City"
+            options={cityOptions}
+            value={cityCode}
+            onChange={(code) => {
+              setCityCode(code);
+              setCityError([]);
+            }}
+            errors={cityError}
+            placeholder="Where will you be?"
+            emptyText="No city matches"
+          />
           <SelectField label="Days" value={count} onChange={(e) => setCount(Number(e.target.value))}>
             {Array.from({ length: Math.min(7, left) }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>

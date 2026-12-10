@@ -22,6 +22,7 @@ export function AccountActions({ account }: { account: AdminAccount }) {
   const [resetOpen, setResetOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [resetErrors, setResetErrors] = useState<string[]>([]);
+  const [passwordError, setPasswordError] = useState<string[]>([]);
   const [resetDone, setResetDone] = useState(false);
 
   if (account.role === "admin" || account.status === "deactivated") return <span className="text-xs text-muted">—</span>;
@@ -46,15 +47,17 @@ export function AccountActions({ account }: { account: AdminAccount }) {
   function openReset() {
     setPassword(temporaryPassword());
     setResetErrors([]);
+    setPasswordError([]);
     setResetDone(false);
     setResetOpen(true);
   }
 
   async function reset(event: React.FormEvent) {
     event.preventDefault();
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return setResetErrors(["Use at least 8 characters with a letter and a number."]);
-    setBusy(true);
     setResetErrors([]);
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return setPasswordError(["Use at least 8 characters with a letter and a number."]);
+    setPasswordError([]);
+    setBusy(true);
     try {
       await api(`/admin/accounts/${account.id}/temporary-password`, { method: "PATCH", body: { temporaryPassword: password } });
       setResetDone(true);
@@ -67,7 +70,7 @@ export function AccountActions({ account }: { account: AdminAccount }) {
 
   return (
     <div className="space-y-1.5">
-      <div className="flex flex-wrap justify-end gap-1.5">
+      <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
         <Button variant={suspending ? "secondary" : "primary"} className="px-3.5 py-1.5 text-xs" onClick={() => setConfirm(true)}>
           {suspending ? "Suspend" : "Reactivate"}
         </Button>
@@ -110,7 +113,7 @@ export function AccountActions({ account }: { account: AdminAccount }) {
         ) : (
           <form onSubmit={reset} noValidate className="space-y-4">
             <ErrorList messages={resetErrors} />
-            <TextField label="Temporary password" value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters with a letter and a number." autoComplete="off" spellCheck={false} />
+            <TextField label="Temporary password" value={password} onChange={(e) => setPassword(e.target.value)} errors={passwordError} hint="At least 8 characters with a letter and a number." autoComplete="off" spellCheck={false} />
             <div className="flex flex-wrap justify-between gap-2">
               <Button type="button" variant="ghost" onClick={() => setPassword(temporaryPassword())} disabled={busy}>
                 Generate another

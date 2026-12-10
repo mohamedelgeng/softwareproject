@@ -22,6 +22,7 @@ export function ReportButton({ targetType, targetId, label = "Report", className
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
+  const [reasonError, setReasonError] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -39,9 +40,10 @@ export function ReportButton({ targetType, targetId, label = "Report", className
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (reason.trim().length < 3) return setErrors(["Tell us briefly what is wrong (at least 3 characters)."]);
-    setSending(true);
     setErrors([]);
+    if (reason.trim().length < 3) return setReasonError(["Tell us briefly what is wrong (at least 3 characters)."]);
+    setReasonError([]);
+    setSending(true);
     try {
       await api("/reports", { method: "POST", body: { targetType, targetId, reason: reason.trim() } });
       setDone(true);
@@ -69,7 +71,7 @@ export function ReportButton({ targetType, targetId, label = "Report", className
         ) : (
           <form onSubmit={submit} noValidate className="space-y-4">
             <ErrorList messages={errors} />
-            <TextAreaField label="Reason" rows={4} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Spam, offensive content or misleading information" />
+            <TextAreaField label="Reason" rows={4} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} errors={reasonError} hint={`${reason.trim().length}/500`} placeholder="e.g. Spam, offensive content or misleading information" />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setOpen(false)} disabled={sending}>
                 Cancel

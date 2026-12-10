@@ -9,6 +9,7 @@ import { Modal } from "@/components/ui/modal";
 import { AirportCombobox, type AirportOption } from "@/components/search/airport-combobox";
 import { shortDate } from "@/lib/format";
 import { nextDay } from "@/lib/itineraries";
+import { startNavigation } from "@/components/layout/navigation-progress";
 
 /**
  * ITN-25: hotels for a city group's dates (check-in on its first day, check-out the day
@@ -26,6 +27,7 @@ export function FindStays({ cityCode, cityName, startDate, endDate }: { cityCode
     event.preventDefault();
     if (rooms > guests) return setErrors(["Each room needs at least one guest."]);
     const q = new URLSearchParams({ dest: `city:${cityCode}`, checkIn: startDate, checkOut, guests: String(guests), rooms: String(rooms) });
+    startNavigation(`/hotels?${q.toString()}`);
     router.push(`/hotels?${q.toString()}`);
   };
 
@@ -84,6 +86,7 @@ export function FindFlights({ airports, destinations, startDate, endDate }: { ai
     if (origin === to) return setErrors(["You are already starting from this city's airport."]);
     const q = new URLSearchParams({ from: origin, to, date: startDate, adults: "1" });
     if (roundTrip) q.set("return", endDate);
+    startNavigation(`/flights?${q.toString()}`);
     router.push(`/flights?${q.toString()}`);
   };
 

@@ -45,11 +45,14 @@ function DayForm({ day, onDone }: { day: Day; onDone: () => void }) {
   const { save, cityOptions, dayCount } = useEditor();
   const [form, setForm] = useState({ cityCode: day.cityCode, notes: day.notes, position: day.dayNumber });
   const [errors, setErrors] = useState<string[]>([]);
+  const [cityError, setCityError] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!form.cityCode) return setErrors(["Every day needs a city."]);
+    setErrors([]);
+    if (!form.cityCode) return setCityError(["Every day needs a city."]);
+    setCityError([]);
     setSaving(true);
     try {
       if (form.cityCode !== day.cityCode || form.notes !== day.notes) await save(`/days/${day._id}`, "PATCH", { cityCode: form.cityCode, notes: form.notes });
@@ -64,7 +67,18 @@ function DayForm({ day, onDone }: { day: Day; onDone: () => void }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <ErrorList messages={errors} />
-      <Combobox label="City" options={cityOptions} value={form.cityCode} onChange={(cityCode) => setForm({ ...form, cityCode })} placeholder="City" emptyText="No city matches" />
+      <Combobox
+        label="City"
+        options={cityOptions}
+        value={form.cityCode}
+        onChange={(cityCode) => {
+          setForm({ ...form, cityCode });
+          setCityError([]);
+        }}
+        errors={cityError}
+        placeholder="City"
+        emptyText="No city matches"
+      />
       <TextAreaField label="Notes" rows={4} maxLength={2000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
       <SelectField label="Position" value={form.position} onChange={(e) => setForm({ ...form, position: Number(e.target.value) })} hint="Days are renumbered and their dates follow the new order.">
         {Array.from({ length: dayCount }, (_, i) => i + 1).map((n) => (

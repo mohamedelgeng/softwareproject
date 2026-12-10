@@ -50,7 +50,7 @@ export default async function ReservationsPage({ searchParams }: PageProps<"/mod
             {result.data.totalItems} reservation{result.data.totalItems === 1 ? "" : "s"}
           </p>
           <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
-            <table className="w-full min-w-[48rem] text-sm">
+            <table className="stack-table w-full text-sm sm:min-w-[48rem]">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-[0.12em] text-muted">
                   <th className="px-5 py-3 font-medium">Guest</th>
@@ -67,29 +67,29 @@ export default async function ReservationsPage({ searchParams }: PageProps<"/mod
                   const guests = r.items.reduce((s, i) => s + i.adults + i.children, 0);
                   return (
                     <tr key={r.id} className="align-top">
-                      <td className="px-5 py-3">
+                      <td data-label="Guest" className="px-5 py-3">
                         <span className="font-medium">{r.guest?.name ?? "Guest"}</span>
                         {r.guest?.email && <span className="block text-xs text-muted">{r.guest.email}</span>}
                       </td>
-                      <td className="px-5 py-3 tabular-nums">
+                      <td data-label="Stay" className="px-5 py-3 tabular-nums">
                         {shortDate(r.checkIn)} – {shortDate(r.checkOut)}
                         <span className="block text-xs text-muted">
                           {nights} night{nights === 1 ? "" : "s"} · {guests} guest{guests === 1 ? "" : "s"}
                         </span>
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Rooms" className="px-5 py-3">
                         {r.items.map((i) => (
                           <span key={String(i.roomId)} className="block">
                             {i.rooms}× {roomName.get(String(i.roomId)) ?? "Room"}
                           </span>
                         ))}
                       </td>
-                      <td className="px-5 py-3 tabular-nums">
+                      <td data-label="Total" className="px-5 py-3 tabular-nums">
                         {money(r.amount, r.currency)}
                         {r.refundAmount != null && <span className="block text-xs text-muted">Refunded {money(r.refundAmount, r.currency)}</span>}
                       </td>
-                      <td className="px-5 py-3 font-mono text-xs">{r.reference ?? "—"}</td>
-                      <td className="px-5 py-3">
+                      <td data-label="Reference" className="px-5 py-3 font-mono text-xs">{r.reference ?? "—"}</td>
+                      <td data-label="Status" className="px-5 py-3">
                         <StatusBadge status={r.status} />
                       </td>
                     </tr>
