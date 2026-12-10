@@ -105,6 +105,14 @@
 
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
+
+  /* Page-loading bar (GEN-16): eases towards the end and waits there until the page arrives. */
+  --animate-nav-progress: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  @keyframes nav-progress {
+    0% { width: 0%; }
+    10% { width: 35%; }
+    100% { width: 92%; }
+  }
 }
 
 body {
@@ -145,4 +153,21 @@ dialog::backdrop {
 /* Lining numerals in the display serif, so prices and times read cleanly. */
 .font-display {
   font-variant-numeric: lining-nums proportional-nums;
+}
+
+/*
+ * Wide list tables (admin and moderator dashboards) stack into labelled cards on phones
+ * instead of scrolling sideways (GEN-16). Each cell carries its column name in data-label.
+ */
+@media (max-width: 639px) {
+  .stack-table thead { display: none; }
+  .stack-table, .stack-table tbody, .stack-table tr { display: block; width: 100%; }
+  .stack-table tr { padding: 0.75rem 0; }
+  .stack-table td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.125rem; align-items: start; padding: 0.375rem 1.25rem; text-align: left; overflow-wrap: anywhere; }
+  .stack-table td::before { content: attr(data-label); padding-top: 0.15rem; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .stack-table td[data-label=""]::before { content: none; }
+  .stack-table td[data-label=""] { grid-template-columns: minmax(0, 1fr); }
+  /* Everything in a cell sits in the value column at its natural width (badges, two-line cells, action rows). */
+  .stack-table td > * { grid-column: 2; justify-self: start; }
+  .stack-table td[data-label=""] > * { grid-column: 1; }
 }

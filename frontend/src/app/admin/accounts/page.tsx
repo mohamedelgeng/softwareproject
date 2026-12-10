@@ -94,7 +94,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/admin/a
             {result.data.totalItems} account{result.data.totalItems === 1 ? "" : "s"}
           </p>
           <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
-            <table className="w-full min-w-[52rem] text-sm">
+            <table className="stack-table w-full text-sm sm:min-w-[52rem]">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-[0.12em] text-muted">
                   <th className="px-5 py-3 font-medium">Account</th>
@@ -107,11 +107,11 @@ export default async function AccountsPage({ searchParams }: PageProps<"/admin/a
               <tbody className="divide-y divide-line">
                 {result.data.items.map((a) => (
                   <tr key={a.id} className="align-top">
-                    <td className="px-5 py-3.5">
+                    <td data-label="Account" className="px-5 py-3.5">
                       <span className="block font-medium">{a.name}</span>
                       <span className="block text-xs text-muted">{a.email}</span>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td data-label="Role" className="px-5 py-3.5">
                       {ROLE_LABEL[a.role] ?? a.role}
                       {a.provider && (
                         <span className="block text-xs text-muted">
@@ -120,11 +120,11 @@ export default async function AccountsPage({ searchParams }: PageProps<"/admin/a
                       )}
                       {a.role === "moderator" && !a.provider && <span className="block text-xs text-muted">No provider linked</span>}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td data-label="Status" className="px-5 py-3.5">
                       <StatusBadge status={a.status} label={a.status === "deactivated" ? "deleted" : a.status} />
                     </td>
-                    <td className="px-5 py-3.5 tabular-nums text-muted">{shortDate(a.registeredAt.slice(0, 10))}</td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td data-label="Registered" className="px-5 py-3.5 tabular-nums text-muted">{shortDate(a.registeredAt.slice(0, 10))}</td>
+                    <td data-label="Actions" className="px-5 py-3.5 text-right">
                       <AccountActions account={a} />
                     </td>
                   </tr>

@@ -59,7 +59,7 @@ export default async function FlightsPage({ searchParams }: PageProps<"/moderato
       ) : (
         <>
           <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
-            <table className="w-full min-w-[46rem] text-sm">
+            <table className="stack-table w-full text-sm sm:min-w-[46rem]">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-[0.12em] text-muted">
                   <th className="px-5 py-3 font-medium">Flight</th>
@@ -77,27 +77,27 @@ export default async function FlightsPage({ searchParams }: PageProps<"/moderato
                   const held = f.cabins.reduce((s, c) => s + c.heldSeats, 0);
                   return (
                     <tr key={f.id} className="hover:bg-surface-2">
-                      <td className="px-5 py-3">
+                      <td data-label="Flight" className="px-5 py-3">
                         <Link href={`/moderator/flights/${f.id}`} className="font-mono font-semibold text-ink hover:text-accent-ink">
                           {f.flightNumber}
                         </Link>
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Route" className="px-5 py-3">
                         {city(f.departureAirportCode)} → {city(f.arrivalAirportCode)}
                         <span className="block text-xs text-muted">
                           {f.departureAirportCode}–{f.arrivalAirportCode} · {duration(f.durationMinutes)}
                         </span>
                       </td>
-                      <td className="px-5 py-3 tabular-nums">{f.departureLocalDateTime ? localDateTime(f.departureLocalDateTime) : "—"}</td>
-                      <td className="px-5 py-3 tabular-nums">{money(Math.min(...f.cabins.map((c) => c.price)))}</td>
-                      <td className="w-40 px-5 py-3">
+                      <td data-label="Departs (local)" className="px-5 py-3 tabular-nums">{f.departureLocalDateTime ? localDateTime(f.departureLocalDateTime) : "—"}</td>
+                      <td data-label="From" className="px-5 py-3 tabular-nums">{money(Math.min(...f.cabins.map((c) => c.price)))}</td>
+                      <td data-label="Seats sold" className="w-40 px-5 py-3">
                         <span className="mb-1 block text-xs text-muted">
                           {booked}/{total}
                           {held ? ` · ${held} held` : ""}
                         </span>
                         <SeatBar booked={booked} held={held} total={total} />
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Status" className="px-5 py-3">
                         <StatusBadge status={f.status} />
                       </td>
                     </tr>

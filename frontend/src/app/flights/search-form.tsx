@@ -8,6 +8,7 @@ import { AirportCombobox, type AirportOption } from "@/components/search/airport
 import { RecentSearches, rememberSearch } from "@/components/search/recent-searches";
 import { CABINS } from "@/lib/flights";
 import { shortDate, today } from "@/lib/format";
+import { startNavigation } from "@/components/layout/navigation-progress";
 
 export type SearchValues = {
   from: string;
@@ -71,6 +72,7 @@ export function FlightSearchForm({ airports, initial = EMPTY_SEARCH, compact = f
       detail: `${shortDate(v.date)}${roundTrip ? ` – ${shortDate(v.returnDate)}` : ""} · ${travellers} traveller${travellers === 1 ? "" : "s"}`,
     });
     setSubmitting(true);
+    startNavigation(href);
     router.push(href);
     // The results render on the server; re-enable the button once navigation has started.
     setTimeout(() => setSubmitting(false), 800);

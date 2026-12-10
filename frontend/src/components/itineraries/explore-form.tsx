@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Combobox, type ComboOption } from "@/components/search/combobox";
+import { startNavigation } from "@/components/layout/navigation-progress";
 
 type Values = { keyword: string; place: string; minDays: string; maxDays: string };
 
@@ -20,6 +21,7 @@ export function ExploreForm({ initial, places }: { initial: Values; places: Comb
     setError([]);
     const q = new URLSearchParams();
     for (const [k, value] of Object.entries(v)) if (value.trim()) q.set(k, value.trim());
+    startNavigation(`/explore${q.size ? `?${q.toString()}` : ""}`);
     router.push(`/explore${q.size ? `?${q.toString()}` : ""}`);
   };
   const dayOptions = [1, 2, 3, 4, 5, 7, 10, 14, 21, 30, 60];

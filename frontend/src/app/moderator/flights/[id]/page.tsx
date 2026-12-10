@@ -142,7 +142,7 @@ export default async function ModeratorFlightPage({ params, searchParams }: Page
         ) : (
           <>
             <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
-              <table className="w-full min-w-[44rem] text-sm">
+              <table className="stack-table w-full text-sm sm:min-w-[44rem]">
                 <thead>
                   <tr className="border-b border-line text-left text-xs uppercase tracking-[0.12em] text-muted">
                     <th className="px-5 py-3 font-medium">Reference</th>
@@ -156,24 +156,24 @@ export default async function ModeratorFlightPage({ params, searchParams }: Page
                 <tbody className="divide-y divide-line">
                   {bookings.items.map((b) => (
                     <tr key={b.id} className="align-top">
-                      <td className="px-5 py-3 font-mono text-xs">
+                      <td data-label="Reference" className="px-5 py-3 font-mono text-xs">
                         {b.reference}
                         {b.roundTrip && <span className="mt-1 block font-sans text-[0.65rem] uppercase tracking-wider text-muted">Round trip</span>}
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Passengers" className="px-5 py-3">
                         {b.passengers.map((p, i) => (
                           <span key={i} className="block">
                             {p.fullName} <span className="text-xs capitalize text-muted">· {p.passengerType}</span>
                           </span>
                         ))}
                       </td>
-                      <td className="px-5 py-3">{b.cabinCategory}</td>
-                      <td className="px-5 py-3 tabular-nums">{b.seats}</td>
-                      <td className="px-5 py-3">
+                      <td data-label="Cabin" className="px-5 py-3">{b.cabinCategory}</td>
+                      <td data-label="Seats" className="px-5 py-3 tabular-nums">{b.seats}</td>
+                      <td data-label="Booked by" className="px-5 py-3">
                         {b.bookedBy?.name ?? "—"}
                         {b.bookedBy?.email && <span className="block text-xs text-muted">{b.bookedBy.email}</span>}
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-label="Status" className="px-5 py-3">
                         <StatusBadge status={b.status} />
                         {b.refundAmount != null && <span className="mt-1 block text-xs text-muted">Refund {money(b.refundAmount)}</span>}
                       </td>

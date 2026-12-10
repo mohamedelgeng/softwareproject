@@ -77,7 +77,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
             {from || to ? ` travelling ${from ? `from ${shortDate(from)}` : ""}${from && to ? " " : ""}${to ? `until ${shortDate(to)}` : ""}` : ""}
           </p>
           <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
-            <table className="w-full min-w-[60rem] text-sm">
+            <table className="stack-table w-full text-sm sm:min-w-[60rem]">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-[0.12em] text-muted">
                   <th className="px-5 py-3 font-medium">Reference</th>
@@ -93,19 +93,19 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
                   const nights = b.type === "hotel" && b.checkIn && b.checkOut ? nightsBetween(b.checkIn, b.checkOut) : 0;
                   return (
                     <tr key={b.id} className="align-top">
-                      <td className="px-5 py-3.5">
+                      <td data-label="Reference" className="px-5 py-3.5">
                         <span className="block font-mono text-xs">{b.reference ?? "—"}</span>
                         <span className="block text-xs text-muted">Booked {dateTime(b.createdAt)}</span>
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Traveller" className="px-5 py-3.5">
                         <span className="block">{b.user?.name ?? "Deleted user"}</span>
                         {b.user?.email && <span className="block text-xs text-muted">{b.user.email}</span>}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Provider" className="px-5 py-3.5">
                         <span className="block">{b.provider?.name ?? "—"}</span>
                         <span className="block text-xs text-muted">{b.type === "hotel" ? "Stay" : b.flights.map((f) => `${f.flightNumber} ${f.from}→${f.to}`).join(" · ") || "Flight"}</span>
                       </td>
-                      <td className="px-5 py-3.5 tabular-nums">
+                      <td data-label="Travel" className="px-5 py-3.5 tabular-nums">
                         {b.type === "hotel" && b.checkIn && b.checkOut ? (
                           <>
                             {shortDate(b.checkIn)} – {shortDate(b.checkOut)}
@@ -123,7 +123,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
                           "—"
                         )}
                       </td>
-                      <td className="px-5 py-3.5 tabular-nums">
+                      <td data-label="Amount" className="px-5 py-3.5 tabular-nums">
                         {money(b.amount, b.currency)}
                         {b.refundAmount != null && (
                           <span className="block text-xs text-muted">
@@ -132,7 +132,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Status" className="px-5 py-3.5">
                         <StatusBadge status={b.status} />
                       </td>
                     </tr>

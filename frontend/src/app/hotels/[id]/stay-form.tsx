@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
 import { nightsBetween } from "@/lib/hotels";
 import { today } from "@/lib/format";
+import { startNavigation } from "@/components/layout/navigation-progress";
 
 /** Choose or change the stay dates and guests on a hotel page, then reload its availability. */
 export function StayForm({ hotelId, initial }: { hotelId: string; initial: { checkIn: string; checkOut: string; guests: number } }) {
@@ -22,6 +23,7 @@ export function StayForm({ hotelId, initial }: { hotelId: string; initial: { che
     if (!v.checkOut || (v.checkIn && v.checkOut <= v.checkIn)) found.checkOut = ["Check-out must be after check-in."];
     setErrors(found);
     if (found.checkIn || found.checkOut) return;
+    startNavigation(`/hotels/${hotelId}?${new URLSearchParams({ checkIn: v.checkIn, checkOut: v.checkOut, guests: String(v.guests) }).toString()}#rooms`);
     router.push(`/hotels/${hotelId}?${new URLSearchParams({ checkIn: v.checkIn, checkOut: v.checkOut, guests: String(v.guests) }).toString()}#rooms`);
   }
 

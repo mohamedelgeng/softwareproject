@@ -61,6 +61,8 @@ Step 6 status: done on branch `feature/FLT-01-moderator-dashboards` (airline das
 
 Step 7 status: done on branch `feature/ACC-13-admin-dashboard` (admin overview, accounts with search, role and status filters, suspend/reactivate and password reset, moderator creation linked to one provider, providers list with deactivate/reactivate and forms to add hotels and airlines, read-only bookings with type, status and date filters, the reports queue with dismiss/hide/delete plus direct Hide/Delete on content for admins, the audit log, and the notification bell with a notifications page for every signed-in role).
 
+Step 8 status: done on branch `feature/GEN-14-polish` (a page loading bar for server-rendered navigation, field-level validation messages in the remaining forms, pagination for the moderator rooms list, labelled card layout for wide tables on phones, 404, error and no-access pages in the shared header style, and a mobile visual audit of every role's pages; rendering choices recorded in the frontend README).
+
 ## Working alone: what changes
 
 - **Branches and PRs stay the same.** Every change still goes through a `feature/`, `fix/`, `refactor/` or `docs/` branch and a PR into `develop`, as described in [`working-agreement.md`](working-agreement.md). This keeps the history readable for grading.

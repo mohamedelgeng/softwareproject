@@ -43,3 +43,15 @@ export function EmptyState({ title, description, action }: { title: string; desc
     </div>
   );
 }
+
+/** Full-page message for 404, no-access and error pages, in the same style as page headers (GEN-16, GEN-17). */
+export function StatusMessage({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description: ReactNode; actions: ReactNode }) {
+  return (
+    <div className="mx-auto flex max-w-lg flex-col items-center py-16 text-center sm:py-24">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
+      <p className="mt-3 text-muted">{description}</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-2">{actions}</div>
+    </div>
+  );
+}
