@@ -42,6 +42,7 @@ import { UpdateProviderStatusDto } from './dto/update-provider-status.dto';
 import { HotelStatus } from '../hotels/schemas/hotel.schema';
 import { AirlineStatus } from '../flights/schemas/airline.schema';
 import { BookingsService } from '../bookings/bookings.service';
+import { AdminProvidersService } from './admin-providers.service';
 
 @ApiTags('admin')
 @ApiCookieAuth('access_token')
@@ -57,6 +58,7 @@ export class AdminAccountsController {
     private readonly hotels: HotelsService,
     private readonly airlines: AirlinesService,
     private readonly bookings: BookingsService,
+    private readonly providers: AdminProvidersService,
   ) {}
 
   @Post('moderators')
@@ -115,8 +117,11 @@ export class AdminAccountsController {
   @ApiOkResponse({ description: 'Paginated account list.' })
   @ApiUnauthorizedResponse({ description: 'A valid login session is required.' })
   @ApiForbiddenResponse({ description: 'Only administrators may list accounts.' })
-  listAccounts(@Query() query: ListAccountsDto) {
-    return this.accounts.listForAdmin(query);
+  async listAccounts(@Query() query: ListAccountsDto) {
+    const result = await this.accounts.listForAdmin(query);
+    // Moderators also show the hotel or airline they manage (ACC-13).
+    const linked = await this.providers.forModerators(result.items.filter((a) => a.role === UserRole.MODERATOR).map((a) => a.id));
+    return { ...result, items: result.items.map((a) => ({ ...a, provider: linked.get(a.id) ?? null })) };
   }
 
   @Patch(':accountId/status')

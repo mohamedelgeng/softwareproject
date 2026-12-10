@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ModerateContent } from "@/components/admin/moderate-content";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Alert, ErrorList } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { loginUrl } from "@/lib/navigation";
 
 /**
  * GEN-09: a registered user reports a post, comment, review or itinerary with a reason, at
- * most once per item. Guests are invited to sign in and come back.
+ * most once per item. Guests are invited to sign in and come back. Admins see Hide and Delete instead.
  */
 export function ReportButton({ targetType, targetId, label = "Report", className = "" }: { targetType: "post" | "comment" | "review" | "itinerary"; targetId: string; label?: string; className?: string }) {
   const { user } = useAuth();
@@ -24,8 +25,10 @@ export function ReportButton({ targetType, targetId, label = "Report", className
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
-  if (user === undefined || (user && user.role !== "user")) return null;
   const style = className || "text-sm text-muted underline-offset-2 hover:text-ink hover:underline";
+  // Admins moderate directly instead of reporting (GEN-10).
+  if (user?.role === "admin") return <ModerateContent targetType={targetType} targetId={targetId} className={style} />;
+  if (user === undefined || (user && user.role !== "user")) return null;
   if (!user) {
     return (
       <Link href={loginUrl(pathname)} className={style}>

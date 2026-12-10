@@ -5,6 +5,7 @@ import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
 import { cityPhoto } from "@/lib/destinations";
 import { Pagination } from "@/components/ui/pagination";
 import { RatingPill, Stars } from "@/components/hotels/hotel-bits";
+import { ReportButton } from "@/components/content/report-button";
 import { describeTiers } from "@/lib/flights";
 import { hotelTiers, nightsBetween, type HotelRoomsPage, type Review } from "@/lib/hotels";
 import { shortDate, today } from "@/lib/format";
@@ -129,7 +130,10 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ho
                         </p>
                       </div>
                       {r.text && <p className="mt-2 text-sm text-muted">{r.text}</p>}
-                      <p className="mt-2 text-xs text-muted">{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-muted">{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+                        <ReportButton targetType="review" targetId={r._id} className="text-xs text-muted underline-offset-2 hover:text-ink hover:underline" />
+                      </div>
                     </li>
                   ))}
                 </ul>

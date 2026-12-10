@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { buttonClass } from "@/components/ui/button";
+import { NotificationBell, useUnreadCount } from "./notification-bell";
 import { homeFor, loginUrl } from "@/lib/navigation";
 
 /** Main navigation (GEN-14). Links are added here as each area of the app is built. */
@@ -37,6 +38,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const { count: unread } = useUnreadCount(Boolean(user) && menuOpen);
 
   const roleLinks =
     user?.role === "admin"
@@ -87,6 +89,7 @@ export function SiteHeader() {
             <span className="h-9 w-40 animate-pulse rounded-full bg-surface-2" aria-hidden />
           ) : user ? (
             <>
+              <NotificationBell />
               <Link href="/account" className="group flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 hover:bg-surface-2" title="Your account">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-semibold text-on-brand">{initials(user.name)}</span>
                 <span className="text-sm text-ink">{user.name.split(" ")[0]}</span>
@@ -107,15 +110,18 @@ export function SiteHeader() {
           )}
         </div>
 
-        <button
-          type="button"
-          className="rounded-full border border-line px-4 py-2 text-sm md:hidden"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          {user && <NotificationBell />}
+          <button
+            type="button"
+            className="rounded-full border border-line px-4 py-2 text-sm"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -135,6 +141,10 @@ export function SiteHeader() {
             <div className="my-2 h-px bg-line" />
             {user ? (
               <>
+                <Link href="/notifications" onClick={() => setMenuOpen(false)} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm hover:bg-surface-2">
+                  Notifications
+                  {unread > 0 && <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-semibold text-on-danger">{unread}</span>}
+                </Link>
                 <Link href="/account" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-sm hover:bg-surface-2">
                   Account · {user.name}
                 </Link>

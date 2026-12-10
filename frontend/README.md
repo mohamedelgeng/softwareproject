@@ -29,7 +29,7 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/forbidden`, `/credits` | Static | Same for everyone; prerendered at build time. |
 | `/` home | ISR (1 hour) + on-demand revalidation | Same for everyone; reference data and the top stories refresh hourly, and immediately when a story is published, unpublished or deleted. |
 | `/login`, `/register` | Dynamic SSR | Read `?next=` and notice parameters per request. |
-| `/account`, `/account/password`, `/admin` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
+| `/account`, `/account/password` | Dynamic SSR | Read the session cookie and render for the signed-in user. |
 | `/flights` (search and results) | Dynamic SSR | Results depend on the query and live seat availability. |
 | `/flights/[id]` | Dynamic SSR | Seats remaining change with every booking. |
 | `/flights/book` | Dynamic SSR + client form | Signed-in user and current prices; the passenger form and summary are interactive. |
@@ -51,6 +51,11 @@ Other scripts: `npm run build` (production build), `npm start` (serve the build 
 | `/moderator/flights/new`, `/moderator/airline`, `/moderator/hotel` | Dynamic SSR + client forms | Load the provider's current data, then edit it in the browser with live validation (policy tiers show what travellers will see). |
 | `/moderator/rooms`, `/moderator/rooms/new`, `/moderator/rooms/[id]` | Dynamic SSR + client forms | Rooms, prices and the 21-day status strip are read per request; availability periods, blocking, deactivation and deletion are interactive. |
 | `/moderator/availability`, `/moderator/reservations` | Dynamic SSR | Depend on the chosen date range, status tab and page, and on live holds and bookings. |
+| `/admin` (overview), `/admin/bookings`, `/admin/audit` | Dynamic SSR | Admin-only figures, lists and filters read per request from the backend; bookings and the audit log are read-only. |
+| `/admin/accounts`, `/admin/providers`, `/admin/reports` | Dynamic SSR + client actions | Lists depend on the search, filters and page; suspending, reactivating, resetting a password, deactivating a provider and resolving a report are confirmed in dialogs, then the page re-renders. Resolving a report also revalidates the cached post or itinerary page. |
+| `/admin/accounts/new`, `/admin/providers/new` | Dynamic SSR + client forms | The server loads providers without a moderator and the city list; the forms validate in the browser. |
+| `/notifications` | Dynamic SSR + client list | The signed-in account's own notifications; opening one or "Mark all as read" updates in place. |
+| Notification bell (header) | Client component | Checks the unread count on navigation, every minute while the tab is visible and on focus, so the shared layout stays static. |
 | Header (signed-in state) | Client component | Loaded in the browser so the shared layout stays static and public pages can be prerendered. |
 
 Later pages follow the table in the project description: dynamic SSR for dashboards, client components for interactive tools. Author pages are dynamic SSR rather than ISR because their post list is paginated by query parameter.

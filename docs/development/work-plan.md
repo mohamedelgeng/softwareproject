@@ -59,6 +59,8 @@ Step 5 status: done on branch `feature/BLG-01-blog` (journal with keyword and ta
 
 Step 6 status: done on branch `feature/FLT-01-moderator-dashboards` (airline dashboard with overview, flights list with status tabs, schedule/edit/cancel flight, seats by cabin, bookings by status and passenger CSV, airline profile with baggage and cancellation policies; hotel dashboard with overview, rooms with availability periods and prices, block and unblock dates, deactivate and delete, an availability grid, reservations by status, and hotel profile with policies).
 
+Step 7 status: done on branch `feature/ACC-13-admin-dashboard` (admin overview, accounts with search, role and status filters, suspend/reactivate and password reset, moderator creation linked to one provider, providers list with deactivate/reactivate and forms to add hotels and airlines, read-only bookings with type, status and date filters, the reports queue with dismiss/hide/delete plus direct Hide/Delete on content for admins, the audit log, and the notification bell with a notifications page for every signed-in role).
+
 ## Working alone: what changes
 
 - **Branches and PRs stay the same.** Every change still goes through a `feature/`, `fix/`, `refactor/` or `docs/` branch and a PR into `develop`, as described in [`working-agreement.md`](working-agreement.md). This keeps the history readable for grading.
