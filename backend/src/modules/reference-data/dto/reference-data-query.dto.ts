@@ -2,6 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsCityCode } from '../city-code';
 
 export class ReferenceDataQueryDto {
   @ApiPropertyOptional({type:Number,minimum:1,default:1}) @IsOptional() @Type(()=>Number) @IsInt() @Min(1) page=1;
@@ -12,9 +13,6 @@ export class ReferenceDataQueryDto {
   @Matches(/^[A-Z]{2}$/)
   countryCode?: string;
 
-  @ApiPropertyOptional({ example: 'CAI', minLength: 3, maxLength: 3 })
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
-  @Matches(/^[A-Z]{3}$/)
+  @IsCityCode({ optional: true })
   cityCode?: string;
 }

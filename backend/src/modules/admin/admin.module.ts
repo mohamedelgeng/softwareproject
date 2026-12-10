@@ -8,8 +8,12 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { BookingsModule } from '../bookings/bookings.module';
 import { AdminAuditService } from './admin-audit.service';
 import { AdminAccountsController } from './admin-accounts.controller';
+import { AdminAuditController } from './admin-audit.controller';
 import { ContentReportsController } from './content-reports.controller';
 import { ContentReportsService } from './content-reports.service';
+import { AdminProvidersController } from './admin-providers.controller';
+import { AdminProvidersService } from './admin-providers.service';
+import { Airline, AirlineSchema } from '../flights/schemas/airline.schema';
 import { ContentReport, ContentReportSchema } from './schemas/content-report.schema';
 import { BlogPost, BlogPostSchema } from '../blog/schemas/blog-post.schema';
 import { BlogComment, BlogCommentSchema } from '../blog/schemas/blog-comment.schema';
@@ -34,9 +38,10 @@ import {
       { name: ContentReport.name, schema: ContentReportSchema },
       { name: BlogPost.name, schema: BlogPostSchema }, { name: BlogComment.name, schema: BlogCommentSchema },
       { name: HotelReview.name, schema: HotelReviewSchema }, { name: Itinerary.name, schema: ItinerarySchema }, { name: Hotel.name, schema: HotelSchema },
+      { name: Airline.name, schema: AirlineSchema },
     ]),
   ],
-  controllers: [AdminAccountsController,ContentReportsController],
-  providers: [AdminAuditService,ContentReportsService],
+  controllers: [AdminAccountsController,ContentReportsController,AdminAuditController,AdminProvidersController],
+  providers: [AdminAuditService,ContentReportsService,AdminProvidersService],
 })
 export class AdminModule {}

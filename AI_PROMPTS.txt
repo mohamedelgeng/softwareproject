@@ -287,3 +287,245 @@ Help me complete more of the booking administration and flight cancellation life
 How the output was used:
 Used assistance to add admin and provider booking lists, airline passenger CSV export, completed booking transitions, flight cancellation with seat release and Stripe refund status handling, and schedule-change notifications.
 ===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: All requirement areas (gap analysis against the project description and the milestone checklist)
+Prompt:
+study the whole project and tell me whats missing based on this description
+
+How the output was used:
+Used the review to compare the backend against the project description and the 104 workbook requirements. It identified the missing frontend, hard-coded reference data instead of the official datasets, the missing GET /api/admin/audit-logs endpoint, the FXRatesAPI provider mismatch, missing payment/refund/policy read endpoints, and Git workflow problems. The team used it to prioritise the remaining work.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Project description section 10 - Git and GitHub workflow
+Prompt:
+i want u to start fixing the github branches part mentuioned in the project description
+
+How the output was used:
+Used assistance to update docs/development/working-agreement.md with the main/develop model, feature/fix/refactor/docs branch prefixes, PR rules, milestone release flow and commit conventions, and to add .github/pull_request_template.md (PR #3, merged into develop). With the team leader's approval it also deleted the fully merged Implementation and feature/ACC-18-admin-seed branches, set develop as the default branch, and enabled branch protection on main (PR + 1 approval) and develop (PR required).
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-07
+Prompt:
+now add the audit logs endpoint
+
+How the output was used:
+Used assistance to add GET /api/admin/audit-logs (admin only, newest first, ten per page, filters for action, actor, target type, target ID and date range) and a createdAt index. The endpoint was tested locally against the shared database with temporary audit events that were deleted afterwards, then merged into develop through PR #4.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-12, FLT-02, ITN-21 (project description section 5.1 - official reference datasets)
+Prompt:
+i downloaded the csv files into backend/reference-data
+
+How the output was used:
+Used assistance to replace the hand-written reference seed with the official course datasets (countries, cities, airports, attractions) committed as CSV files in backend/reference-data, with validation of IDs, references and time zones. City IDs were switched from 3-letter codes to the official lowercase city_id values across the city, airport, hotel and itinerary schemas and DTOs, an attractions collection and endpoint were added, and itinerary keyword search was extended to city and country names. The seed was run on the shared database (old reference records removed, one itinerary day migrated from CAI to cairo) and the hotel and itinerary flows were tested with temporary records that were deleted afterwards.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-29
+Prompt:
+do the FLT-29 per-flight bookings view
+
+How the output was used:
+Used assistance to add GET /api/flights/:flightId/bookings (seats per cabin and paginated bookings for the owning airline moderator) and GET /api/flights/:flightId/passengers/export, and to fix the passenger CSV export returning 404 because string IDs were compared with untyped ObjectId fields. Tested end to end with temporary airlines, moderators, flights and bookings that were deleted afterwards. Testing also revealed two separate bugs (hold responses failing with 500, untyped ID fields in all schemas) that are recorded in the work plan for follow-up fixes.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Project planning and documentation (single-developer team)
+Prompt:
+rewrite it please as a solo plan
+
+How the output was used:
+Used assistance to replace the four-person team work plan with a single-developer work plan (deadlines, feature areas mapped to modules and requirement IDs, remaining backend fixes, Milestone 2 order, and how the PR and release workflow applies when working alone), and to remove team wording from the working agreement, API conventions and README.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-22, HTL-18, GEN-13 (and the features they unblocked: ACC-12, FLT-05, FLT-06, HTL-06, HTL-08, HTL-23, BLG-02, BLG-07, BLG-12)
+Prompt:
+yes start on the two bug fixes
+
+How the output was used:
+Used assistance to fix two bugs found while testing FLT-29: hold requests responded with 500 because a Mongoose document was spread into the response, and every ID reference field declared as type: Types.ObjectId was stored as an untyped Mixed field, so queries passing string IDs silently matched nothing. All 24 ID fields now use SchemaTypes.ObjectId, and malformed IDs return 400 instead of 500. The same test was run against the previous develop build (2 of 17 checks passed) and the fixed build (17 of 17), plus a hold-response test (16 of 16) and a regression run of the FLT-29 test; all temporary test data was deleted afterwards.
+===============================================================
+
+Date: 2026-11-29
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-08, GEN-06, FLT-02
+Prompt:
+do the small rule fixes FLT-08 and GEN-06
+
+How the output was used:
+Used assistance to require an extra-bag price greater than 0 (and a price before extra bags can be allowed), to add each airport's local date-time and time zone to flight search results and flight details, to print local times instead of UTC on the e-ticket PDF, and to reject unknown arrival airports in flight search. Tested end to end against the running API with temporary data that was deleted afterwards (16 of 16 checks passed).
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: ACC-01, ACC-04 to ACC-10, ACC-12, ACC-13, ACC-19, GEN-02, GEN-03, GEN-13, GEN-14, GEN-16, GEN-17 (Milestone 2, step 1)
+Prompt:
+yes start the frontend
+
+How the output was used:
+Used assistance to create the Next.js 16 frontend after reading the version's bundled documentation: Cache Components turned off so the classic static/ISR vs dynamic SSR model from project description section 9 applies, a same-origin /api proxy to the NestJS backend so the httpOnly session cookies are first-party, a proxy.ts that renews expired access tokens and redirects signed-out visitors with a return path, server-side requireUser() checks, a browser API client that maps validation messages to form fields, shared UI components and colour tokens, and the login, registration, account (profile, password, deactivation with confirmation), forced password change, admin and moderator home pages. The backend session cookies were made site-wide so the Next.js server receives them on page requests, and the public user now includes the moderator's provider. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend; test accounts were deleted afterwards.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, PAY-01, PAY-02, PAY-03, GEN-04, GEN-05, GEN-06 (Milestone 2, step 2)
+Prompt:
+i added the publishable key, start step 2
+
+How the output was used:
+Used assistance to build the flight booking flow in the Next.js frontend: server-rendered search with one-way and round-trip results, passenger counts by type, cabin and price filters and sorting; a flight details page with baggage and cancellation policies; a passenger and extra-baggage form with a booking summary and policy acceptance before the seat hold; a Stripe Elements payment page with the hold countdown that waits for webhook confirmation; and My bookings, booking details, e-ticket download and cancellation with the refund quote. The backend flight details now include the airline's extra-baggage rules. Verified with lint, type-check, a production build and a 22-check end-to-end test through the frontend, including a real Stripe test payment, the e-ticket and a refunded cancellation; test data was deleted afterwards.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirement / task: Demo data for trying the application and for evaluation
+Prompt:
+yes push it, open the PR and write the demo script
+
+How the output was used:
+Used assistance to write `npm run seed:demo-data`, which creates two fictional airlines with moderators, baggage and cancellation policies, daily flights on 10 routes in both directions for the next 14 days, one fictional hotel per official city with four room types bookable for 90 days, a hotel moderator and a demo traveller. It goes through the normal services so every business rule applies, reads the demo password from DEMO_PASSWORD in .env, and is safe to rerun. It was run on the shared database and verified with flight and hotel searches and sign-ins to every demo account.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: PAY-01, GEN-16
+Prompt:
+(screenshots of the payment page: a hydration issue, "Unhandled payment Element loaderror", and "Internal server error" when starting the payment)
+
+How the output was used:
+Used assistance to diagnose the payment page problems. The publishable key had an extra character (confirmed by checking it against a test PaymentIntent without printing it). Concurrent PaymentIntent requests for the same booking (React Strict Mode runs effects twice in development) made Stripe reject the second request with an idempotency conflict, shown as "Internal server error". Fixes: the backend retries while Stripe reports the identical request in progress, the page sends one request per booking, deliberate 502/503 messages now reach the user, the countdown renders only in the browser, the Stripe options are created once, and the Pay button waits until the card form has loaded. Verified with three simultaneous requests returning the same PaymentIntent.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-22, PAY-02, GEN-11, GEN-15
+Prompt:
+make like a button that makes me try again and the countdown starts over again without needing to fill the whole information again
+
+How the output was used:
+Used assistance to add a "Hold the same seats again" button for expired flight bookings, on the booking page and on the payment page when the countdown ends. Because Expired is a final state (GEN-11), it creates a new hold with the same flights, cabins, passengers and extra bags after the traveller accepts the airline's current policies in a dialog (PAY-02), then opens payment with a fresh 10-minute hold. Verified through the frontend: the button appears on an expired booking, and the new hold has the same passengers and a new 10-minute expiry.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+yes start step 3, but one thing i want u to take into cosideration i want to make this software to have the best frontend like i want it to have a luxary feeling and smart
+
+How the output was used:
+Used assistance to redesign the frontend with a luxury look and smarter search: a midnight navy and champagne gold palette on warm ivory with a matching dark theme (every text/background pair checked for WCAG AA), a Playfair Display serif for headings, refined buttons, fields, cards, header and footer, a home page with an atmospheric hero, an integrated flight search and destination tiles showing highlights from the official attractions dataset, and split-layout sign-in and registration pages. Smart features: type-ahead airport search by city, code, airport or country, a swap button, recent searches remembered in the browser, and Lowest price / Fastest badges on results. Pages were reviewed with headless Microsoft Edge screenshots in light and dark mode, and checked with lint, type-check, a production build and page smoke tests.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: HTL-02, HTL-11 to HTL-24, ACC-10
+Prompt:
+yes start step 3, but one thing i want u to take into cosideration i want to make this software to have the best frontend like i want it to have a luxary feeling and smart
+
+How the output was used:
+Used assistance to build the hotel part of the frontend in the new design: a stay search by city or country with a type-ahead destination picker, dates with a live night count, guests, rooms, price and rating filters and sorting; result cards with stars, rating, amenities, price per night and stay total; a hotel page with amenities, check-in/out times, cancellation tiers, a room picker that combines several room types with a sticky total, and paginated guest reviews; a booking page that assigns guests to each room, checks room capacity, shows the price summary and requires policy acceptance before holding the rooms and opening Stripe payment. The booking page shows the stay (rooms, guests, nights), cancellation follows the hotel tiers, an expired hold can be held again with the same rooms, and completed stays let the guest write, edit or delete one review. A small backend endpoint returns the guest's review for a booking. The home page search gained Flights / Stays tabs. Verified with an end-to-end test through the frontend (19 checks: searches, filters, sign-in redirect, a two-room hold, capacity rule, Stripe payment confirmed by webhook, cancellation quote, reviews and the updated hotel average), headless Edge screenshots in light and dark mode, lint and type-check; all test bookings were refunded and removed.
+===============================================================
+
+Date: 2026-12-06
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: ITN-01 to ITN-26, GEN-08, GEN-09
+Prompt:
+yes start step 4
+
+How the output was used:
+Used assistance to build the itinerary part of the frontend. My plans lists the user's itineraries; a new itinerary takes a title, several countries and a start date. The editor shows consecutive days in one city as a stop with its day count and budget subtotal, and each day has activities (time, cost, up to five uploaded images), budget entries by category and intercity transport, all added, edited and deleted in dialogs; days can be added several at a time, moved and deleted with renumbering. A side panel shows the total budget converted to the preferred currency by category and by day, with the rate date, and searches flights to the first city; each stop can search hotels for its dates. Itineraries can be made public; public ones are searchable by keyword, place and duration, open read-only (cached with ISR and refreshed when the owner changes them), and can be cloned or reported. Backend fixes found while building it: author names were missing from public itineraries and blog posts (missing references), clearing an activity's cost caused a server error, and FXRatesAPI became the default exchange-rate provider with the rate date shown as a date. Verified with an end-to-end test through the frontend (26 checks), headless Edge screenshots in light, dark and mobile layouts, lint, type-check and a production build; all test data was removed.
+===============================================================
+
+Date: 2026-12-08
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-14, GEN-15, GEN-17
+Prompt:
+can u put like real pictures in the options of the countries as i want the web app to feel like its very realistic and anyone whos using it feels like he already went their or got excityed to book the ticket and travel
+
+How the output was used:
+Used assistance to add real destination photos for the eight cities in the reference data (Cairo, Dubai, Frankfurt, London, New York, Paris, Riyadh, Tokyo). The photos were chosen from Wikimedia Commons under free licences (CC0, CC BY, CC BY-SA), resized and stored in the frontend with small thumbnails. They appear as thumbnails in the airport, destination, place and country pickers, as photo tiles on the home page, as the home hero, behind hotel cards and hotel pages, on itinerary and public itinerary headers and stop headings, on explore and My plans cards, and as a "Fly to" banner on flight search. A Photo credits page lists each photo's title, author and licence, linked from the footer and the home page. Verified with headless Edge screenshots in light, dark and mobile layouts, the itinerary end-to-end test (26 checks), lint, type-check and a production build.
+===============================================================
+
+Date: 2026-12-09
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: BLG-01 to BLG-10, BLG-12, GEN-08, GEN-09
+Prompt:
+yes start step 5
+
+How the output was used:
+Used assistance to build the blog part of the frontend. The Stories journal lists published posts ten per page, ordered by likes + comments, with keyword search over title, tags and author name, clickable tags, popular tags and a "No results" state; the most-loved story is featured. A post page (cached with ISR and refreshed after a like, comment or edit) shows title, author, date, reading time, body, tags, photos, likes and comments; travellers can like and unlike, comment (up to 500 characters, oldest first, ten per page), edit and delete their own comments, and report posts and comments once; guests are asked to sign in and come back. The editor writes and edits posts with a title, body, up to five tags (with destination suggestions), up to five photos and a preview, saves drafts, publishes, moves a post back to drafts and deletes it after confirmation. My stories lists the user's posts with status, dates, likes and comments, and public author pages show the author's name, join date, published posts and public itineraries. Stories without photos get a destination cover chosen from their tags, and the home page shows the top stories. Backend additions: an endpoint for the author to open their own post (including drafts) for editing, like and comment counts on author pages, and likes and comments no longer change a post's "updated" date. The itinerary image upload was moved into a shared image picker used by both features. Verified with an end-to-end test through the frontend (31 checks, including the cache refresh), headless Edge screenshots in light, dark and mobile layouts, lint, type-check and a production build; all test data was removed.
+===============================================================
+
+Date: 2026-12-10
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: FLT-01 to FLT-09, FLT-29, HTL-01 to HTL-10, HTL-22
+Prompt:
+yes start step 6
+
+How the output was used:
+Used assistance to build the airline and hotel moderator dashboards. Airline moderators get an overview (flight counts, next departures with seats sold, policies), a flights list with status tabs and pagination, forms to schedule a flight and edit its local times and cabins (seats, price, free bags, bag weight), cancellation with confirmation, a flight page with seats by cabin, bookings by status and a passenger CSV download, and an airline page for the name, logo, extra-bag price and limit and cancellation refund tiers with a preview of what travellers see. Hotel moderators get an overview, a hotel page for the profile, photos, amenities, check-in and check-out times and refund tiers, rooms with availability periods and nightly prices, blocking and unblocking dates, deactivation and deletion, a per-day availability grid for any date range, and reservations by status with guest, stay, rooms and amount. Backend additions: endpoints for the moderator's own airline and flights (upcoming first, with counts per status), the hotel with all its rooms, unblocking dates and filtering provider bookings by status; room names must be unique within a hotel (it was a server error before), and room prices and periods can now be changed after bookings exist as long as reserved nights are kept. Verified with an end-to-end test through the frontend (54 checks, including holds that lock seats and nights), headless Edge screenshots in light, dark and mobile layouts, lint, type-check and a production build; all test data was removed and the demo profiles restored.
+===============================================================
+
+Date: 2026-12-11
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: ACC-07a, ACC-13 to ACC-17, GEN-01, GEN-07, GEN-09, GEN-10, FLT-01, HTL-01
+Prompt:
+Start step 7
+
+How the output was used:
+Used assistance to build the admin dashboard and in-app notifications. The admin overview shows account, provider and booking figures, open reports, the latest bookings and recent admin activity. Accounts can be searched by name or email and filtered by role and status; travellers and moderators can be suspended and reactivated after confirmation, and given a temporary password they must change. Moderators are created for a hotel or airline that has none yet, with a generated temporary password shown once to share. Providers are listed by type with their moderator and can be deactivated (hidden from search, confirmed bookings stay valid) or reactivated, and admins can add hotels and airlines. All bookings are listed read-only with type, status and travel-date filters. Open reports show the reason and the reported content and can be dismissed, or the content hidden or deleted; admins also see Hide and Delete directly on posts, comments, reviews and itineraries, and hotel reviews gained a Report button. The audit log lists every admin action with filters. A notification bell in the header shows the unread count and the latest notifications, and a notifications page lists them all with mark-as-read. Backend additions: an admin list of hotels and airlines (with their moderator and a filter for providers without one), the linked provider on moderator accounts, provider names in the audit log, round-trip flights in the admin bookings list, and hiding or deleting content now closes every open report on it. Verified with an end-to-end test through the frontend (56 checks), headless Edge screenshots in light, dark and mobile layouts, lint, type-check and a production build; all test data was removed.
+===============================================================
+
+Date: 2026-12-11
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: GEN-02, GEN-03, GEN-04, GEN-05, GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+Start step 8
+
+How the output was used:
+Used assistance to polish the frontend for consistency, feedback and phones. Pages are rendered on the server per request, so a thin loading bar at the top of the window now shows that the next page is on its way after a link click, a search or a filter, and clears when it arrives. The remaining forms (adding or editing an itinerary day, reporting content and the admin temporary password) show their validation message under the field. The hotel moderator's rooms list is paginated. On phones, wide tables (admin accounts and bookings, moderator flights, flight bookings and reservations) become labelled cards instead of scrolling sideways. The 404, error and no-access pages now use the same header style as the rest of the site. Every page was checked at phone width for each role (guest, traveller, airline and hotel moderator, admin) with headless Edge screenshots, and the rendering choice for each page is recorded in the frontend README. Verified with the blog, moderator and admin end-to-end tests (31, 54 and 56 checks), a browser check of the loading bar, lint, type-check and a production build.
+===============================================================
+
+Date: 2026-12-11
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: all 104 requirement rows (release verification); Deliverables §13.2
+Prompt:
+Start step 9
+
+How the output was used:
+Used assistance to prepare the Milestone 2 release. Every end-to-end test from the earlier steps was run again against the integrated system (frontend, backend, MongoDB Atlas, Stripe test mode and FXRatesAPI): accounts, flights, hotels, itineraries, blog, moderator dashboards, admin, holds, flight bookings, baggage and time rules, Stripe payments and exchange rates. Four older tests needed updating because pages and an API response had changed since they were written; no application bugs were found. A new test covered the rules no earlier test exercised: account lockout and reset, password change, no admin self-registration, salted password hashes, schedule-change notifications and locked airports, hold expiry, bookings completing and flights departing, image upload limits and required policy acceptance. In total 323 checks passed. Each run removed its test records and restored the demo data. The checklist now ticks all 104 requirements, each with the checks that confirmed it. The README gained an overview of what each role can do, the demo accounts and the Stripe test card, and the work plan records step 9.
+===============================================================

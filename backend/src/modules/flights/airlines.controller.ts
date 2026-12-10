@@ -1,4 +1,4 @@
-import { Body, Controller, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiForbiddenResponse,
@@ -30,6 +30,17 @@ export class AirlinesController {
   @ApiForbiddenResponse({ description: 'Only administrators may create airlines.' })
   create(@Body() dto: CreateAirlineDto) {
     return this.airlines.create(dto);
+  }
+
+  @Get('me')
+  @ApiCookieAuth('access_token')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.MODERATOR)
+  @ApiOperation({ summary: '[FLT-01, FLT-08, FLT-09] View the moderator’s airline profile and policies' })
+  @ApiUnauthorizedResponse({ description: 'A valid airline moderator session is required.' })
+  @ApiForbiddenResponse({ description: 'The account is not linked to an airline.' })
+  async getMine(@CurrentUser() actor: AuthenticatedUser) {
+    return this.airlines.toPublic(await this.airlines.requireModeratorAirline(actor));
   }
 
   @Patch('me')

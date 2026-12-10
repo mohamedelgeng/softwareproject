@@ -1,14 +1,14 @@
 # Backend API and module conventions
 
-Use these conventions so feature modules can be developed in parallel and integrated consistently.
+Use these conventions so every feature module follows the same structure and API contract.
 
-## Module ownership
+## Module structure
 
 - Keep feature code under `backend/src/modules/<feature>/`.
 - A feature module owns its controllers, services, DTOs, schemas, and feature-specific authorization rules.
-- Keep shared filters, guards, decorators, and reusable infrastructure under `backend/src/common/` or the owning shared module. Agree before changing shared files.
+- Keep shared filters, guards, decorators, and reusable infrastructure under `backend/src/common/` or the owning shared module. Check the effect on every module before changing shared files.
 - Do not access another module's Mongoose model directly. Expose a service or contract from the owning module and inject that instead.
-- Avoid circular module dependencies. For cross-feature workflows, agree on a small service interface before implementation.
+- Avoid circular module dependencies. For cross-feature workflows, define a small service interface before implementation.
 
 ## HTTP API
 
@@ -24,7 +24,7 @@ Use these conventions so feature modules can be developed in parallel and integr
 - Store timestamps in UTC and convert to local time only at the API/UI boundary when the requirement calls for a local zone.
 - Serialize MongoDB ObjectIds as strings in JSON responses.
 - Validate all business rules and ownership/role checks on the backend, even when the frontend also validates.
-- Use the agreed booking status names and transitions. Do not invent additional states without team agreement.
+- Use the booking status names and transitions defined in `GEN-11`, and do not add other states.
 - Use the single platform currency for booking prices. Itinerary budget conversion is a separate feature.
 - Add indexes and uniqueness constraints with the owning schema when the acceptance criteria require uniqueness or frequent lookup.
 

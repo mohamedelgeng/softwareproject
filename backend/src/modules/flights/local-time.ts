@@ -24,6 +24,16 @@ function partsAt(date: Date, timeZone: string): number[] {
   ];
 }
 
+/**
+ * GEN-06: the wall-clock time of a UTC instant at an airport, as `YYYY-MM-DDTHH:mm`
+ * (the same format moderators use when entering flight times).
+ */
+export function utcToLocalDateTime(date: Date, timeZone: string): string {
+  const [year, month, day, hour, minute] = partsAt(date, timeZone);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
+}
+
 export function localDateTimeToUtc(value: string, timeZone: string): Date {
   const match = LOCAL_DATE_TIME.exec(value);
   if (!match) {

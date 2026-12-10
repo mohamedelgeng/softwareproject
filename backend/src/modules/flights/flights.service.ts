@@ -18,10 +18,10 @@ import {
   FlightStatus,
 } from './schemas/flight.schema';
 import { AirlineStatus } from './schemas/airline.schema';
-import { localDateTimeToUtc } from './local-time';
+import { localDateTimeToUtc, utcToLocalDateTime } from './local-time';
 import { BookingsService } from '../bookings/bookings.service';
 import { PaymentsService } from '../payments/payments.service';
-import { BookingRefundStatus } from '../bookings/schemas/booking.schema';
+import { BookingRefundStatus, BookingStatus } from '../bookings/schemas/booking.schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/schemas/notification.schema';
 
@@ -164,8 +164,12 @@ export class FlightsService {
     if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
       throw new BadRequestException('Minimum price cannot exceed maximum price.');
     }
-    const departureAirport = await this.referenceData.findAirportByCode(query.departureAirportCode);
+    const [departureAirport, arrivalAirport] = await Promise.all([
+      this.referenceData.findAirportByCode(query.departureAirportCode),
+      this.referenceData.findAirportByCode(query.arrivalAirportCode),
+    ]);
     if (!departureAirport) throw new BadRequestException('Departure airport is not supported.');
+    if (!arrivalAirport) throw new BadRequestException('Arrival airport is not supported.');
     const now = new Date();
     await this.flights.updateMany(
       { status: FlightStatus.SCHEDULED, departureAt: { $lte: now } },
@@ -212,6 +216,11 @@ export class FlightsService {
         arrivalAirportCode: flight.arrivalAirportCode,
         departureAt: flight.departureAt,
         arrivalAt: flight.arrivalAt,
+        // GEN-06: times at each airport, alongside the UTC instants.
+        departureLocalDateTime: utcToLocalDateTime(flight.departureAt, departureAirport.timeZone),
+        arrivalLocalDateTime: utcToLocalDateTime(flight.arrivalAt, arrivalAirport.timeZone),
+        departureTimeZone: departureAirport.timeZone,
+        arrivalTimeZone: arrivalAirport.timeZone,
         durationMinutes: Math.round((flight.arrivalAt.getTime() - flight.departureAt.getTime()) / 60000),
         cabins,
       }];
@@ -245,7 +254,8 @@ export class FlightsService {
     }
     return {
       id: flight._id.toString(),
-      airline: { id: airline._id.toString(), name: airline.name, code: airline.code, cancellationTiers: airline.cancellationTiers },
+      // FLT-17, FLT-08: the booking form needs the extra-baggage rules and the cancellation policy.
+      airline: { id: airline._id.toString(), name: airline.name, code: airline.code, logoUrl: airline.logoUrl, cancellationTiers: airline.cancellationTiers, extraBagPrice: airline.extraBagPrice, maxExtraBags: airline.maxExtraBags },
       flightNumber: flight.flightNumber,
       status: flight.status,
       departureAirport: departureAirport,
@@ -254,6 +264,8 @@ export class FlightsService {
       arrivalAt: flight.arrivalAt,
       departureLocalTime: this.formatLocal(flight.departureAt, departureAirport.timeZone),
       arrivalLocalTime: this.formatLocal(flight.arrivalAt, arrivalAirport.timeZone),
+      departureLocalDateTime: utcToLocalDateTime(flight.departureAt, departureAirport.timeZone),
+      arrivalLocalDateTime: utcToLocalDateTime(flight.arrivalAt, arrivalAirport.timeZone),
       durationMinutes: Math.round((flight.arrivalAt.getTime() - flight.departureAt.getTime()) / 60000),
       cabins: flight.cabins.map((cabin) => ({
         category: cabin.category,
@@ -262,6 +274,118 @@ export class FlightsService {
         freeBaggageBags: cabin.freeBaggageBags,
         maxBagWeightKg: cabin.maxBagWeightKg,
       })),
+    };
+  }
+
+  /**
+   * FLT-29: an airline moderator's view of one of their flights (any status), with seat
+   * counts per cabin and the flight's bookings. Other airlines' flights look like 404s.
+   */
+  async bookingsForModerator(flightId: string, actor: AuthenticatedUser, query: { page: number; limit: number; status?: BookingStatus }) {
+    const airline = await this.airlines.requireModeratorAirline(actor);
+    if (!Types.ObjectId.isValid(flightId)) throw new NotFoundException('Flight not found for this airline.');
+    const flight = await this.flights.findOne({ _id: flightId, airlineId: airline._id }).lean().exec();
+    if (!flight) throw new NotFoundException('Flight not found for this airline.');
+    const [departureAirport, arrivalAirport, bookings] = await Promise.all([
+      this.referenceData.findAirportByCode(flight.departureAirportCode),
+      this.referenceData.findAirportByCode(flight.arrivalAirportCode),
+      this.bookings.listForFlight(flightId, query.page, query.limit, query.status),
+    ]);
+    // A Scheduled flight whose departure time has passed is reported as Departed (FLT-30).
+    const status = flight.status === FlightStatus.SCHEDULED && flight.departureAt <= new Date() ? FlightStatus.DEPARTED : flight.status;
+    return {
+      flight: {
+        id: flight._id.toString(),
+        flightNumber: flight.flightNumber,
+        status,
+        departureAirportCode: flight.departureAirportCode,
+        arrivalAirportCode: flight.arrivalAirportCode,
+        departureAt: flight.departureAt,
+        arrivalAt: flight.arrivalAt,
+        departureLocalTime: departureAirport ? this.formatLocal(flight.departureAt, departureAirport.timeZone) : null,
+        arrivalLocalTime: arrivalAirport ? this.formatLocal(flight.arrivalAt, arrivalAirport.timeZone) : null,
+        cabins: flight.cabins.map((cabin) => ({
+          category: cabin.category,
+          seatCount: cabin.seatCount,
+          bookedSeats: cabin.bookedSeats,
+          heldSeats: cabin.heldSeats,
+          seatsRemaining: cabin.seatCount - cabin.bookedSeats - cabin.heldSeats,
+        })),
+      },
+      bookings,
+    };
+  }
+
+  /**
+   * FLT-03/FLT-05/FLT-29: the airline moderator's own flights. Upcoming flights come first
+   * (soonest first), then past and cancelled ones (most recent first).
+   */
+  async listMine(actor: AuthenticatedUser, query: { page: number; limit: number; status?: FlightStatus }) {
+    const airline = await this.airlines.requireModeratorAirline(actor);
+    const now = new Date();
+    // A Scheduled flight whose departure time has passed is Departed (FLT-30).
+    await this.flights.updateMany({ airlineId: airline._id, status: FlightStatus.SCHEDULED, departureAt: { $lte: now } }, { $set: { status: FlightStatus.DEPARTED } }).exec();
+    const match: Record<string, unknown> = { airlineId: airline._id };
+    if (query.status) match.status = query.status;
+    const [rows, totalItems] = await Promise.all([
+      this.flights.aggregate([
+        { $match: match },
+        { $addFields: { past: { $or: [{ $lte: ['$departureAt', now] }, { $ne: ['$status', FlightStatus.SCHEDULED] }] }, at: { $toLong: '$departureAt' } } },
+        { $addFields: { sortKey: { $cond: ['$past', { $multiply: ['$at', -1] }, '$at'] } } },
+        { $sort: { past: 1, sortKey: 1, _id: 1 } },
+        { $skip: (query.page - 1) * query.limit },
+        { $limit: query.limit },
+      ]).exec(),
+      this.flights.countDocuments(match).exec(),
+    ]);
+    const counts = await this.flights.aggregate<{ _id: FlightStatus; n: number }>([{ $match: { airlineId: airline._id } }, { $group: { _id: '$status', n: { $sum: 1 } } }]).exec();
+    const items = await Promise.all(rows.map((flight) => this.moderatorView(flight)));
+    return {
+      items,
+      statusCounts: Object.fromEntries(Object.values(FlightStatus).map((s) => [s, counts.find((c) => c._id === s)?.n ?? 0])),
+      page: query.page, limit: query.limit, totalItems, totalPages: Math.ceil(totalItems / query.limit),
+    };
+  }
+
+  /** FLT-05: one of the moderator's own flights with the values the edit form needs. */
+  async getMine(flightId: string, actor: AuthenticatedUser) {
+    const airline = await this.airlines.requireModeratorAirline(actor);
+    if (!Types.ObjectId.isValid(flightId)) throw new NotFoundException('Flight not found for this airline.');
+    await this.flights.updateOne({ _id: flightId, status: FlightStatus.SCHEDULED, departureAt: { $lte: new Date() } }, { $set: { status: FlightStatus.DEPARTED } }).exec();
+    const flight = await this.flights.findOne({ _id: flightId, airlineId: airline._id }).lean().exec();
+    if (!flight) throw new NotFoundException('Flight not found for this airline.');
+    return this.moderatorView(flight);
+  }
+
+  private async moderatorView(flight: Record<string, any>) {
+    const [departureAirport, arrivalAirport] = await Promise.all([
+      this.referenceData.findAirportByCode(flight.departureAirportCode),
+      this.referenceData.findAirportByCode(flight.arrivalAirportCode),
+    ]);
+    const cabins = (flight.cabins as FlightCabin[]).map((cabin) => ({
+      category: cabin.category,
+      seatCount: cabin.seatCount,
+      price: cabin.price,
+      freeBaggageBags: cabin.freeBaggageBags,
+      maxBagWeightKg: cabin.maxBagWeightKg,
+      bookedSeats: cabin.bookedSeats,
+      heldSeats: cabin.heldSeats,
+      seatsRemaining: cabin.seatCount - cabin.bookedSeats - cabin.heldSeats,
+    }));
+    return {
+      id: String(flight._id),
+      flightNumber: flight.flightNumber,
+      status: flight.status,
+      departureAirportCode: flight.departureAirportCode,
+      arrivalAirportCode: flight.arrivalAirportCode,
+      departureAt: flight.departureAt,
+      arrivalAt: flight.arrivalAt,
+      departureLocalDateTime: departureAirport ? utcToLocalDateTime(flight.departureAt, departureAirport.timeZone) : null,
+      arrivalLocalDateTime: arrivalAirport ? utcToLocalDateTime(flight.arrivalAt, arrivalAirport.timeZone) : null,
+      durationMinutes: Math.round((new Date(flight.arrivalAt).getTime() - new Date(flight.departureAt).getTime()) / 60000),
+      cabins,
+      // FLT-05/FLT-06: only Scheduled flights that have not departed can be edited or cancelled.
+      editable: flight.status === FlightStatus.SCHEDULED && new Date(flight.departureAt) > new Date(),
     };
   }
 

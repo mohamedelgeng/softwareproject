@@ -9,7 +9,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { CreateFlightBookingDto } from './dto/create-flight-booking.dto';
-import { AdminListBookingsDto, ListBookingsDto } from './dto/list-bookings.dto';
+import { AdminListBookingsDto, ListBookingsDto, ProviderBookingsQueryDto } from './dto/list-bookings.dto';
 import { BookingsService } from './bookings.service';
 
 @ApiTags('bookings')
@@ -24,7 +24,7 @@ export class BookingsController {
   @Get('me') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.USER) @ApiOperation({ summary: "[HTL-20, FLT-25] List the signed-in user's bookings" }) listMine(@CurrentUser() user: AuthenticatedUser, @Query() query: ListBookingsDto) { return this.bookings.listMine(user.id, query.page, query.limit); }
   @Get(':bookingId/ticket.pdf') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({summary:'[FLT-23] Download the confirmed flight booking e-ticket'}) async downloadTicket(@CurrentUser()user:AuthenticatedUser,@Param('bookingId')id:string,@Res()response:Response){const pdf=await this.bookings.flightTicketPdf(user.id,id);response.setHeader('Content-Type','application/pdf');response.setHeader('Content-Disposition',`attachment; filename="flight-ticket-${id}.pdf"`);response.send(pdf);}
   @Get('admin/all') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.ADMIN) @ApiOperation({summary:'[ACC-17] Read-only paginated list of all flight and hotel bookings'}) listAll(@Query() query:AdminListBookingsDto){return this.bookings.listForAdmin(query);}
-  @Get('provider/all') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.MODERATOR) @ApiOperation({summary:'[FLT-29, HTL-22] View bookings for the signed-in moderator provider'}) listProvider(@CurrentUser()user:AuthenticatedUser,@Query()query:ListBookingsDto){return this.bookings.listForModerator(user,query.page,query.limit);}
+  @Get('provider/all') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.MODERATOR) @ApiOperation({summary:'[FLT-29, HTL-22] View bookings for the signed-in moderator provider'}) listProvider(@CurrentUser()user:AuthenticatedUser,@Query()query:ProviderBookingsQueryDto){return this.bookings.listForModerator(user,query.page,query.limit,query.status);}
   @Get('flights/:flightId/passengers.csv') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.MODERATOR) @Header('Content-Type','text/csv; charset=utf-8') @Header('Content-Disposition','attachment; filename="flight-passengers.csv"') @ApiOperation({summary:'[FLT-29] Export passenger list for an airline moderator flight'}) exportPassengers(@CurrentUser()user:AuthenticatedUser,@Param('flightId')id:string){return this.bookings.flightPassengerCsv(user,id);}
   @Get(':bookingId') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.USER) @ApiOperation({ summary: "Get one of the signed-in user's bookings" }) getMine(@CurrentUser() user: AuthenticatedUser, @Param('bookingId') id: string) { return this.bookings.findMine(user.id, id); }
   @Get(':bookingId/cancellation-quote') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.USER) @ApiOperation({ summary: '[FLT-26, HTL-21] Preview refund before cancelling a confirmed booking' }) cancellationQuote(@CurrentUser() user: AuthenticatedUser, @Param('bookingId') id: string) { return this.bookings.cancellationQuote(user.id, id); }

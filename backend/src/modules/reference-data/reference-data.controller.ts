@@ -39,9 +39,18 @@ export class ReferenceDataController {
   @ApiOperation({ summary: '[FLT-02, GEN-12] List supported airports' })
   @ApiOkResponse({ description: 'Read-only airport data with city, country, and IANA time zone.' })
   @ApiQuery({ name: 'countryCode', required: false, example: 'EG' })
-  @ApiQuery({ name: 'cityCode', required: false, example: 'CAI' })
+  @ApiQuery({ name: 'cityCode', required: false, example: 'new_york' })
   async airports(@Query() query: ReferenceDataQueryDto) {
     return this.page(await this.referenceData.listAirports(query),query.page,query.limit);
+  }
+
+  @Get('attractions')
+  @ApiOperation({ summary: '[GEN-12] List reference attractions, optionally for one city or country' })
+  @ApiOkResponse({ description: 'Read-only attraction data from the official reference dataset.' })
+  @ApiQuery({ name: 'countryCode', required: false, example: 'EG' })
+  @ApiQuery({ name: 'cityCode', required: false, example: 'cairo' })
+  async attractions(@Query() query: ReferenceDataQueryDto) {
+    return this.page(await this.referenceData.listAttractions(query),query.page,query.limit);
   }
 
   private page<T>(items:T[],page:number,limit:number){return{items:items.slice((page-1)*limit,page*limit),page,limit,totalItems:items.length,totalPages:Math.ceil(items.length/limit)};}

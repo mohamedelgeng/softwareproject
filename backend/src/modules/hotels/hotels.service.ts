@@ -15,6 +15,7 @@ import { RoomInventory } from './schemas/room-inventory.schema';
 import { HotelReview } from './schemas/hotel-review.schema';
 import { Booking, BookingStatus, BookingType } from '../bookings/schemas/booking.schema';
 import { User, UserStatus } from '../accounts/schemas/user.schema';
+import { normalizeCityCode } from '../reference-data/city-code';
 
 @Injectable()
 export class HotelsService {
@@ -23,13 +24,21 @@ export class HotelsService {
   async createHotel(dto: CreateHotelDto) {
     const city = await this.referenceData.findCityByCode(dto.cityCode);
     if (!city || city.countryCode !== dto.countryCode.toUpperCase()) throw new BadRequestException('Choose a valid seeded city and matching country.');
-    const hotel = await this.hotels.create({ ...dto, cityCode: dto.cityCode.toUpperCase(), countryCode: dto.countryCode.toUpperCase(), status: HotelStatus.ACTIVE });
+    const hotel = await this.hotels.create({ ...dto, cityCode: normalizeCityCode(dto.cityCode), countryCode: dto.countryCode.toUpperCase(), status: HotelStatus.ACTIVE });
     return this.publicHotel(hotel.toObject());
+  }
+
+  /** HTL-01/HTL-03: the moderator's own hotel profile and all of its rooms, including inactive ones. */
+  async manage(hotelId: string, actor: AuthenticatedUser) {
+    const hotel = await this.requireOwnedHotel(hotelId, actor);
+    const rooms = await this.rooms.find({ hotelId }).sort({ name: 1 }).lean().exec();
+    return { hotel: this.publicHotel(hotel.toObject()), rooms: rooms.map((room) => this.publicRoom(room)) };
   }
 
   async createRoom(hotelId: string, dto: CreateRoomDto, actor: AuthenticatedUser) {
     const hotel = await this.requireOwnedHotel(hotelId, actor);
     this.validateAvailability(dto.availability, dto.roomCount);
+    await this.assertRoomNameFree(hotelId, dto.name);
     const session = await this.connection.startSession();
     try {
       let roomDoc: RoomDocument | undefined;
@@ -49,7 +58,7 @@ export class HotelsService {
     if (!Object.keys(dto).length) throw new BadRequestException('Provide at least one hotel field to update.');
     if (dto.cityCode !== undefined || dto.countryCode !== undefined) {
       const current = await this.hotels.findById(hotelId).lean().exec();
-      const cityCode = dto.cityCode?.toUpperCase() ?? current?.cityCode;
+      const cityCode = dto.cityCode !== undefined ? normalizeCityCode(dto.cityCode) : current?.cityCode;
       const countryCode = dto.countryCode?.toUpperCase() ?? current?.countryCode;
       const city = cityCode ? await this.referenceData.findCityByCode(cityCode) : null;
       if (!city || city.countryCode !== countryCode) throw new BadRequestException('Choose a valid seeded city and matching country.');
@@ -64,6 +73,7 @@ export class HotelsService {
     const room = await this.rooms.findById(roomId).lean().exec();
     if (!room) throw new NotFoundException('Room not found.');
     await this.requireOwnedHotel(room.hotelId, actor);
+    if (dto.name !== undefined) await this.assertRoomNameFree(room.hotelId, dto.name, roomId);
     const nextRoomCount = dto.roomCount ?? room.roomCount;
     this.validateAvailability(dto.availability ?? room.availability, nextRoomCount);
     if (!Object.keys(dto).length) throw new BadRequestException('Provide at least one room field to update.');
@@ -73,10 +83,29 @@ export class HotelsService {
       await session.withTransaction(async () => {
         if (dto.availability) {
           const today = new Date().toISOString().slice(0, 10);
-          const activeInventory = await this.inventory.findOne({ roomId, day: { $gte: today }, $or: [{ heldRooms: { $gt: 0 } }, { bookedRooms: { $gt: 0 } }] }).session(session).lean().exec();
-          if (activeInventory) throw new ConflictException('Availability cannot be replaced while room dates have active reservations or holds.');
-          await this.inventory.deleteMany({ roomId, day: { $gte: today } }).session(session).exec();
-          const records = dto.availability.flatMap((period) => this.dateRange(period.startDate, period.endDate).filter((day) => day >= today).map((day) => ({ roomId: new Types.ObjectId(roomId), day, totalRooms: Math.min(nextRoomCount, period.availableRooms), availabilityLimit: period.availableRooms, heldRooms: 0, bookedRooms: 0, blockedRooms: 0 })));
+          // HTL-05: prices and ranges can change at any time (existing reservations keep the
+          // prices they were booked at), but dates with reservations or holds cannot be removed
+          // or reduced below what is already reserved.
+          const wanted = new Map<string, { limit: number; total: number }>();
+          for (const period of dto.availability) for (const day of this.dateRange(period.startDate, period.endDate)) if (day >= today) wanted.set(day, { limit: period.availableRooms, total: Math.min(nextRoomCount, period.availableRooms) });
+          const existing = await this.inventory.find({ roomId, day: { $gte: today } }).session(session).lean().exec();
+          for (const row of existing) {
+            const inUse = row.heldRooms + row.bookedRooms;
+            if (!inUse) continue;
+            const next = wanted.get(row.day);
+            if (!next) throw new ConflictException(`Availability cannot be removed for ${row.day}: it has a reservation or hold.`);
+            if (next.total < inUse + row.blockedRooms) throw new ConflictException(`Availability on ${row.day} cannot be lower than the rooms already reserved or held.`);
+          }
+          const disabled = room.status === RoomStatus.INACTIVE;
+          const have = new Set(existing.map((row) => row.day));
+          const removable = existing.filter((row) => !wanted.has(row.day)).map((row) => row.day);
+          if (removable.length) await this.inventory.deleteMany({ roomId, day: { $in: removable } }).session(session).exec();
+          const updates = existing.filter((row) => wanted.has(row.day)).map((row) => {
+            const next = wanted.get(row.day)!;
+            return { updateOne: { filter: { _id: row._id }, update: { $set: { totalRooms: next.total, availabilityLimit: next.limit, disabledRooms: disabled ? next.total : 0, blockedRooms: Math.min(row.blockedRooms, Math.max(0, next.total - row.heldRooms - row.bookedRooms)) } } } };
+          });
+          if (updates.length) await this.inventory.bulkWrite(updates as any, { session });
+          const records = [...wanted.entries()].filter(([day]) => !have.has(day)).map(([day, next]) => ({ roomId: new Types.ObjectId(roomId), day, totalRooms: next.total, availabilityLimit: next.limit, heldRooms: 0, bookedRooms: 0, blockedRooms: 0, disabledRooms: disabled ? next.total : 0 }));
           if (records.length) await this.inventory.insertMany(records, { ordered: true, session });
         } else if (dto.roomCount !== undefined) {
           const invalidStock = await this.inventory.findOne({ roomId, day: { $gte: new Date().toISOString().slice(0, 10) }, $expr: { $gt: [{ $add: ['$heldRooms', '$bookedRooms', '$blockedRooms'] }, dto.roomCount] } }).session(session).lean().exec();
@@ -130,6 +159,18 @@ export class HotelsService {
       });
     } finally { await session.endSession(); }
     return { hotelId, roomId, blockedDates: { startDate: dto.startDate, endDate: dto.endDate } };
+  }
+
+  /** HTL-06: undo a block, so a mistaken block does not remove dates for good. */
+  async unblockRoomDates(hotelId: string, roomId: string, dto: BlockRoomDatesDto, actor: AuthenticatedUser) {
+    await this.requireOwnedHotel(hotelId, actor);
+    if (!Types.ObjectId.isValid(roomId)) throw new NotFoundException('Room not found.');
+    const room = await this.rooms.findOne({ _id: roomId, hotelId }).lean().exec();
+    if (!room) throw new NotFoundException('Room not found.');
+    const days = this.dateRange(dto.startDate, dto.endDate);
+    if (!days.length) throw new BadRequestException('End date must be after start date.');
+    const result = await this.inventory.updateMany({ roomId, day: { $in: days }, blockedRooms: { $gt: 0 } }, { $set: { blockedRooms: 0 } }).exec();
+    return { hotelId, roomId, unblockedDays: result.modifiedCount };
   }
 
   async deleteRoom(hotelId: string, roomId: string, actor: AuthenticatedUser) {
@@ -190,6 +231,13 @@ export class HotelsService {
     await this.recalculateRating(hotelId);return review;
   }
 
+  /** HTL-23: the signed-in user's review for one of their reservations, or null if none yet. */
+  async reviewForBooking(userId:string,bookingId:string) {
+    if(!Types.ObjectId.isValid(bookingId))throw new BadRequestException('Reservation ID must be valid.');
+    const review=await this.reviews.findOne({bookingId:new Types.ObjectId(bookingId),userId:new Types.ObjectId(userId)}).lean().exec();
+    return {review:review?{id:String(review._id),rating:review.rating,text:review.text,hidden:review.hidden,createdAt:(review as {createdAt?:Date}).createdAt}:null};
+  }
+
   async updateReview(userId:string,reviewId:string,patch:{rating?:number;text?:string}) {
     const review=await this.reviews.findOne({_id:reviewId,userId});if(!review)throw new NotFoundException('Review not found.');
     if(patch.rating!==undefined)review.rating=patch.rating;if(patch.text!==undefined)review.text=patch.text.trim();await review.save();await this.recalculateRating(String(review.hotelId));return review;
@@ -205,7 +253,7 @@ export class HotelsService {
     if (!query.cityCode && !query.countryCode) throw new BadRequestException('Choose a city or country to search.');
     if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) throw new BadRequestException('Minimum price cannot exceed maximum price.');
     const hotelFilter: Record<string, unknown> = { status: HotelStatus.ACTIVE };
-    if (query.cityCode) hotelFilter.cityCode = query.cityCode.toUpperCase();
+    if (query.cityCode) hotelFilter.cityCode = normalizeCityCode(query.cityCode);
     if (query.countryCode) hotelFilter.countryCode = query.countryCode.toUpperCase();
     if (query.minRating !== undefined) hotelFilter.averageRating = { $gte: query.minRating };
     const hotels = await this.hotels.find(hotelFilter).lean().exec();
@@ -283,6 +331,15 @@ export class HotelsService {
     const changed = hotel.status !== status;
     if (changed) { hotel.status = status; await hotel.save(); }
     return { changed, moderatorUserId: hotel.moderatorUserId, status: hotel.status };
+  }
+
+  /** HTL-03: room names are unique within a hotel (compared without case or outer spaces). */
+  private async assertRoomNameFree(hotelId: string, name: string, exceptRoomId?: string) {
+    const trimmed = name.trim();
+    if (!trimmed) throw new BadRequestException('Room name is required.');
+    const safe = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const clash = await this.rooms.findOne({ hotelId, name: { $regex: `^\\s*${safe}\\s*$`, $options: 'i' },...(exceptRoomId ? { _id: { $ne: exceptRoomId } } : {}) }).select('_id').lean().exec();
+    if (clash) throw new ConflictException('A room with this name already exists in this hotel.');
   }
 
   private validateAvailability(periods: RoomAvailability[], roomCount: number) {

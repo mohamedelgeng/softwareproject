@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 
 @Schema({ _id: true })
 export class ItineraryActivity {
@@ -24,8 +24,8 @@ export const ItineraryBudgetSchema = SchemaFactory.createForClass(ItineraryBudge
 @Schema({ _id: true })
 export class ItineraryTransport {
   @Prop({ required: true, trim: true, maxlength: 80 }) mode!: string;
-  @Prop({ required: true, uppercase: true }) fromCityCode!: string;
-  @Prop({ required: true, uppercase: true }) toCityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true }) fromCityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true }) toCityCode!: string;
   @Prop({ required: true, min: 0 }) amount!: number;
   @Prop({ required: true, uppercase: true, minlength: 3, maxlength: 3 }) currency!: string;
 }
@@ -34,7 +34,7 @@ export const ItineraryTransportSchema = SchemaFactory.createForClass(ItineraryTr
 @Schema({ _id: true })
 export class ItineraryDay {
   @Prop({ required: true, min: 1, max: 60 }) dayNumber!: number;
-  @Prop({ required: true, uppercase: true }) cityCode!: string;
+  @Prop({ required: true, lowercase: true, trim: true }) cityCode!: string;
   @Prop({ trim: true, maxlength: 2000, default: '' }) notes!: string;
   @Prop({ type: [ItineraryActivitySchema], default: [] }) activities!: ItineraryActivity[];
   @Prop({ type: [ItineraryBudgetSchema], default: [] }) budgets!: ItineraryBudget[];
@@ -45,13 +45,13 @@ export const ItineraryDaySchema = SchemaFactory.createForClass(ItineraryDay);
 export enum ItineraryVisibility { PRIVATE = 'private', PUBLIC = 'public' }
 @Schema({ timestamps: true, collection: 'itineraries' })
 export class Itinerary {
-  @Prop({ required: true, index: true, type: Types.ObjectId }) ownerId!: Types.ObjectId;
+  @Prop({ required: true, index: true, type: SchemaTypes.ObjectId, ref: 'User' }) ownerId!: Types.ObjectId;
   @Prop({ required: true, trim: true, maxlength: 100, index: 'text' }) title!: string;
   @Prop({ type: [String], required: true, validate: (v: string[]) => v.length > 0 }) countryCodes!: string[];
   @Prop({ required: true, type: Date, index: true }) startDate!: Date;
   @Prop({ required: true, enum: ItineraryVisibility, default: ItineraryVisibility.PRIVATE, index: true }) visibility!: ItineraryVisibility;
   @Prop({ type: [ItineraryDaySchema], default: [] }) days!: ItineraryDay[];
-  @Prop({ type: Types.ObjectId, default: null }) clonedFrom!: Types.ObjectId | null;
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Itinerary', default: null }) clonedFrom!: Types.ObjectId | null;
   @Prop({ type: String, default: null }) creditedAuthorName!: string | null;
   @Prop({ default: false, index: true }) hidden!: boolean;
 }

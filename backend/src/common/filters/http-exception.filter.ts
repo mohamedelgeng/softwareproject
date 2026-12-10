@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { Error as MongooseError } from 'mongoose';
 
 type ErrorPayload = {
   statusCode: number;
@@ -23,14 +24,27 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
+    // A malformed ID in a query (e.g. a path parameter that is not an ObjectId) is a client
+    // error, not a server fault.
+    const isCastError = exception instanceof MongooseError.CastError;
     const statusCode =
       exception instanceof HttpException
         ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+        : isCastError
+          ? HttpStatus.BAD_REQUEST
+          : HttpStatus.INTERNAL_SERVER_ERROR;
 
     let message: string | string[] = 'Internal server error';
 
-    if (exception instanceof HttpException && statusCode < 500) {
+    if (isCastError) {
+      message = `"${exception.path}" is not a valid ID.`;
+    } else if (
+      exception instanceof HttpException &&
+      // Client errors, plus the deliberate 502/503 messages written for users (e.g. "Stripe could
+      // not start this payment"). Unexpected errors keep the generic message below.
+      (statusCode < 500 || statusCode === HttpStatus.BAD_GATEWAY || statusCode === HttpStatus.SERVICE_UNAVAILABLE)
+    ) {
+      if (statusCode >= 500) this.logger.warn(`${statusCode} ${request.method} ${request.url}`);
       const exceptionResponse = exception.getResponse();
       if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;

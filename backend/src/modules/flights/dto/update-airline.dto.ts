@@ -29,10 +29,10 @@ export class UpdateAirlineDto {
   @MaxLength(500)
   logoUrl?: string;
 
-  @ApiPropertyOptional({ minimum: 0 })
+  @ApiPropertyOptional({ minimum: 0.01, description: 'FLT-08: price per extra bag; must be greater than 0.' })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
+  @Min(0.01, { message: 'extraBagPrice must be greater than 0.' })
   extraBagPrice?: number;
 
   @ApiPropertyOptional({ minimum: 0 })

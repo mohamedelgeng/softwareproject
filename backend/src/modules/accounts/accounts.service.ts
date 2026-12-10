@@ -26,6 +26,9 @@ export type PublicUser = {
   phone: string | null;
   preferredCurrency: string;
   mustChangePassword: boolean;
+  /** For moderators: the one hotel or airline they manage (ACC-13). */
+  moderatorProviderType: 'hotel' | 'airline' | null;
+  moderatorProviderId: string | null;
 };
 
 @Injectable()
@@ -363,6 +366,8 @@ export class AccountsService {
       phone: user.phone,
       preferredCurrency: user.preferredCurrency,
       mustChangePassword: user.mustChangePassword,
+      moderatorProviderType: user.moderatorProviderType ?? null,
+      moderatorProviderId: user.moderatorProviderId ?? null,
     };
   }
 

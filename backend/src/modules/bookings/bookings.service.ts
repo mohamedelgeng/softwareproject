@@ -14,6 +14,9 @@ import { Airline, AirlineStatus } from '../flights/schemas/airline.schema';
 import { Booking, BookingItem, BookingRefundStatus, BookingStatus, BookingType } from './schemas/booking.schema';
 import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { CreateFlightBookingDto } from './dto/create-flight-booking.dto';
+import { FLIGHT_BOOKING_VISIBLE_STATUSES } from './dto/list-bookings.dto';
+import { ReferenceDataService } from '../reference-data/reference-data.service';
+import { utcToLocalDateTime } from '../flights/local-time';
 
 @Injectable()
 export class BookingsService implements OnModuleInit, OnModuleDestroy {
@@ -28,6 +31,7 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(Airline.name) private readonly airlines: Model<Airline>,
     @InjectConnection() private readonly connection: Connection,
     private readonly notifications: NotificationsService,
+    private readonly referenceData: ReferenceDataService,
   ) {}
 
   onModuleInit() {
@@ -175,7 +179,9 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     if(!booking)throw new NotFoundException('Confirmed flight booking not found.');
     const segments=booking.flightSegments?.length?booking.flightSegments:[{flightNumber:booking.flightId?.flightNumber,departureAirportCode:booking.flightId?.departureAirportCode,arrivalAirportCode:booking.flightId?.arrivalAirportCode,departureAt:booking.flightId?.departureAt,arrivalAt:booking.flightId?.arrivalAt,cabinCategory:booking.cabinCategory}];
     const lines=[`TRAVEL PLATFORM - E-TICKET`,`Booking reference: ${booking.reference??'Pending'}`,`Booking status: ${booking.status}`,`Passengers: ${booking.flightPassengers?.length??booking.passengers??0}`,`Total paid: ${booking.amount.toFixed(2)} ${booking.currency}`,` `];
-    segments.forEach((leg:any,index:number)=>{lines.push(`${index===0?'OUTBOUND':'RETURN'}: ${leg.flightNumber}`,`${leg.departureAirportCode} to ${leg.arrivalAirportCode}`,`Departure: ${new Date(leg.departureAt).toISOString()}`,`Arrival: ${new Date(leg.arrivalAt).toISOString()}`,`Cabin: ${leg.cabinCategory}`,` `);});
+    // GEN-06: print each time in its airport's local time zone, not UTC.
+    const localTime=async(at:Date,airportCode:string)=>{const airport=await this.referenceData.findAirportByCode(airportCode);return airport?`${utcToLocalDateTime(new Date(at),airport.timeZone).replace('T',' ')} local time (${airport.timeZone})`:`${new Date(at).toISOString().slice(0,16).replace('T',' ')} UTC`;};
+    for(const [index,leg] of segments.entries()){lines.push(`${index===0?'OUTBOUND':'RETURN'}: ${leg.flightNumber}`,`${leg.departureAirportCode} to ${leg.arrivalAirportCode}`,`Departure: ${await localTime(leg.departureAt,leg.departureAirportCode)}`,`Arrival: ${await localTime(leg.arrivalAt,leg.arrivalAirportCode)}`,`Cabin: ${leg.cabinCategory}`,` `);}
     lines.push('PASSENGERS');for(const passenger of booking.flightPassengers??[])lines.push(`${passenger.fullName} | ${passenger.passengerType} | Extra bags ${passenger.extraBags}`);
     return makePdf(lines);
   }
@@ -183,15 +189,18 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
   async listForAdmin(query: { page:number; limit:number; type?:BookingType; status?:BookingStatus; from?:string; to?:string }) {
     const filter:Record<string,any>={}; if(query.type)filter.type=query.type;if(query.status)filter.status=query.status;
     if(query.from||query.to){const start=query.from?new Date(`${query.from}T00:00:00.000Z`):new Date('1970-01-01T00:00:00.000Z');const end=query.to?new Date(`${query.to}T23:59:59.999Z`):new Date('2999-12-31T23:59:59.999Z');const flights=await this.flights.find({departureAt:{$gte:start,$lte:end}}).select('_id').lean();filter.$or=[{type:BookingType.HOTEL,checkIn:{$gte:start.toISOString().slice(0,10),$lte:end.toISOString().slice(0,10)}},{type:BookingType.FLIGHT,$or:[{flightId:{$in:flights.map(f=>f._id)}},{'flightSegments.flightId':{$in:flights.map(f=>f._id)}}]}];}
-    const [items,totalItems]=await Promise.all([this.bookings.find(filter).populate('userId','name email').populate('hotelId','name').populate({path:'flightId',select:'flightNumber departureAt airlineId',populate:{path:'airlineId',select:'name'}}).sort({createdAt:-1}).skip((query.page-1)*query.limit).limit(query.limit).lean().exec(),this.bookings.countDocuments(filter)]);
-    return {items:items.map((b:any)=>({...this.toPublic(b),user:b.userId,provider:b.type===BookingType.HOTEL?b.hotelId:b.flightId?.airlineId,travelDate:b.type===BookingType.HOTEL?b.checkIn:b.flightId?.departureAt})),page:query.page,limit:query.limit,totalItems,totalPages:Math.ceil(totalItems/query.limit)};
+    const [items,totalItems]=await Promise.all([this.bookings.find(filter).populate('userId','name email').populate('hotelId','name').populate({path:'flightId',select:'flightNumber departureAt departureAirportCode arrivalAirportCode airlineId',populate:{path:'airlineId',select:'name'}}).populate({path:'flightSegments.flightId',select:'flightNumber departureAt departureAirportCode arrivalAirportCode airlineId',populate:{path:'airlineId',select:'name'}}).sort({createdAt:-1}).skip((query.page-1)*query.limit).limit(query.limit).lean().exec(),this.bookings.countDocuments(filter)]);
+    // Round trips keep their flights in flightSegments; one-way bookings in flightId.
+    const flightsOf=(b:any)=>b.type!==BookingType.FLIGHT?[]:(b.flightId?[b.flightId]:(b.flightSegments??[]).map((s:any)=>s.flightId)).filter((f:any)=>f&&f.flightNumber);
+    return {items:items.map((b:any)=>{const flights=flightsOf(b);return {...this.toPublic(b),user:b.userId,provider:b.type===BookingType.HOTEL?b.hotelId:flights[0]?.airlineId??null,travelDate:b.type===BookingType.HOTEL?b.checkIn:flights[0]?.departureAt??null,flights:flights.map((f:any)=>({id:String(f._id),flightNumber:f.flightNumber,from:f.departureAirportCode,to:f.arrivalAirportCode,departureAt:f.departureAt}))};}),page:query.page,limit:query.limit,totalItems,totalPages:Math.ceil(totalItems/query.limit)};
   }
 
-  async listForModerator(actor:AuthenticatedUser, page:number, limit:number) {
+  async listForModerator(actor:AuthenticatedUser, page:number, limit:number, status?:BookingStatus) {
     if(actor.role!==UserRole.MODERATOR||!actor.moderatorProviderId||!actor.moderatorProviderType)throw new ForbiddenException('A provider moderator account is required.');
     let filter:any;
     if(actor.moderatorProviderType==='hotel')filter={type:BookingType.HOTEL,hotelId:new Types.ObjectId(actor.moderatorProviderId)};
     else {const flights=await this.flights.find({airlineId:new Types.ObjectId(actor.moderatorProviderId)}).select('_id').lean();filter={type:BookingType.FLIGHT,$or:[{flightId:{$in:flights.map(f=>f._id)}},{'flightSegments.flightId':{$in:flights.map(f=>f._id)}}]};}
+    if(status)filter={...filter,status};
     const [items,totalItems]=await Promise.all([this.bookings.find(filter).populate('userId','name email').populate('hotelId','name').populate('flightId','flightNumber departureAirportCode arrivalAirportCode departureAt cabins').sort({createdAt:-1}).skip((page-1)*limit).limit(limit).lean().exec(),this.bookings.countDocuments(filter)]);
     const visibleFlights=actor.moderatorProviderType==='airline'?new Set((await this.flights.find({airlineId:actor.moderatorProviderId}).distinct('_id').exec()).map(id=>String(id))):null;
     return {items:items.map((b:any)=>({...this.toPublic(b),guest:b.userId,provider:b.type===BookingType.HOTEL?b.hotelId:b.flightId,flightSegments:b.flightSegments?.filter((segment:any)=>!visibleFlights||visibleFlights.has(String(segment.flightId)))})),page,limit,totalItems,totalPages:Math.ceil(totalItems/limit)};
@@ -199,11 +208,57 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
 
   async flightPassengerCsv(actor:AuthenticatedUser,flightId:string) {
     if(actor.role!==UserRole.MODERATOR||actor.moderatorProviderType!=='airline'||!actor.moderatorProviderId)throw new ForbiddenException('An airline moderator account is required.');
-    const flight=await this.flights.findOne({_id:flightId,airlineId:actor.moderatorProviderId}).lean();if(!flight)throw new NotFoundException('Flight not found for this airline.');
-    const rows=await this.bookings.find({type:BookingType.FLIGHT,status:{$in:[BookingStatus.CONFIRMED,BookingStatus.CANCELLED]},$or:[{flightId},{'flightSegments.flightId':flightId}]}).populate('userId','name').lean();
+    // Validate first so a malformed ID is a 404 for this endpoint rather than a cast error.
+    if(!Types.ObjectId.isValid(flightId)||!Types.ObjectId.isValid(actor.moderatorProviderId))throw new NotFoundException('Flight not found for this airline.');
+    const flightObjectId=new Types.ObjectId(flightId);
+    const flight=await this.flights.findOne({_id:flightObjectId,airlineId:new Types.ObjectId(actor.moderatorProviderId)}).lean();if(!flight)throw new NotFoundException('Flight not found for this airline.');
+    const rows=await this.bookings.find({type:BookingType.FLIGHT,status:{$in:[...FLIGHT_BOOKING_VISIBLE_STATUSES]},$or:[{flightId:flightObjectId},{'flightSegments.flightId':flightObjectId}]}).populate('userId','name').lean();
     const escape=(v:unknown)=>`"${String(v??'').replace(/"/g,'""')}"`;
     const header=['Reference','Passenger','Cabin','Passenger Type','Status','Booking User'];
     return [header.map(escape).join(','),...rows.flatMap((b:any)=>{const leg=b.flightSegments?.find((s:any)=>String(s.flightId)===flightId);return b.flightPassengers.map((p:any,index:number)=>[b.reference,p.fullName,leg?.cabinCategory??b.cabinCategory,leg?.passengers?.[index]?.passengerType??p.passengerType,b.status,b.userId?.name].map(escape).join(','));})].join('\r\n');
+  }
+
+  /**
+   * FLT-29: bookings on one flight, newest first. Ownership of the flight must be checked by the caller.
+   * Round-trip bookings report the cabin and seats of the segment on this flight.
+   */
+  async listForFlight(flightId: string, page = 1, limit = 10, status?: BookingStatus) {
+    const flightObjectId = new Types.ObjectId(flightId);
+    const onFlight = { type: BookingType.FLIGHT, $or: [{ flightId: flightObjectId }, { 'flightSegments.flightId': flightObjectId }] };
+    const filter = { ...onFlight, status: status ? status : { $in: [...FLIGHT_BOOKING_VISIBLE_STATUSES] } };
+    const [rows, totalItems, statusCounts] = await Promise.all([
+      this.bookings.find(filter).populate('userId', 'name email status').sort({ confirmedAt: -1, createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit).limit(limit).lean().exec(),
+      this.bookings.countDocuments(filter).exec(),
+      this.bookings.aggregate<{ _id: BookingStatus; bookings: number }>([
+        { $match: { ...onFlight, status: { $in: [...FLIGHT_BOOKING_VISIBLE_STATUSES] } } },
+        { $group: { _id: '$status', bookings: { $sum: 1 } } },
+      ]).exec(),
+    ]);
+    const items = rows.map((booking: any) => {
+      const segment = booking.flightSegments?.find((leg: any) => String(leg.flightId) === flightId);
+      const segmentPassengers: Array<{ passengerType: string; seat: boolean }> | undefined = segment?.passengers;
+      return {
+        id: String(booking._id),
+        reference: booking.reference,
+        status: booking.status,
+        cabinCategory: segment?.cabinCategory ?? booking.cabinCategory,
+        seats: segment?.seats ?? booking.flightSeats,
+        passengers: (booking.flightPassengers ?? []).map((passenger: any, index: number) => ({
+          fullName: passenger.fullName,
+          passengerType: segmentPassengers?.[index]?.passengerType ?? passenger.passengerType,
+        })),
+        bookedBy: booking.userId
+          ? { name: booking.userId.status === 'deactivated' ? 'Deleted user' : booking.userId.name, email: booking.userId.status === 'deactivated' ? null : booking.userId.email }
+          : null,
+        roundTrip: (booking.flightSegments?.length ?? 0) > 1,
+        confirmedAt: booking.confirmedAt,
+        refundStatus: booking.refundStatus,
+        refundAmount: booking.refundAmount,
+      };
+    });
+    const counts = Object.fromEntries(FLIGHT_BOOKING_VISIBLE_STATUSES.map((s) => [s, statusCounts.find((c) => c._id === s)?.bookings ?? 0]));
+    return { items, statusCounts: counts, page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) };
   }
 
   async cancellationQuote(userId: string, bookingId: string) {
@@ -461,8 +516,14 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     for (let time = first; time < last; time += 86_400_000) days.push(new Date(time).toISOString().slice(0, 10));
     return days;
   }
+  /**
+   * Plain JSON shape of a booking with `id` instead of `_id`. Accepts a lean object or a
+   * Mongoose document: spreading a document directly copies its internals (including the
+   * database client), which cannot be serialised and made every hold request fail with 500.
+   */
   private toPublic(booking: Record<string, any>) {
-    const { _id, __v, ...fields } = booking;
+    const plain = typeof booking.toObject === 'function' ? booking.toObject() : booking;
+    const { _id, __v, ...fields } = plain;
     return { id: String(_id), ...fields };
   }
 }
