@@ -2,13 +2,36 @@
 
 Software Project I - Winter 2026.
 
-Milestone 1 delivered the NestJS REST API and MongoDB data layer. Milestone 2 adds the Next.js frontend in `frontend/`, integrated with the backend.
+Milestone 1 delivered the NestJS REST API and MongoDB data layer. Milestone 2 adds the Next.js frontend in `frontend/`, integrated with the backend. Each milestone is released from `develop` to `main` and tagged (`milestone-2` for this release).
+
+## What the platform does
+
+| Who | What they can do |
+|---|---|
+| Guests | Search flights (one-way and round trip, filters and sorting) and hotels (by city or country, with price and rating filters); open flight and hotel pages; browse and search public itineraries and travel stories; register. Restricted actions send them to sign in and back. |
+| Travellers | Book flights (passengers, extra bags) and hotel rooms (several rooms, guests per room) with a 10-minute hold and Stripe test payments; view, cancel (with the refund from the provider's tiers) and review bookings; plan itineraries day by day with activities, photos, budgets and transport converted to their currency, share them publicly or clone others'; write stories with tags and photos, like, comment and report; manage their account and notifications. |
+| Airline moderators | Manage their airline (logo, baggage and cancellation policies) and flights (schedule, edit times and cabins, cancel with full refunds), and see each flight's bookings with a passenger CSV. |
+| Hotel moderators | Manage their hotel profile and policies, rooms with availability periods, prices and blocked dates, a per-day availability grid and reservations. |
+| Admins | Manage accounts (suspend, reactivate, temporary passwords), create moderators, add and deactivate hotels and airlines, view all bookings, resolve reports or hide and delete content directly, and read the audit log. |
+
+## Try it
+
+After the setup below (including the optional demo data), open `http://localhost:3001` and sign in with:
+
+| Role | Email | Password |
+|---|---|---|
+| Traveller | `traveller.demo@example.com` | `DEMO_PASSWORD` from `.env` |
+| Airline moderator | `airline.azurecoast.demo@example.com` or `airline.sandline.demo@example.com` | `DEMO_PASSWORD` |
+| Hotel moderator | `hotel.nilecourtyard.demo@example.com` | `DEMO_PASSWORD` |
+| Admin | `ADMIN_EMAIL` from `.env` | `ADMIN_PASSWORD` |
+
+Pay with the Stripe test card `4242 4242 4242 4242`, any future expiry date and any CVC, with `stripe listen` running (see below).
 
 ## Start here
 
 - Read [`docs/development/working-agreement.md`](docs/development/working-agreement.md) before making changes.
 - Follow the order of work in [`docs/development/work-plan.md`](docs/development/work-plan.md).
-- Use [`docs/requirements/milestone-1-checklist.md`](docs/requirements/milestone-1-checklist.md) as the acceptance checklist.
+- Use [`docs/requirements/milestone-1-checklist.md`](docs/requirements/milestone-1-checklist.md) as the acceptance checklist. It covers all 104 requirement rows, including those built in Milestone 2, and records how each one was verified.
 - Follow [`docs/development/api-conventions.md`](docs/development/api-conventions.md) for backend module and API contracts.
 
 ## Repository layout
@@ -48,6 +71,8 @@ From `frontend/` (with the backend running on port 3000):
 
 1. Install dependencies: `npm install`.
 2. Start the development server: `npm run dev`, then open `http://localhost:3001`.
+
+For a production build, run `npm run build`, then `npm start`.
 
 The frontend forwards `/api/*` to the backend, so no extra configuration is needed locally. On Windows PowerShell, if `npm` is blocked by the execution policy, use `npm.cmd`. See [`frontend/README.md`](frontend/README.md) for the architecture and rendering choices.
 

@@ -518,3 +518,14 @@ Start step 8
 How the output was used:
 Used assistance to polish the frontend for consistency, feedback and phones. Pages are rendered on the server per request, so a thin loading bar at the top of the window now shows that the next page is on its way after a link click, a search or a filter, and clears when it arrives. The remaining forms (adding or editing an itinerary day, reporting content and the admin temporary password) show their validation message under the field. The hotel moderator's rooms list is paginated. On phones, wide tables (admin accounts and bookings, moderator flights, flight bookings and reservations) become labelled cards instead of scrolling sideways. The 404, error and no-access pages now use the same header style as the rest of the site. Every page was checked at phone width for each role (guest, traveller, airline and hotel moderator, admin) with headless Edge screenshots, and the rendering choice for each page is recorded in the frontend README. Verified with the blog, moderator and admin end-to-end tests (31, 54 and 56 checks), a browser check of the loading bar, lint, type-check and a production build.
 ===============================================================
+
+Date: 2026-12-11
+Student: [enter contributing student's name]
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: all 104 requirement rows (release verification); Deliverables §13.2
+Prompt:
+Start step 9
+
+How the output was used:
+Used assistance to prepare the Milestone 2 release. Every end-to-end test from the earlier steps was run again against the integrated system (frontend, backend, MongoDB Atlas, Stripe test mode and FXRatesAPI): accounts, flights, hotels, itineraries, blog, moderator dashboards, admin, holds, flight bookings, baggage and time rules, Stripe payments and exchange rates. Four older tests needed updating because pages and an API response had changed since they were written; no application bugs were found. A new test covered the rules no earlier test exercised: account lockout and reset, password change, no admin self-registration, salted password hashes, schedule-change notifications and locked airports, hold expiry, bookings completing and flights departing, image upload limits and required policy acceptance. In total 323 checks passed. Each run removed its test records and restored the demo data. The checklist now ticks all 104 requirements, each with the checks that confirmed it. The README gained an overview of what each role can do, the demo accounts and the Stripe test card, and the work plan records step 9.
+===============================================================
