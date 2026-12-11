@@ -203,6 +203,7 @@ export class AuthService {
       name: user.name,
       email: user.email,
       mustChangePassword: user.mustChangePassword,
+      emailVerified: user.emailVerified !== false,
       moderatorProviderType: user.moderatorProviderType,
       moderatorProviderId: user.moderatorProviderId,
     };

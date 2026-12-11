@@ -10,6 +10,8 @@ export type User = {
   phone: string | null;
   preferredCurrency: string;
   mustChangePassword: boolean;
+  /** ACC-02: travellers confirm their email before they can book. */
+  emailVerified: boolean;
   moderatorProviderType: "hotel" | "airline" | null;
   moderatorProviderId: string | null;
 };

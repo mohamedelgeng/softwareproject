@@ -18,6 +18,8 @@ export class ItineraryBudget {
   @Prop({ required: true, trim: true, maxlength: 100 }) description!: string;
   @Prop({ required: true, min: 0 }) amount!: number;
   @Prop({ required: true, uppercase: true, minlength: 3, maxlength: 3 }) currency!: string;
+  /** ITN-27: set when the entry comes from a linked hotel booking; its amount then follows the booking. */
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Booking', default: null }) bookingId!: Types.ObjectId | null;
 }
 export const ItineraryBudgetSchema = SchemaFactory.createForClass(ItineraryBudget);
 
@@ -28,6 +30,8 @@ export class ItineraryTransport {
   @Prop({ required: true, lowercase: true, trim: true }) toCityCode!: string;
   @Prop({ required: true, min: 0 }) amount!: number;
   @Prop({ required: true, uppercase: true, minlength: 3, maxlength: 3 }) currency!: string;
+  /** ITN-27: set when the entry comes from a linked flight booking. */
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Booking', default: null }) bookingId!: Types.ObjectId | null;
 }
 export const ItineraryTransportSchema = SchemaFactory.createForClass(ItineraryTransport);
 

@@ -157,8 +157,8 @@ export function FlightSearchForm({ airports, initial = EMPTY_SEARCH, compact = f
                 </option>
               ))}
             </SelectField>
-            <TextField label="Min price (USD)" type="number" min={0} value={v.minPrice} onChange={(e) => set("minPrice", e.target.value)} errors={errors.minPrice} />
-            <TextField label="Max price (USD)" type="number" min={0} value={v.maxPrice} onChange={(e) => set("maxPrice", e.target.value)} errors={errors.maxPrice} />
+            <TextField label="Min price (EGP)" type="number" min={0} value={v.minPrice} onChange={(e) => set("minPrice", e.target.value)} errors={errors.minPrice} />
+            <TextField label="Max price (EGP)" type="number" min={0} value={v.maxPrice} onChange={(e) => set("maxPrice", e.target.value)} errors={errors.maxPrice} />
             <SelectField label="Sort by" value={v.sort} onChange={(e) => set("sort", e.target.value)}>
               <option value="">Departure time</option>
               <option value="price">Lowest price</option>

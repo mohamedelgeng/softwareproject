@@ -5,6 +5,9 @@ import * as Joi from 'joi';
 import { HealthModule } from './health/health.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
+import { MailModule } from './modules/mail/mail.module';
+import { FavouritesModule } from './modules/favourites/favourites.module';
+import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BlogModule } from './modules/blog/blog.module';
@@ -31,6 +34,10 @@ import { ReferenceDataModule } from './modules/reference-data/reference-data.mod
           .required(),
         JWT_ACCESS_SECRET: Joi.string().min(32).required(),
         JWT_REFRESH_SECRET: Joi.string().min(32).required(),
+        // Database inside the cluster; the evaluation data uses its own (see backend/evaluation/README.md).
+        MONGODB_DB_NAME: Joi.string()
+          .pattern(/^[A-Za-z0-9_-]{1,38}$/)
+          .default('travel_platform'),
       }),
       validationOptions: {
         allowUnknown: true,
@@ -41,9 +48,9 @@ import { ReferenceDataModule } from './modules/reference-data/reference-data.mod
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         uri: configService.getOrThrow<string>('MONGODB_URI'),
-        dbName: 'travel_platform',
+        dbName: configService.get<string>('MONGODB_DB_NAME') ?? 'travel_platform',
         connectionFactory: (connection) => {
-          console.log('[database] Connected to MongoDB successfully.');
+          console.log(`[database] Connected to MongoDB successfully (database ${connection.name}).`);
           connection.on('disconnected', () => {
             console.warn('[database] MongoDB connection closed.');
           });
@@ -61,9 +68,12 @@ import { ReferenceDataModule } from './modules/reference-data/reference-data.mod
       }),
     }),
     HealthModule,
+    MailModule,
     AuthModule,
     AccountsModule,
     BookingsModule,
+    DashboardsModule,
+    FavouritesModule,
     AdminModule,
     FlightsModule,
     HotelsModule,

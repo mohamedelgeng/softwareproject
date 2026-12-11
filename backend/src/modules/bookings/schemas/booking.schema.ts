@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { SchemaTypes, Types } from 'mongoose';
+import { PLATFORM_CURRENCY } from '../../reference-data/reference-data.constants';
 
 export enum BookingType { FLIGHT = 'flight', HOTEL = 'hotel' }
 export enum BookingStatus { PENDING_PAYMENT = 'Pending Payment', CONFIRMED = 'Confirmed', COMPLETED = 'Completed', CANCELLED = 'Cancelled', EXPIRED = 'Expired' }
@@ -63,7 +64,7 @@ export class Booking {
   @Prop({ type: String, default: null }) checkIn!: string | null;
   @Prop({ type: String, default: null }) checkOut!: string | null;
   @Prop({ required: true, min: 0 }) amount!: number;
-  @Prop({ required: true, default: 'USD', uppercase: true }) currency!: string;
+  @Prop({ required: true, default: PLATFORM_CURRENCY, uppercase: true }) currency!: string;
   @Prop({ required: true }) policyAcceptedAt!: Date;
   @Prop({ required: true, type: Object }) policySnapshot!: Record<string, unknown>;
   @Prop({ required: true, index: true }) expiresAt!: Date;
@@ -79,7 +80,32 @@ export class Booking {
   /** When the Stripe refund was created, and when Stripe reported it as completed (PAY-03). */
   @Prop({ type: Date, default: null }) refundRequestedAt!: Date | null;
   @Prop({ type: Date, default: null }) refundedAt!: Date | null;
+  /**
+   * FLT-27: every Stripe payment behind this booking once it has been changed: the original
+   * payment plus any fare-difference payments, with how much of each has been refunded, so
+   * later refunds are split over payments that still have money on them. Empty until the
+   * first flight change; an unchanged booking has only stripePaymentIntentId.
+   */
+  @Prop({ type: [Object], default: [] }) payments!: BookingPayment[];
+  /** FLT-27: completed flight changes, oldest first. */
+  @Prop({ type: [Object], default: [] }) changes!: BookingChange[];
+  /** FLT-27: a flight change waiting for its fare-difference payment, holding seats on the new flight. */
+  @Prop({ type: Object, default: null }) pendingChange!: PendingFlightChange | null;
 }
+
+export type BookingPayment = { intentId: string; amount: number; refunded: number };
+export type BookingChange = {
+  at: Date; segmentIndex: number;
+  fromFlightNumber: string; fromDepartureAt: Date; toFlightNumber: string; toDepartureAt: Date;
+  /** New fare minus old fare for the changed flight: positive was paid, negative was refunded. */
+  difference: number;
+  paymentIntentId: string | null; refundIds: string[]; refundStatus: BookingRefundStatus | null;
+};
+export type PendingFlightChange = {
+  id: string; segmentIndex: number; flightId: Types.ObjectId; cabinCategory: string; seats: number;
+  segment: BookingFlightSegment; passengerTypes: string[]; difference: number;
+  expiresAt: Date; paymentIntentId: string | null;
+};
 export const BookingSchema = SchemaFactory.createForClass(Booking);
 BookingSchema.index({ userId: 1, createdAt: -1 });
 BookingSchema.index({ reference: 1 }, { unique: true, partialFilterExpression: { reference: { $type: 'string' } } });

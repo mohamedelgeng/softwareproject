@@ -7,10 +7,11 @@ import { Card, Eyebrow } from "@/components/ui/card";
 import { ShareBar } from "@/components/itineraries/bits";
 import { AddDay } from "@/components/itineraries/add-day";
 import { DayCard } from "@/components/itineraries/day-card";
+import { LinkBookings } from "@/components/itineraries/link-bookings";
 import { EditorProvider } from "@/components/itineraries/editor-context";
 import { ItineraryActions } from "@/components/itineraries/itinerary-actions";
 import { FindFlights, FindStays } from "@/components/itineraries/trip-search";
-import { money, shortDate } from "@/lib/format";
+import { money, PLATFORM_CURRENCY, shortDate } from "@/lib/format";
 import { BUDGET_CATEGORIES, CATEGORY_LABEL, endDate, formatSubtotals, isoDay, sumByCurrency, type BudgetSummary, type Itinerary } from "@/lib/itineraries";
 import { cityPhoto, countryPhoto } from "@/lib/destinations";
 import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
@@ -47,7 +48,7 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
 
   const countryOf = new Map(countries.map((c) => [c.code, c]));
   const cityInfo = cities
-    .map((c) => ({ code: c.code, name: c.name, countryCode: c.countryCode, country: countryOf.get(c.countryCode)?.name ?? c.countryCode, currency: countryOf.get(c.countryCode)?.currency ?? "USD" }))
+    .map((c) => ({ code: c.code, name: c.name, countryCode: c.countryCode, country: countryOf.get(c.countryCode)?.name ?? c.countryCode, currency: countryOf.get(c.countryCode)?.currency ?? PLATFORM_CURRENCY }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const cityName = new Map(cityInfo.map((c) => [c.code, c.name]));
   const cityOptions = cityInfo.map((c) => ({ value: c.code, title: c.name, subtitle: c.country, display: c.name, keywords: [c.country], image: cityPhoto(c.code)?.thumb }));
@@ -84,9 +85,14 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
           <div className="relative space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Eyebrow tone="hero">{it.countryCodes.map((c) => countryOf.get(c)?.name ?? c).join(" · ")}</Eyebrow>
-              <Link href="/itineraries" className="text-sm text-white/70 hover:text-white">
-                ← All itineraries
-              </Link>
+              <span className="flex flex-wrap items-center gap-4">
+                <a href={`/api/itineraries/${it._id}/pdf`} download className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-4 py-1.5 text-sm text-white/90 backdrop-blur hover:border-hero-accent hover:text-hero-accent">
+                  <span aria-hidden>↓</span> Export PDF
+                </a>
+                <Link href="/itineraries" className="text-sm text-white/70 hover:text-white">
+                  ← All itineraries
+                </Link>
+              </span>
             </div>
             <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">{it.title}</h1>
             <p className="text-white/75">
@@ -182,6 +188,9 @@ export default async function ItineraryPage({ params }: PageProps<"/itineraries/
                   )}
                 </div>
               )}
+            </Card>
+            <Card title="Your bookings" description="Link confirmed flights and stays to days; their prices count in the budget.">
+              <LinkBookings days={it.days.map((d) => ({ id: d._id, dayNumber: d.dayNumber, date: d.date }))} version={it.updatedAt} />
             </Card>
 
             <Card title="Getting there" description={first ? `Flights to ${cityName.get(first.cityCode) ?? first.cityCode}, where day 1 begins.` : "Add your first day to search flights to it."}>

@@ -36,7 +36,7 @@ export type HotelResult = Hotel & { cheapestQualifyingPrice: number; matchingRoo
 
 export type HotelRoomsPage = { hotel: Hotel; rooms: Room[]; page: number; limit: number; totalItems: number; totalPages: number };
 
-export type Review = { _id: string; rating: number; text: string; author: string; createdAt: string; bookingId?: string };
+export type Review = { _id: string; rating: number; text: string; author: string; createdAt: string; bookingId?: string; reply?: { text: string; repliedAt: string } | null };
 
 export const hotelTiers = (tiers: HotelTier[]) => tiers.map((t) => ({ days: t.daysBeforeCheckIn, refundPercentage: t.refundPercentage }));
 

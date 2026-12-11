@@ -81,7 +81,7 @@ export function AirlineForm({ airline }: { airline: Airline }) {
         </Card>
         <Card title="Extra baggage" description="Each extra bag has the same weight limit as the cabin's free allowance.">
           <div className="grid gap-5 sm:grid-cols-2">
-            <TextField label="Price per extra bag (USD)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} errors={errors.extraBagPrice} placeholder="e.g. 25" />
+            <TextField label="Price per extra bag (EGP)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} errors={errors.extraBagPrice} placeholder="e.g. 200" />
             <TextField label="Most extra bags per passenger" inputMode="numeric" value={maxBags} onChange={(e) => setMaxBags(e.target.value)} errors={errors.maxExtraBags} hint="0 means extra bags are not offered." />
           </div>
         </Card>

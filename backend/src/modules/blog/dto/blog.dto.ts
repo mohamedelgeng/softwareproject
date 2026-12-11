@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsEnum, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsEnum, IsInt, IsMongoId, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { BlogPostStatus } from '../schemas/blog-post.schema';
 export class CreatePostDto {
   @ApiProperty() @IsString() @MaxLength(150) title!: string;
@@ -18,3 +18,6 @@ export class UpdatePostDto {
 }
 export class CommentDto { @ApiProperty({ maxLength: 500 }) @IsString() @MaxLength(500) body!: string; }
 export class ListPostsDto { @ApiPropertyOptional() @IsOptional() @IsString() tag?: string; @ApiPropertyOptional() @IsOptional() @IsString() keyword?: string; @ApiPropertyOptional({type:Number,default:1}) @IsOptional() @Type(()=>Number) @IsInt() @Min(1) page=1; @ApiPropertyOptional({type:Number,default:10,maximum:10}) @IsOptional() @Type(()=>Number) @IsInt() @Min(1) @Max(10) limit=10; }
+
+/** BLG-13: null detaches the itinerary. */
+export class AttachItineraryDto { @ApiPropertyOptional({nullable:true,description:'One of your public itineraries, or null to detach.'}) @IsOptional() @IsMongoId({message:'Choose a valid itinerary.'}) itineraryId?:string|null; }

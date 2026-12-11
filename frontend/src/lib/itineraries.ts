@@ -20,8 +20,8 @@ export const CATEGORY_LABEL: Record<BudgetCategory, string> = {
   activities: "Activities",
 };
 
-export type BudgetEntry = { _id: string; category: BudgetCategory; description: string; amount: number; currency: string };
-export type Transport = { _id: string; mode: string; fromCityCode: string; toCityCode: string; amount: number; currency: string };
+export type BudgetEntry = { _id: string; category: BudgetCategory; description: string; amount: number; currency: string; /** ITN-27: from a linked booking. */ bookingId?: string | null };
+export type Transport = { _id: string; mode: string; fromCityCode: string; toCityCode: string; amount: number; currency: string; /** ITN-27: from a linked booking. */ bookingId?: string | null };
 
 export type Day = {
   _id: string;

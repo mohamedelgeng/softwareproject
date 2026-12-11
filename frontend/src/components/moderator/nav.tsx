@@ -10,6 +10,7 @@ const HOTEL = [
   { href: "/moderator/rooms", label: "Rooms" },
   { href: "/moderator/availability", label: "Availability" },
   { href: "/moderator/reservations", label: "Reservations" },
+  { href: "/moderator/reviews", label: "Reviews" },
   { href: "/moderator/hotel", label: "Hotel & policies" },
 ];
 

@@ -13,6 +13,7 @@ import { CancelBooking } from "./cancel-booking";
 import { RebookFlight } from "@/components/bookings/rebook-flight";
 import { RebookHotel } from "@/components/bookings/rebook-hotel";
 import { HotelReview } from "@/components/bookings/hotel-review";
+import { SeatPicker } from "@/components/bookings/seat-picker";
 import { nightsBetween, type HotelRoomsPage } from "@/lib/hotels";
 
 export const metadata: Metadata = { title: "Booking details" };
@@ -30,6 +31,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   const departed = b.type === "flight" && b.flightSegments[0] && new Date(b.flightSegments[0].departureAt) <= new Date();
   const holdActive = b.status === "Pending Payment" && new Date(b.expiresAt) > new Date();
   const checkInPassed = b.type === "hotel" && (!b.checkIn || b.checkIn < today());
+  const canChange = b.type === "flight" && b.status === "Confirmed" && b.flightSegments.some((s) => new Date(s.departureAt) > new Date());
   const canRebook = b.status === "Expired" && (b.type === "flight" ? !departed : !checkInPassed);
   // Room names for a hotel reservation (the booking stores room IDs).
   const roomNames = new Map<string, string>();
@@ -49,6 +51,20 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
       {query.confirmed === "1" && b.status === "Confirmed" && (
         <Alert tone="success" title="Booking confirmed">
           Your payment was received and your booking is confirmed. A confirmation was added to your notifications.
+        </Alert>
+      )}
+      {query.changed === "1" && b.status === "Confirmed" && (
+        <Alert tone="success" title="Flight changed">
+          Your booking now uses the new flight. Any fare difference is shown under Payment, and a notification was sent. Choose your seats on the new flight below.
+        </Alert>
+      )}
+      {b.pendingChange && new Date(b.pendingChange.expiresAt) > new Date() && (
+        <Alert tone="warning" title="A flight change is waiting for payment">
+          Seats on {b.pendingChange.segment.flightNumber} are held until{" "}
+          {new Date(b.pendingChange.expiresAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.{" "}
+          <Link href={`/bookings/${b.id}/change`} className="font-medium underline">
+            Finish or replace the change
+          </Link>
         </Alert>
       )}
       {holdActive && (
@@ -117,6 +133,12 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
         </Card>
       )}
 
+      {b.type === "flight" && (b.status === "Confirmed" || b.status === "Completed") && (
+        <Card title="Seats" description={b.status === "Confirmed" ? "Choose where each passenger sits. You can move seats until departure." : undefined}>
+          <SeatPicker bookingId={b.id} />
+        </Card>
+      )}
+
       {b.type === "hotel" && (
         <Card title="Stay">
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -176,6 +198,25 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             <dt className="text-muted">Policies accepted</dt>
             <dd>{new Date(b.policyAcceptedAt).toLocaleString("en-GB")}</dd>
           </div>
+          {b.changes && b.changes.length > 0 && (
+            <div className="sm:col-span-2">
+              <dt className="text-muted">Flight changes</dt>
+              <dd>
+                <ul className="mt-1 space-y-1">
+                  {b.changes.map((c, i) => (
+                    <li key={i}>
+                      {c.fromFlightNumber} → {c.toFlightNumber} on {new Date(c.at).toLocaleDateString("en-GB")} ·{" "}
+                      {c.difference > 0
+                        ? `paid ${money(c.difference, b.currency)}`
+                        : c.difference < 0
+                          ? `${money(-c.difference, b.currency)} refund${c.refundStatus ? ` (${c.refundStatus.toLowerCase()})` : ""}`
+                          : "same fare"}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )}
           {b.refundStatus && (
             <div>
               <dt className="text-muted">Refund</dt>
@@ -193,6 +234,11 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           <a href={`/api/bookings/${b.id}/ticket.pdf`} className={buttonClass("secondary")}>
             Download e-ticket (PDF)
           </a>
+        )}
+        {canChange && (
+          <ButtonLink href={`/bookings/${b.id}/change`} variant="secondary">
+            Change flight
+          </ButtonLink>
         )}
         {b.status === "Confirmed" && (b.type === "flight" ? !departed : Boolean(b.checkIn && b.checkIn > today())) && <CancelBooking bookingId={b.id} />}
         <ButtonLink href="/bookings" variant="ghost">

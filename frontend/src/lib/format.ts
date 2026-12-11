@@ -1,7 +1,10 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "1234.5" -> "1,234.50 USD". All booking prices use the platform currency (PAY-04). */
-export function money(amount: number, currency = "USD"): string {
+/** Platform currency for every booking price, payment and refund (PAY-04); matches the backend. */
+export const PLATFORM_CURRENCY = "EGP";
+
+/** "1234.5" -> "1,234.50 EGP". All booking prices use the platform currency (PAY-04). */
+export function money(amount: number, currency = PLATFORM_CURRENCY): string {
   return `${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 }
 

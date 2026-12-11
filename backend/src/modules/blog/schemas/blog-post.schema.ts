@@ -12,6 +12,8 @@ export class BlogPost {
   @Prop({ type: [SchemaTypes.ObjectId], default: [] }) likes!: Types.ObjectId[];
   @Prop({ type: Number, default: 0, min: 0 }) commentCount!: number;
   @Prop({ default: false, index: true }) hidden!: boolean;
+  /** BLG-13: an itinerary the author attached to the post. */
+  @Prop({ type: SchemaTypes.ObjectId, ref: 'Itinerary', default: null }) itineraryId!: Types.ObjectId | null;
 }
 export type BlogPostDocument = HydratedDocument<BlogPost>;
 export const BlogPostSchema = SchemaFactory.createForClass(BlogPost);

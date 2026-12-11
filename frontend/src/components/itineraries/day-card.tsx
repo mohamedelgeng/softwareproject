@@ -9,7 +9,7 @@ import { SelectField, TextAreaField } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { Combobox } from "@/components/search/combobox";
 import { ApiError } from "@/lib/api";
-import { money, shortDate } from "@/lib/format";
+import { money, PLATFORM_CURRENCY, shortDate } from "@/lib/format";
 import { byTime, CATEGORY_LABEL, formatSubtotals, weekday, type Activity, type BudgetEntry, type Day, type Transport } from "@/lib/itineraries";
 import { useCityName, useEditor } from "./editor-context";
 import { ActivityForm, BudgetForm, TransportForm } from "./item-forms";
@@ -97,6 +97,11 @@ function DayForm({ day, onDone }: { day: Day; onDone: () => void }) {
       </div>
     </form>
   );
+}
+
+/** ITN-27: marks a cost that comes from a confirmed booking. */
+function BookedBadge() {
+  return <span className="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-medium text-success">Booked</span>;
 }
 
 function SectionHeading({ title, onAdd, addLabel }: { title: string; onAdd: () => void; addLabel: string }) {
@@ -192,7 +197,7 @@ export function DayCard({ day, previousCity }: { day: Day; previousCity: string 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <p className="font-medium text-ink">{a.name}</p>
-                      {a.cost != null && <p className="text-sm text-muted">{money(a.cost, a.currency ?? "USD")}</p>}
+                      {a.cost != null && <p className="text-sm text-muted">{money(a.cost, a.currency ?? PLATFORM_CURRENCY)}</p>}
                     </div>
                     {a.description && <p className="mt-0.5 whitespace-pre-line text-sm text-muted">{a.description}</p>}
                     {a.images.length > 0 && (
@@ -227,14 +232,23 @@ export function DayCard({ day, previousCity }: { day: Day; previousCity: string 
                 <li key={b._id} className="group flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2 sm:flex-nowrap">
                   <span className="w-full shrink-0 text-xs uppercase tracking-wider text-accent-ink sm:w-32">{CATEGORY_LABEL[b.category]}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-ink">{b.description}</span>
+                  {b.bookingId && <BookedBadge />}
                   <span className="text-sm tabular-nums text-ink">{money(b.amount, b.currency)}</span>
                   <span className="flex opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                    <IconButton label={`Edit ${b.description}`} onClick={() => setEditing({ kind: "budget", item: b })}>
-                      <Pencil />
-                    </IconButton>
-                    <IconButton label={`Delete ${b.description}`} onClick={() => setDeleting({ path: `/days/${day._id}/budgets/${b._id}`, title: "Delete this budget entry?", body: `${b.description} · ${money(b.amount, b.currency)}` })}>
-                      <Trash />
-                    </IconButton>
+                    {b.bookingId ? (
+                      <IconButton label={`Unlink ${b.description}`} onClick={() => setDeleting({ path: `/bookings/${b.bookingId}`, title: "Unlink this booking?", body: "Its cost leaves this itinerary's budget. The booking itself is not changed or cancelled." })}>
+                        <Trash />
+                      </IconButton>
+                    ) : (
+                      <>
+                        <IconButton label={`Edit ${b.description}`} onClick={() => setEditing({ kind: "budget", item: b })}>
+                          <Pencil />
+                        </IconButton>
+                        <IconButton label={`Delete ${b.description}`} onClick={() => setDeleting({ path: `/days/${day._id}/budgets/${b._id}`, title: "Delete this budget entry?", body: `${b.description} · ${money(b.amount, b.currency)}` })}>
+                          <Trash />
+                        </IconButton>
+                      </>
+                    )}
                   </span>
                 </li>
               ))}
@@ -252,14 +266,23 @@ export function DayCard({ day, previousCity }: { day: Day; previousCity: string 
                   <span className="min-w-0 flex-1 truncate text-sm text-ink">
                     {cityName(t.fromCityCode)} → {cityName(t.toCityCode)}
                   </span>
+                  {t.bookingId && <BookedBadge />}
                   <span className="text-sm tabular-nums text-ink">{money(t.amount, t.currency)}</span>
                   <span className="flex opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                    <IconButton label={`Edit ${t.mode} transport`} onClick={() => setEditing({ kind: "transport", item: t })}>
-                      <Pencil />
-                    </IconButton>
-                    <IconButton label={`Delete ${t.mode} transport`} onClick={() => setDeleting({ path: `/days/${day._id}/transports/${t._id}`, title: "Delete this transport entry?", body: `${t.mode}, ${cityName(t.fromCityCode)} → ${cityName(t.toCityCode)}` })}>
-                      <Trash />
-                    </IconButton>
+                    {t.bookingId ? (
+                      <IconButton label={`Unlink ${t.mode}`} onClick={() => setDeleting({ path: `/bookings/${t.bookingId}`, title: "Unlink this booking?", body: "Its cost leaves this itinerary's budget. The booking itself is not changed or cancelled." })}>
+                        <Trash />
+                      </IconButton>
+                    ) : (
+                      <>
+                        <IconButton label={`Edit ${t.mode} transport`} onClick={() => setEditing({ kind: "transport", item: t })}>
+                          <Pencil />
+                        </IconButton>
+                        <IconButton label={`Delete ${t.mode} transport`} onClick={() => setDeleting({ path: `/days/${day._id}/transports/${t._id}`, title: "Delete this transport entry?", body: `${t.mode}, ${cityName(t.fromCityCode)} → ${cityName(t.toCityCode)}` })}>
+                          <Trash />
+                        </IconButton>
+                      </>
+                    )}
                   </span>
                 </li>
               ))}

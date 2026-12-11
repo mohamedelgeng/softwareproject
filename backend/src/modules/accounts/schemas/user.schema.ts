@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import { PLATFORM_CURRENCY } from '../../reference-data/reference-data.constants';
 
 export type UserDocument = HydratedDocument<User>;
 
@@ -35,7 +36,7 @@ export class User {
   @Prop({ type: String, trim: true, maxlength: 30, default: null })
   phone!: string | null;
 
-  @Prop({ trim: true, uppercase: true, minlength: 3, maxlength: 3, default: 'USD' })
+  @Prop({ trim: true, uppercase: true, minlength: 3, maxlength: 3, default: PLATFORM_CURRENCY })
   preferredCurrency!: string;
 
   @Prop({ required: true, default: true })
@@ -46,6 +47,13 @@ export class User {
 
   @Prop({ default: false })
   mustChangePassword!: boolean;
+
+  /**
+   * ACC-02: false from registration until the emailed link is opened; booking is blocked until then.
+   * Seeded, admin-created and older accounts count as verified.
+   */
+  @Prop({ default: true })
+  emailVerified!: boolean;
 
   @Prop({ default: 0, min: 0 })
   tokenVersion!: number;

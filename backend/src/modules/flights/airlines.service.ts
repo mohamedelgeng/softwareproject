@@ -68,6 +68,7 @@ export class AirlinesService {
     const airline = await this.airlines.findOne({ _id: airlineId, status: AirlineStatus.ACTIVE }).lean().exec();
     if (!airline) throw new NotFoundException('Active airline not found.');
     if (airline.moderatorUserId) throw new ConflictException('Airline already has a moderator.');
+    return airline;
   }
 
   async assignModerator(airlineId: string, userId: string) {

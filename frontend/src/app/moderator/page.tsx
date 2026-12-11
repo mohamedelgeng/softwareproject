@@ -1,40 +1,38 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SeatBar, Stat } from "@/components/moderator/bits";
+import { ColumnChart } from "@/components/dashboard/column-chart";
+import { KpiTile, Meter, Panel, PeriodFilter, RankedBars } from "@/components/dashboard/widgets";
+import { SeatBar } from "@/components/moderator/bits";
 import { Alert } from "@/components/ui/alert";
 import { ButtonLink } from "@/components/ui/button";
-import { Card, EmptyState, Eyebrow, PageHeader } from "@/components/ui/card";
+import { Card, Eyebrow, PageHeader } from "@/components/ui/card";
 import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
 import { cityPhoto } from "@/lib/destinations";
-import { localDateTime, money, shortDate } from "@/lib/format";
-import { nightsBetween, type Airline, type ModFlight, type ModHotel, type ModRoom, type Reservation } from "@/lib/moderator";
+import { amount, percent, periodFrom, type AirlineDashboard, type HotelDashboard } from "@/lib/dashboards";
+import { money, shortDate } from "@/lib/format";
+import { nightsBetween, type Airline, type ModHotel, type ModRoom } from "@/lib/moderator";
 import { getCities } from "@/lib/server/reference";
 import { backendFetch, requireUser } from "@/lib/server/session";
-import type { Page } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Moderator dashboard" };
 
-/** Hotel or airline moderator home (ACC-04). Dynamic SSR: the moderator's own provider. */
-export default async function ModeratorHomePage() {
+/**
+ * Hotel or airline moderator home (ACC-04): sales for a chosen period against the one before,
+ * forward load or occupancy, and what is selling. Dynamic SSR: the moderator's own provider.
+ */
+export default async function ModeratorHomePage({ searchParams }: PageProps<"/moderator">) {
   const user = await requireUser({ roles: ["moderator"] });
-  if (user.moderatorProviderType === "airline") return <AirlineOverview name={user.name} />;
-  if (user.moderatorProviderType === "hotel" && user.moderatorProviderId) return <HotelOverview name={user.name} hotelId={user.moderatorProviderId} />;
+  const days = periodFrom((await searchParams).days);
+  if (user.moderatorProviderType === "airline") return <AirlineOverview name={user.name} days={days} />;
+  if (user.moderatorProviderType === "hotel" && user.moderatorProviderId) return <HotelOverview name={user.name} hotelId={user.moderatorProviderId} days={days} />;
   return <PageHeader title={`Welcome, ${user.name}`} description="Your account is not linked to an airline or hotel yet. An admin can link it." />;
 }
 
-async function AirlineOverview({ name }: { name: string }) {
-  const [airline, upcoming] = await Promise.all([
-    backendFetch<Airline>("/airlines/me"),
-    backendFetch<Page<ModFlight> & { statusCounts: Record<string, number> }>("/flights/mine?status=Scheduled&limit=5"),
-  ]);
+async function AirlineOverview({ name, days }: { name: string; days: number }) {
+  const [airline, dash] = await Promise.all([backendFetch<Airline>("/airlines/me"), backendFetch<AirlineDashboard>(`/dashboards/provider?days=${days}`)]);
   if (!airline.ok) return <Alert tone="error">{airline.messages[0] ?? "Your airline could not be loaded."}</Alert>;
   const a = airline.data;
-  const counts = upcoming.ok ? upcoming.data.statusCounts : {};
-  const flights = upcoming.ok ? upcoming.data.items : [];
-  const seats = flights.flatMap((f) => f.cabins);
-  const sold = seats.reduce((s, c) => s + c.bookedSeats, 0);
-  const capacity = seats.reduce((s, c) => s + c.seatCount, 0);
 
   return (
     <div className="space-y-10">
@@ -62,52 +60,54 @@ async function AirlineOverview({ name }: { name: string }) {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Scheduled" value={counts.Scheduled ?? 0} hint="Open for booking" />
-        <Stat label="Departed" value={counts.Departed ?? 0} />
-        <Stat label="Cancelled" value={counts.Cancelled ?? 0} />
-        <Stat label="Next 5 flights sold" value={capacity ? `${Math.round((sold / capacity) * 100)}%` : "—"} hint={`${sold} of ${capacity} seats`} />
-      </div>
+      {!dash.ok ? (
+        <Alert tone="error">{dash.messages[0] ?? "The dashboard figures could not be loaded."}</Alert>
+      ) : (
+        <AirlineFigures d={dash.data} />
+      )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="space-y-4">
-          <div className="flex items-end justify-between">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Next departures</h2>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Panel
+          title="Fullest upcoming flights"
+          description="Scheduled departures in the next 30 days, by share of seats sold"
+          action={
             <Link href="/moderator/flights" className="text-sm font-medium text-accent-ink hover:underline">
               All flights →
             </Link>
-          </div>
-          {flights.length === 0 ? (
-            <EmptyState title="No scheduled flights" description="Schedule a flight to open it for booking." action={<ButtonLink href="/moderator/flights/new">Schedule a flight</ButtonLink>} />
+          }
+        >
+          {!dash.ok || dash.data.fullestFlights.length === 0 ? (
+            <div className="py-6 text-center text-sm text-muted">
+              <p>No flights scheduled in the next 30 days.</p>
+              <ButtonLink href="/moderator/flights/new" className="mt-3">
+                Schedule a flight
+              </ButtonLink>
+            </div>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-              {flights.map((f) => {
-                const total = f.cabins.reduce((s, c) => s + c.seatCount, 0);
-                const booked = f.cabins.reduce((s, c) => s + c.bookedSeats, 0);
-                const held = f.cabins.reduce((s, c) => s + c.heldSeats, 0);
-                return (
-                  <li key={f.id}>
-                    <Link href={`/moderator/flights/${f.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 hover:bg-surface-2 sm:grid-cols-[6rem_minmax(0,1fr)_10rem]">
-                      <span className="font-mono text-sm font-semibold">{f.flightNumber}</span>
-                      <span className="min-w-0">
-                        <span className="block font-medium">
-                          {f.departureAirportCode} → {f.arrivalAirportCode}
+            <ul className="-mx-2 divide-y divide-line">
+              {dash.data.fullestFlights.map((f) => (
+                <li key={f.id}>
+                  <Link href={`/moderator/flights/${f.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg px-2 py-3 hover:bg-surface-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_11rem]">
+                    <span className="font-mono text-sm font-semibold">{f.flightNumber}</span>
+                    <span className="min-w-0">
+                      <span className="block font-medium">{f.route}</span>
+                      <span className="block text-sm text-muted">{shortDate(f.departureLocalDate)}</span>
+                    </span>
+                    <span className="col-span-2 space-y-1 sm:col-span-1">
+                      <span className="flex justify-between text-xs text-muted">
+                        <span>
+                          {f.sold}/{f.capacity} sold{f.held ? ` · ${f.held} held` : ""}
                         </span>
-                        <span className="block text-sm text-muted">{f.departureLocalDateTime ? localDateTime(f.departureLocalDateTime) : shortDate(f.departureAt.slice(0, 10))} local</span>
+                        <span className="font-medium text-ink">{percent(f.load)}</span>
                       </span>
-                      <span className="col-span-2 space-y-1 sm:col-span-1">
-                        <span className="block text-right text-xs text-muted">
-                          {booked}/{total} sold{held ? ` · ${held} held` : ""}
-                        </span>
-                        <SeatBar booked={booked} held={held} total={total} />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+                      <SeatBar booked={f.sold} held={f.held} total={f.capacity} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
-        </section>
+        </Panel>
 
         <Card title="Policies" description="Shown to travellers when they book.">
           <dl className="space-y-3 text-sm">
@@ -141,20 +141,17 @@ async function AirlineOverview({ name }: { name: string }) {
   );
 }
 
-async function HotelOverview({ name, hotelId }: { name: string; hotelId: string }) {
-  const [manage, confirmed, pending, cities] = await Promise.all([
+async function HotelOverview({ name, hotelId, days }: { name: string; hotelId: string; days: number }) {
+  const [manage, dash, cities] = await Promise.all([
     backendFetch<{ hotel: ModHotel; rooms: ModRoom[] }>(`/hotels/${hotelId}/manage`),
-    backendFetch<Page<Reservation>>("/bookings/provider/all?status=Confirmed&limit=5"),
-    backendFetch<Page<Reservation>>("/bookings/provider/all?status=Pending%20Payment&limit=1"),
+    backendFetch<HotelDashboard>(`/dashboards/provider?days=${days}`),
     getCities(),
   ]);
   if (!manage.ok) return <Alert tone="error">{manage.messages[0] ?? "Your hotel could not be loaded."}</Alert>;
   const { hotel, rooms } = manage.data;
-  const roomName = new Map(rooms.map((r) => [r.id, r.name]));
   const active = rooms.filter((r) => r.status === "active");
   const units = active.reduce((s, r) => s + r.roomCount, 0);
   const cityName = cities.find((c) => c.code === hotel.cityCode)?.name ?? hotel.cityCode;
-  const reservations = confirmed.ok ? confirmed.data.items : [];
 
   return (
     <div className="space-y-10">
@@ -186,42 +183,46 @@ async function HotelOverview({ name, hotelId }: { name: string; hotelId: string 
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Room types" value={active.length} hint={`${units} bookable room${units === 1 ? "" : "s"}${rooms.length > active.length ? ` · ${rooms.length - active.length} inactive` : ""}`} />
-        <Stat label="Upcoming stays" value={confirmed.ok ? confirmed.data.totalItems : "—"} hint="Confirmed reservations" />
-        <Stat label="Awaiting payment" value={pending.ok ? pending.data.totalItems : "—"} hint="Rooms held for 10 minutes" />
-        <Stat label="Guest rating" value={hotel.reviewCount ? hotel.averageRating.toFixed(1) : "—"} hint={`${hotel.reviewCount} review${hotel.reviewCount === 1 ? "" : "s"}`} />
-      </div>
+      {!dash.ok ? (
+        <Alert tone="error">{dash.messages[0] ?? "The dashboard figures could not be loaded."}</Alert>
+      ) : (
+        <HotelFigures d={dash.data} rating={hotel.reviewCount ? hotel.averageRating : null} reviews={hotel.reviewCount} inventory={`${active.length} room type${active.length === 1 ? "" : "s"}, ${units} room${units === 1 ? "" : "s"}`} />
+      )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="space-y-4">
-          <div className="flex items-end justify-between">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Latest confirmed reservations</h2>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Panel
+          title="Arriving this week"
+          description="Confirmed check-ins in the next 7 days"
+          action={
             <Link href="/moderator/reservations" className="text-sm font-medium text-accent-ink hover:underline">
               All reservations →
             </Link>
-          </div>
-          {reservations.length === 0 ? (
-            <EmptyState title="No confirmed reservations yet" description="When guests book and pay, their stays appear here." />
+          }
+        >
+          {!dash.ok || dash.data.arriving.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted">No guests arriving in the next 7 days.</p>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-              {reservations.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                  <div className="min-w-0">
-                    <p className="font-medium">{r.guest?.name ?? "Guest"}</p>
-                    <p className="text-sm text-muted">
-                      {shortDate(r.checkIn)} – {shortDate(r.checkOut)} · {nightsBetween(r.checkIn, r.checkOut)} night{nightsBetween(r.checkIn, r.checkOut) === 1 ? "" : "s"} · {r.items.map((i) => `${i.rooms}× ${roomName.get(String(i.roomId)) ?? "room"}`).join(", ")}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-mono text-xs text-muted">{r.reference}</p>
-                    <p className="text-sm tabular-nums">{money(r.amount, r.currency)}</p>
-                  </div>
-                </li>
-              ))}
+            <ul className="divide-y divide-line">
+              {dash.data.arriving.map((r) => {
+                const nights = nightsBetween(r.checkIn, r.checkOut);
+                return (
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="font-medium">{r.guest}</p>
+                      <p className="text-sm text-muted">
+                        {shortDate(r.checkIn)} · {nights} night{nights === 1 ? "" : "s"} · {r.rooms}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-mono text-xs text-muted">{r.reference}</p>
+                      <p className="text-sm tabular-nums">{money(r.amount, dash.data.currency)}</p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
-        </section>
+        </Panel>
 
         <Card title="Stay policies" description="Shown on your hotel page and at booking.">
           <dl className="space-y-3 text-sm">
@@ -254,5 +255,107 @@ async function HotelOverview({ name, hotelId }: { name: string; hotelId: string 
         </Card>
       </div>
     </div>
+  );
+}
+
+function AirlineFigures({ d }: { d: AirlineDashboard }) {
+  const { current: c, previous: p, period, upcoming: u } = d;
+  const cabinSeats = d.cabins.reduce((s, x) => s + x.seats, 0);
+  return (
+    <>
+      <PeriodFilter basePath="/moderator" days={period.days} from={period.from} to={period.to} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiTile label="Net revenue" value={amount(c.net)} unit={d.currency} hint={`${amount(c.gross)} paid, ${amount(c.refunds)} refunded`} delta={{ current: c.net, previous: p.net }} days={period.days} />
+        <KpiTile label="Seats sold" value={amount(c.units)} hint={`${c.paidBookings} paid booking${c.paidBookings === 1 ? "" : "s"}`} delta={{ current: c.units, previous: p.units }} days={period.days} />
+        <KpiTile label="Load factor" value={percent(u.loadFactor)} hint={u.flights ? `${u.booked} of ${u.capacity} seats sold on ${u.flights} flight${u.flights === 1 ? "" : "s"} in the next 30 days${u.held ? `, ${u.held} on hold` : ""}` : "No flights in the next 30 days"} days={period.days} />
+        <KpiTile label="Checkout conversion" value={percent(c.conversionRate)} hint={`${c.cancellations} cancellation${c.cancellations === 1 ? "" : "s"} in the period`} delta={{ current: c.conversionRate, previous: p.conversionRate, mode: "points" }} days={period.days} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Panel title="Revenue by day" description={`Payments received for your segments, ${d.currency}`}>
+          <ColumnChart label={`Revenue by day over the last ${period.days} days`} series={d.daily.series} points={d.daily.points} currency={d.currency} emptyText="No payments in this period" />
+        </Panel>
+        <Panel title="Top routes" description={`Revenue in the period, ${d.currency}`}>
+          <RankedBars empty="No seats sold in this period." rows={d.routes.map((r) => ({ key: r.name, label: r.name, value: r.revenue, sub: `${r.seats} seat${r.seats === 1 ? "" : "s"}` }))} />
+          {d.cabins.length > 0 && (
+            <div className="mt-6 space-y-3 border-t border-line pt-4">
+              <p className="text-xs text-muted">Seats sold by cabin</p>
+              {d.cabins.map((x) => (
+                <Meter key={x.name} label={x.name} value={x.seats} total={cabinSeats} />
+              ))}
+            </div>
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+function HotelFigures({ d, rating, reviews, inventory }: { d: HotelDashboard; rating: number | null; reviews: number; inventory: string }) {
+  const { current: c, previous: p, period, occupancy } = d;
+  const rated = d.ratings.distribution.reduce((s, r) => s + r.count, 0);
+  const stay = c.averageStay == null ? "" : `, ${c.averageStay.toFixed(1)} nights per stay`;
+  return (
+    <>
+      <PeriodFilter basePath="/moderator" days={period.days} from={period.from} to={period.to} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiTile label="Net revenue" value={amount(c.net)} unit={d.currency} hint={`${amount(c.gross)} paid, ${amount(c.refunds)} refunded`} delta={{ current: c.net, previous: p.net }} days={period.days} />
+        <KpiTile label="Room-nights sold" value={amount(c.units)} hint={`${c.paidBookings} paid booking${c.paidBookings === 1 ? "" : "s"}${stay}`} delta={{ current: c.units, previous: p.units }} days={period.days} />
+        <KpiTile label="Average daily rate" value={c.adr == null ? "—" : amount(c.adr)} unit={c.adr == null ? undefined : d.currency} hint="Room revenue per night sold" delta={{ current: c.adr, previous: p.adr }} days={period.days} />
+        <KpiTile label="Occupancy ahead" value={percent(occupancy.average)} hint={`Next 30 nights, across ${inventory}`} days={period.days} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Panel title="Revenue by day" description={`Payments received, ${d.currency}`}>
+          <ColumnChart label={`Revenue by day over the last ${period.days} days`} series={d.daily.series} points={d.daily.points} currency={d.currency} emptyText="No payments in this period" />
+        </Panel>
+        <Panel title="Room performance" description={`Revenue in the period, ${d.currency}`}>
+          <RankedBars empty="No rooms sold in this period." rows={d.rooms.map((r) => ({ key: r.name, label: r.name, value: r.revenue, sub: `${r.nights} night${r.nights === 1 ? "" : "s"}` }))} />
+        </Panel>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Panel title="Occupancy, next 30 nights" description="Rooms sold out of rooms you can sell each night (blocked and disabled rooms excluded)">
+          <OccupancyChart nights={occupancy.nights} />
+        </Panel>
+        <Panel title="Guest ratings" description={reviews ? `${reviews} review${reviews === 1 ? "" : "s"}` : "No reviews yet"}>
+          <p className="flex items-baseline gap-2">
+            <span className="font-display text-4xl font-semibold text-ink">{rating == null ? "—" : rating.toFixed(1)}</span>
+            <span className="text-sm text-muted">out of 5</span>
+          </p>
+          <div className="mt-4 space-y-2.5">
+            {d.ratings.distribution.map((r) => (
+              <Meter key={r.stars} label={`${r.stars} star${r.stars === 1 ? "" : "s"}`} value={r.count} total={rated} />
+            ))}
+          </div>
+          {d.ratings.latest.length > 0 && (
+            <ul className="mt-5 space-y-3 border-t border-line pt-4">
+              {d.ratings.latest.map((r, i) => (
+                <li key={i} className="text-sm">
+                  <p className="text-xs text-muted">
+                    <span className="text-accent-ink" aria-label={`${r.rating} out of 5`}>
+                      {"★".repeat(r.rating)}
+                    </span>{" "}
+                    {r.author} · {shortDate(r.createdAt.slice(0, 10))}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-ink">{r.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+function OccupancyChart({ nights }: { nights: HotelDashboard["occupancy"]["nights"] }) {
+  return (
+    <ColumnChart
+      label="Occupancy for each of the next 30 nights"
+      series={["Occupancy"]}
+      points={nights.map((n) => ({ day: n.day, values: [n.occupancy] }))}
+      format="ratio"
+      max={1}
+      details={nights.map((n) => `${n.sold} of ${n.sellable} room${n.sellable === 1 ? "" : "s"} sold`)}
+      emptyText="No rooms sold yet for the next 30 nights"
+    />
   );
 }
