@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Res, UseGuards } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '../accounts/schemas/user.schema';
 import { AuthGuard } from '../auth/auth.guard';
@@ -8,6 +9,7 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { ActivityDto, BudgetDto, CreateItineraryDto, DayDto, EditDayDto, MoveDayDto, SearchItinerariesDto, TransportDto, UpdateActivityDto, UpdateBudgetDto, UpdateTransportDto, UpdateItineraryDto, ItineraryHotelSearchDto, ItineraryFlightSearchDto } from './dto/itinerary.dto';
 import { ItinerariesService } from './itineraries.service';
+import { LinkBookingDto } from './dto/link-booking.dto';
 
 @ApiTags('itineraries')
 @Controller('itineraries')
@@ -17,6 +19,11 @@ export class ItinerariesController {
   @Get('public/:itineraryId') @ApiOperation({ summary: '[ITN-20, ITN-21] View a public itinerary read-only' }) publicOne(@Param('itineraryId') id: string) { return this.service.publicOne(id); }
   @Get('me') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-03, GEN-05] List own itineraries, ten per page' }) mine(@CurrentUser() user: AuthenticatedUser,@Query()query:SearchItinerariesDto) { return this.service.mine(user.id,query.page,query.limit); }
   @Post() @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-01] Create a private itinerary' }) create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateItineraryDto) { return this.service.create(user.id, dto); }
+  @Get('public/:itineraryId/pdf') @ApiOperation({ summary: '[ITN-28] Download a public itinerary as PDF' }) async publicPdf(@Param('itineraryId') id: string, @Res() res: Response) { this.sendPdf(res, await this.service.pdf(null, id, true)); }
+  @Get(':itineraryId/pdf') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-28] Export an owned itinerary as PDF, with the converted budget' }) async pdf(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string, @Res() res: Response) { this.sendPdf(res, await this.service.pdf(user.id, id, false)); }
+  @Get(':itineraryId/bookings') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-27] Your confirmed bookings that can be linked, with the matching day' }) linkable(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string) { return this.service.linkableBookings(user.id, id); }
+  @Post(':itineraryId/bookings') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-27] Link a confirmed flight or hotel booking to a day; it feeds the budget' }) linkBooking(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string, @Body() dto: LinkBookingDto) { return this.service.linkBooking(user.id, id, dto.bookingId, dto.dayId); }
+  @Delete(':itineraryId/bookings/:bookingId') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-27] Unlink a booking from the itinerary' }) unlinkBooking(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string, @Param('bookingId') bookingId: string) { return this.service.unlinkBooking(user.id, id, bookingId); }
   @Get(':itineraryId') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({ summary: '[ITN-03] Open an owned itinerary' }) getMine(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string) { return this.service.getMine(user.id, id); }
   @Get(':itineraryId/budget-summary') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({summary:'[ITN-14, ITN-18] Convert itinerary budgets into preferred currency'}) budget(@CurrentUser()user:AuthenticatedUser,@Param('itineraryId')id:string){return this.service.budgetSummary(user.id,id);}
   @Get(':itineraryId/city-groups/:groupNumber/hotels') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') @ApiOperation({summary:'[ITN-25] Search hotels for one city group using the group dates'}) hotelsForGroup(@CurrentUser()user:AuthenticatedUser,@Param('itineraryId')id:string,@Param('groupNumber')group:string,@Query()q:ItineraryHotelSearchDto){return this.service.hotelsForCityGroup(user.id,id,Number(group),q.guests,q.rooms);}
@@ -37,4 +44,10 @@ export class ItinerariesController {
   @Post(':itineraryId/days/:dayId/transports') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') addTransport(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string, @Param('dayId') dayId: string, @Body() dto: TransportDto) { return this.service.addItem(user.id,id,dayId,'transports',dto); }
   @Patch(':itineraryId/days/:dayId/transports/:itemId') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') editTransport(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string, @Param('dayId') dayId: string, @Param('itemId') itemId: string, @Body() dto: UpdateTransportDto) { return this.service.editItem(user.id,id,dayId,'transports',itemId,dto); }
   @Delete(':itineraryId/days/:dayId/transports/:itemId') @UseGuards(AuthGuard, RolesGuard) @Roles(UserRole.USER) @ApiCookieAuth('access_token') deleteTransport(@CurrentUser() user: AuthenticatedUser, @Param('itineraryId') id: string, @Param('dayId') dayId: string, @Param('itemId') itemId: string) { return this.service.deleteItem(user.id,id,dayId,'transports',itemId); }
+  private sendPdf(res: Response, file: { buffer: Buffer; filename: string }) {
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(file.buffer);
+  }
 }

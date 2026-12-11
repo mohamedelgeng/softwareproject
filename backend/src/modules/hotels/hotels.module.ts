@@ -10,6 +10,7 @@ import { RoomInventory, RoomInventorySchema } from './schemas/room-inventory.sch
 import { HotelReview, HotelReviewSchema } from './schemas/hotel-review.schema';
 import { Booking, BookingSchema } from '../bookings/schemas/booking.schema';
 import { User, UserSchema } from '../accounts/schemas/user.schema';
+import { NotificationsModule } from '../notifications/notifications.module';
 
-@Module({ imports: [AuthModule, ReferenceDataModule, MongooseModule.forFeature([{ name: Hotel.name, schema: HotelSchema }, { name: Room.name, schema: RoomSchema }, { name: RoomInventory.name, schema: RoomInventorySchema }, { name: HotelReview.name, schema: HotelReviewSchema }, { name: Booking.name, schema: BookingSchema }, { name: User.name, schema: UserSchema }])], controllers: [HotelsController], providers: [HotelsService], exports: [HotelsService] })
+@Module({ imports: [AuthModule, ReferenceDataModule, NotificationsModule, MongooseModule.forFeature([{ name: Hotel.name, schema: HotelSchema }, { name: Room.name, schema: RoomSchema }, { name: RoomInventory.name, schema: RoomInventorySchema }, { name: HotelReview.name, schema: HotelReviewSchema }, { name: Booking.name, schema: BookingSchema }, { name: User.name, schema: UserSchema }])], controllers: [HotelsController], providers: [HotelsService], exports: [HotelsService] })
 export class HotelsModule {}

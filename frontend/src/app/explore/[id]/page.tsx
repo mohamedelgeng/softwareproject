@@ -1,3 +1,4 @@
+import { FavouriteButton } from "@/components/favourites/favourite-button";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { Card, Eyebrow } from "@/components/ui/card";
 import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
 import { cityPhoto, countryPhoto } from "@/lib/destinations";
 import { PublicActions } from "@/components/itineraries/public-actions";
-import { money, shortDate } from "@/lib/format";
+import { money, PLATFORM_CURRENCY, shortDate } from "@/lib/format";
 import { BUDGET_CATEGORIES, byTime, CATEGORY_LABEL, endDate, formatSubtotals, isoDay, sumByCurrency, weekday, type PublicItinerary } from "@/lib/itineraries";
 import { getCities, getCountries } from "@/lib/server/reference";
 
@@ -46,7 +47,7 @@ export default async function PublicItineraryPage({ params }: PageProps<"/explor
   const byCategory = Object.fromEntries(BUDGET_CATEGORIES.map((c) => [c, {} as Record<string, number>]));
   for (const d of it.days) {
     for (const b of d.budgets) byCategory[b.category][b.currency] = (byCategory[b.category][b.currency] ?? 0) + b.amount;
-    for (const a of d.activities) if (a.cost != null) byCategory.activities[a.currency ?? "USD"] = (byCategory.activities[a.currency ?? "USD"] ?? 0) + a.cost;
+    for (const a of d.activities) if (a.cost != null) byCategory.activities[a.currency ?? PLATFORM_CURRENCY] = (byCategory.activities[a.currency ?? PLATFORM_CURRENCY] ?? 0) + a.cost;
     for (const t of d.transports) byCategory.transport[t.currency] = (byCategory.transport[t.currency] ?? 0) + t.amount;
   }
   const joined = new Date(it.author.createdAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -57,6 +58,9 @@ export default async function PublicItineraryPage({ params }: PageProps<"/explor
         className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-12 text-white ring-1 ring-white/10 sm:px-12 sm:py-16"
       >
         <PhotoBackdrop photo={cityPhoto(it.days[0]?.cityCode) ?? countryPhoto(it.countryCodes[0])} priority />
+        <div className="absolute right-5 top-5 z-10 sm:right-8 sm:top-8">
+          <FavouriteButton targetType="itinerary" targetId={it._id} ownerId={it.author._id} tone="hero" />
+        </div>
         <div className="relative max-w-3xl space-y-5">
           <Eyebrow tone="hero">{it.countryCodes.map((c) => countryName.get(c) ?? c).join(" · ")}</Eyebrow>
           <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{it.title}</h1>
@@ -121,7 +125,7 @@ export default async function PublicItineraryPage({ params }: PageProps<"/explor
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                                 <p className="font-medium">{a.name}</p>
-                                {a.cost != null && <p className="text-sm text-muted">{money(a.cost, a.currency ?? "USD")}</p>}
+                                {a.cost != null && <p className="text-sm text-muted">{money(a.cost, a.currency ?? PLATFORM_CURRENCY)}</p>}
                               </div>
                               {a.description && <p className="mt-0.5 whitespace-pre-line text-sm text-muted">{a.description}</p>}
                               {a.images.length > 0 && (

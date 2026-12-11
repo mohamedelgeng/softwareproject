@@ -16,10 +16,12 @@ import { HotelReview } from './schemas/hotel-review.schema';
 import { Booking, BookingStatus, BookingType } from '../bookings/schemas/booking.schema';
 import { User, UserStatus } from '../accounts/schemas/user.schema';
 import { normalizeCityCode } from '../reference-data/city-code';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/schemas/notification.schema';
 
 @Injectable()
 export class HotelsService {
-  constructor(@InjectModel(Hotel.name) private readonly hotels: Model<Hotel>, @InjectModel(Room.name) private readonly rooms: Model<Room>, @InjectModel(RoomInventory.name) private readonly inventory: Model<RoomInventory>, @InjectModel(HotelReview.name) private readonly reviews: Model<HotelReview>, @InjectModel(Booking.name) private readonly bookings: Model<Booking>, @InjectModel(User.name) private readonly users: Model<User>, @InjectConnection() private readonly connection: Connection, private readonly referenceData: ReferenceDataService) {}
+  constructor(@InjectModel(Hotel.name) private readonly hotels: Model<Hotel>, @InjectModel(Room.name) private readonly rooms: Model<Room>, @InjectModel(RoomInventory.name) private readonly inventory: Model<RoomInventory>, @InjectModel(HotelReview.name) private readonly reviews: Model<HotelReview>, @InjectModel(Booking.name) private readonly bookings: Model<Booking>, @InjectModel(User.name) private readonly users: Model<User>, @InjectConnection() private readonly connection: Connection, private readonly referenceData: ReferenceDataService, private readonly notifications: NotificationsService) {}
 
   async createHotel(dto: CreateHotelDto) {
     const city = await this.referenceData.findCityByCode(dto.cityCode);
@@ -251,6 +253,40 @@ export class HotelsService {
     const review=await this.reviews.findOne({_id:reviewId,userId});if(!review)throw new NotFoundException('Review not found.');
     if(patch.rating!==undefined)review.rating=patch.rating;if(patch.text!==undefined)review.text=patch.text.trim();await review.save();await this.recalculateRating(String(review.hotelId));return review;
   }
+  /** HTL-26: reviews of the moderator's own hotel, newest first, optionally only those without a reply. */
+  async reviewsForModerator(actor:AuthenticatedUser,page=1,limit=10,filter:'all'|'unanswered'='all') {
+    const hotelId=this.moderatedHotelId(actor);
+    const query:Record<string,unknown>={hotelId:new Types.ObjectId(hotelId),hidden:false};if(filter==='unanswered')query.$or=[{reply:null},{reply:{$exists:false}}];
+    const [rows,totalItems,unanswered]=await Promise.all([this.reviews.find(query).populate('userId','name status').sort({createdAt:-1}).skip((page-1)*limit).limit(limit).lean().exec(),this.reviews.countDocuments(query),this.reviews.countDocuments({hotelId:new Types.ObjectId(hotelId),hidden:false,$or:[{reply:null},{reply:{$exists:false}}]})]);
+    return {items:rows.map((review:any)=>({id:String(review._id),rating:review.rating,text:review.text,createdAt:review.createdAt,author:review.userId?.status!==UserStatus.DEACTIVATED?review.userId?.name??'Guest':'Deleted user',reply:review.reply?.text?{text:review.reply.text,repliedAt:review.reply.repliedAt}:null})),page,limit,totalItems,totalPages:Math.ceil(totalItems/limit),unanswered};
+  }
+
+  /** HTL-26: writes or edits the hotel's public reply; the reviewer is notified of the first reply. */
+  async replyToReview(actor:AuthenticatedUser,reviewId:string,text:string) {
+    const review=await this.moderatedReview(actor,reviewId);
+    const first=!review.reply?.text;
+    review.reply={text:text.trim(),repliedAt:new Date(),repliedBy:new Types.ObjectId(actor.id)};await review.save();
+    if(first){const hotel=await this.hotels.findById(review.hotelId).select('name').lean();await this.notifications.create({recipientUserId:String(review.userId),type:NotificationType.REVIEW_REPLY,title:`${hotel?.name??'The hotel'} replied to your review`,message:`"${text.trim().slice(0,300)}${text.trim().length>300?'…':''}"`,entityType:'hotel',entityId:String(review.hotelId)});}
+    return {id:String(review._id),reply:{text:review.reply.text,repliedAt:review.reply.repliedAt}};
+  }
+
+  async deleteReviewReply(actor:AuthenticatedUser,reviewId:string) {
+    const review=await this.moderatedReview(actor,reviewId);review.reply=null;await review.save();return {id:String(review._id),reply:null};
+  }
+
+  private moderatedHotelId(actor:AuthenticatedUser):string {
+    if(actor.moderatorProviderType!=='hotel'||!actor.moderatorProviderId)throw new ForbiddenException('Only a hotel moderator can manage hotel reviews.');
+    return actor.moderatorProviderId;
+  }
+
+  private async moderatedReview(actor:AuthenticatedUser,reviewId:string) {
+    const hotelId=this.moderatedHotelId(actor);
+    if(!Types.ObjectId.isValid(reviewId))throw new NotFoundException('Review not found.');
+    const review=await this.reviews.findOne({_id:reviewId,hidden:false});if(!review)throw new NotFoundException('Review not found.');
+    if(String(review.hotelId)!==hotelId)throw new ForbiddenException('You can only reply to reviews of your own hotel.');
+    return review;
+  }
+
   async deleteReview(userId:string,reviewId:string) {const review=await this.reviews.findOne({_id:reviewId,userId});if(!review)throw new NotFoundException('Review not found.');const hotelId=String(review.hotelId);await review.deleteOne();await this.recalculateRating(hotelId);return {deleted:true};}
   private async recalculateRating(hotelId:string) {const [stats]=await this.reviews.aggregate([{ $match:{hotelId:new Types.ObjectId(hotelId),hidden:false}},{ $group:{_id:null,count:{$sum:1},average:{$avg:'$rating'}}}]).exec();await this.hotels.updateOne({_id:hotelId},{$set:{reviewCount:stats?.count??0,averageRating:Math.round((stats?.average??0)*100)/100}}).exec();}
 

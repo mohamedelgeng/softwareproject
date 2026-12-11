@@ -54,6 +54,9 @@ export function PublicActions({ itineraryId, authorId }: { itineraryId: string; 
             Clone to my itineraries
           </Button>
         ) : null}
+        <a href={`/api/itineraries/public/${itineraryId}/pdf`} download className="inline-flex items-center gap-1.5 text-sm text-white/80 underline-offset-2 hover:text-white hover:underline">
+          <span aria-hidden>↓</span> Download PDF
+        </a>
         <ReportButton targetType="itinerary" targetId={itineraryId} className="text-sm text-white/70 underline-offset-2 hover:text-white hover:underline" />
       </div>
       {user?.role === "user" && <p className="text-xs text-white/60">Your copy is private, credits the author and can be changed freely.</p>}

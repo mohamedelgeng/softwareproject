@@ -37,6 +37,11 @@
   --warning: #8a5a00;
   --warning-soft: #fbf1db;
 
+  /* Charts (dashboards): two categorical series validated for colour-blind separation on --surface. */
+  --viz-1: #2f5d9e;
+  --viz-2: #b07a2a;
+  --viz-track: #e9e3d6;
+
   --shadow-card: 0 1px 2px rgb(16 27 45 / 0.04), 0 12px 32px -16px rgb(16 27 45 / 0.18);
   --shadow-float: 0 2px 4px rgb(16 27 45 / 0.06), 0 24px 48px -20px rgb(16 27 45 / 0.35);
 }
@@ -70,6 +75,10 @@
     --warning: #f5b84a;
     --warning-soft: #33260b;
 
+    --viz-1: #6f9be0;
+    --viz-2: #c99038;
+    --viz-track: #1f2a3a;
+
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
     --shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.75);
   }
@@ -102,6 +111,9 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-track: var(--viz-track);
 
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
@@ -171,3 +183,4 @@ dialog::backdrop {
   .stack-table td > * { grid-column: 2; justify-self: start; }
   .stack-table td[data-label=""] > * { grid-column: 1; }
 }
+

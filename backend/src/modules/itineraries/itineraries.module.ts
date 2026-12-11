@@ -8,6 +8,7 @@ import { ItinerariesController } from './itineraries.controller';
 import { ItinerariesService } from './itineraries.service';
 import { HotelsModule } from '../hotels/hotels.module';
 import { FlightsModule } from '../flights/flights.module';
+import { Booking, BookingSchema } from '../bookings/schemas/booking.schema';
 
-@Module({ imports: [AuthModule, ReferenceDataModule, HotelsModule,FlightsModule,MongooseModule.forFeature([{ name: Itinerary.name, schema: ItinerarySchema }, { name: User.name, schema: UserSchema }])], controllers: [ItinerariesController], providers: [ItinerariesService], exports: [ItinerariesService] })
+@Module({ imports: [AuthModule, ReferenceDataModule, HotelsModule,FlightsModule,MongooseModule.forFeature([{ name: Itinerary.name, schema: ItinerarySchema }, { name: User.name, schema: UserSchema }, { name: Booking.name, schema: BookingSchema }])], controllers: [ItinerariesController], providers: [ItinerariesService], exports: [ItinerariesService] })
 export class ItinerariesModule {}

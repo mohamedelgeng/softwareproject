@@ -49,6 +49,7 @@ export function SiteHeader() {
           ? [
               { href: "/itineraries", label: "My plans" },
               { href: "/bookings", label: "My trips" },
+              { href: "/favourites", label: "Saved" },
             ]
           : [];
   const links = [...PUBLIC_LINKS, ...roleLinks];

@@ -7,6 +7,7 @@ import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { Combobox } from "@/components/search/combobox";
 import { ImagePicker } from "@/components/ui/image-picker";
 import { ApiError } from "@/lib/api";
+import { PLATFORM_CURRENCY } from "@/lib/format";
 import { BUDGET_CATEGORIES, CATEGORY_LABEL, type Activity, type BudgetCategory, type BudgetEntry, type Transport } from "@/lib/itineraries";
 import { useEditor } from "./editor-context";
 
@@ -55,7 +56,7 @@ function FormActions({ saving, onCancel, label }: { saving: boolean; onCancel: (
 /** ITN-10, ITN-12: an activity with optional time, cost and up to five images. */
 export function ActivityForm({ dayId, cityCode, activity, onDone }: { dayId: string; cityCode: string; activity?: Activity; onDone: () => void }) {
   const { save, ideas, cities } = useEditor();
-  const localCurrency = cities.find((c) => c.code === cityCode)?.currency ?? "USD";
+  const localCurrency = cities.find((c) => c.code === cityCode)?.currency ?? PLATFORM_CURRENCY;
   const [form, setForm] = useState({
     name: activity?.name ?? "",
     time: activity?.time ?? "",
@@ -145,7 +146,7 @@ export function BudgetForm({ dayId, cityCode, entry, onDone }: { dayId: string; 
     category: (entry?.category ?? "food") as BudgetCategory,
     description: entry?.description ?? "",
     amount: entry ? String(entry.amount) : "",
-    currency: entry?.currency ?? cities.find((c) => c.code === cityCode)?.currency ?? "USD",
+    currency: entry?.currency ?? cities.find((c) => c.code === cityCode)?.currency ?? PLATFORM_CURRENCY,
   });
   const [errors, setErrors] = useState<Errors>({ general: [] });
   const [saving, setSaving] = useState(false);
@@ -214,7 +215,7 @@ export function TransportForm({ dayId, defaults, transport, onDone }: { dayId: s
     from: transport?.fromCityCode ?? defaults.from,
     to: transport?.toCityCode ?? defaults.to,
     amount: transport ? String(transport.amount) : "",
-    currency: transport?.currency ?? cities.find((c) => c.code === (transport?.fromCityCode ?? defaults.from))?.currency ?? "USD",
+    currency: transport?.currency ?? cities.find((c) => c.code === (transport?.fromCityCode ?? defaults.from))?.currency ?? PLATFORM_CURRENCY,
   });
   const [errors, setErrors] = useState<Errors>({ general: [] });
   const [saving, setSaving] = useState(false);

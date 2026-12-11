@@ -71,7 +71,7 @@ export function ProfileForm({ user, currencies }: { user: User; currencies: Curr
         value={form.preferredCurrency}
         onChange={(e) => setForm({ ...form, preferredCurrency: e.target.value })}
         errors={errors.preferredCurrency}
-        hint="Itinerary budgets are converted to this currency. Booking prices stay in USD."
+        hint="Itinerary budgets are converted to this currency. Booking prices stay in EGP."
       >
         {currencies.map((c) => (
           <option key={c.code} value={c.code}>

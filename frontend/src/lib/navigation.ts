@@ -16,12 +16,34 @@ export function safeNext(next: unknown): string | null {
   return next;
 }
 
-/** Where to send a user right after they sign in. */
+/** Areas only one role may open; they match the `roles` checks of those pages. */
+const ROLE_AREAS: Array<[prefix: string, role: Role]> = [
+  ["/admin", "admin"],
+  ["/moderator", "moderator"],
+  ["/bookings", "user"],
+  ["/itineraries", "user"],
+  ["/blog/mine", "user"],
+  ["/blog/new", "user"],
+  ["/favourites", "user"],
+];
+
+/** False when the path belongs to another role's area (it would only show "No access"). */
+export function canOpen(role: Role, path: string): boolean {
+  const pathname = path.split(/[?#]/)[0];
+  const area = ROLE_AREAS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return !area || area[1] === role;
+}
+
+/**
+ * Where to send a user right after they sign in. The page they came from is kept only if
+ * their role can open it, so signing in as an admin from a moderator page lands on /admin.
+ */
 export function afterLogin(user: User, next: string | null): string {
+  const target = next && canOpen(user.role, next) ? next : null;
   if (user.mustChangePassword) {
-    return next ? `/account/password?next=${encodeURIComponent(next)}` : "/account/password";
+    return target ? `/account/password?next=${encodeURIComponent(target)}` : "/account/password";
   }
-  return next ?? homeFor(user.role);
+  return target ?? homeFor(user.role);
 }
 
 export function loginUrl(next?: string | null): string {

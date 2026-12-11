@@ -38,6 +38,7 @@ import { AdminAuditAction } from './schemas/admin-audit-event.schema';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
 import { HotelsService } from '../hotels/hotels.service';
 import { AirlinesService } from '../flights/airlines.service';
+import { MailService } from '../mail/mail.service';
 import { UpdateProviderStatusDto } from './dto/update-provider-status.dto';
 import { HotelStatus } from '../hotels/schemas/hotel.schema';
 import { AirlineStatus } from '../flights/schemas/airline.schema';
@@ -59,13 +60,13 @@ export class AdminAccountsController {
     private readonly airlines: AirlinesService,
     private readonly bookings: BookingsService,
     private readonly providers: AdminProvidersService,
+    private readonly mail: MailService,
   ) {}
 
   @Post('moderators')
   @ApiOperation({ summary: '[ACC-13] Create a hotel or airline moderator with a temporary password' })
   async createModerator(@Body() dto: CreateModeratorDto) {
-    if (dto.providerType === 'airline') await this.airlines.ensureAvailableForModerator(dto.providerId);
-    else await this.hotels.requireActiveHotel(dto.providerId);
+    const provider = dto.providerType === 'airline' ? await this.airlines.ensureAvailableForModerator(dto.providerId) : await this.hotels.requireActiveHotel(dto.providerId);
     const account = await this.accounts.createModerator(dto);
     try {
       if (dto.providerType === 'hotel') await this.hotels.assignModerator(dto.providerId, account.id);
@@ -74,6 +75,19 @@ export class AdminAccountsController {
       await this.accounts.removeUnassignedModerator(account.id, dto.providerType, dto.providerId);
       throw error;
     }
+    // GEN-01-B: moderator invitation. The temporary password must be changed at first sign-in (ACC-13).
+    void this.mail.send({
+      to: account.email,
+      subject: `You're invited to manage ${provider.name} on Trip Planner`,
+      greeting: `Hello ${account.name.split(' ')[0]},`,
+      paragraphs: [
+        `An administrator created a ${dto.providerType} moderator account for you. You will manage ${provider.name}: ${dto.providerType === 'hotel' ? 'rooms, availability, prices and reservations' : 'flights, cabins, fares and passengers'}.`,
+        `Sign in with this email address and the temporary password: ${dto.temporaryPassword}`,
+        'You will be asked to choose your own password straight after signing in.',
+      ],
+      action: { label: 'Sign in', url: this.mail.appUrl('/login') },
+      footnote: 'If you did not expect this invitation, you can ignore this email.',
+    });
     return account;
   }
 

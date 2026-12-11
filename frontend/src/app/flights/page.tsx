@@ -81,11 +81,11 @@ export default async function FlightsPage({ searchParams }: PageProps<"/flights"
           <div className="relative max-w-2xl space-y-3">
             <Eyebrow tone="hero">Flights · {destination.country}</Eyebrow>
             <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Fly to {destination.city}</h1>
-            <p className="text-white/75">Prices are per seat in USD. Times are shown in each airport&apos;s local time.</p>
+            <p className="text-white/75">Prices are per seat in EGP. Times are shown in each airport&apos;s local time.</p>
           </div>
         </section>
       ) : (
-        <PageHeader eyebrow="Flights" title="Where to next?" description="Prices are per seat in USD. Times are shown in each airport's local time." />
+        <PageHeader eyebrow="Flights" title="Where to next?" description="Prices are per seat in EGP. Times are shown in each airport's local time." />
       )}
       <Card>
         <FlightSearchForm airports={airports} initial={values} />

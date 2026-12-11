@@ -5,7 +5,7 @@
  */
 
 /** Platform currency for all prices, payments and refunds (PAY-04). Always supported. */
-export const PLATFORM_CURRENCY = 'USD';
+export const PLATFORM_CURRENCY = 'EGP';
 
 /** Display names and symbols for currencies used by the reference countries. */
 export const CURRENCY_DETAILS: Record<string, { name: string; symbol: string }> = {

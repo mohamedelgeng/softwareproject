@@ -17,7 +17,7 @@ export class UpdateProfileDto {
   @Matches(/^[+()\-\s.\d]*$/)
   phone?: string | null;
 
-  @ApiPropertyOptional({ example: 'USD', minLength: 3, maxLength: 3 })
+  @ApiPropertyOptional({ example: 'EGP', minLength: 3, maxLength: 3 })
   @IsOptional()
   @IsString()
   @Matches(/^[A-Za-z]{3}$/)

@@ -99,8 +99,8 @@ export function HotelSearchForm({ destinations, initial = EMPTY_HOTEL_SEARCH, co
         <details className="rounded-xl border border-line px-4 py-3" open={Boolean(initial.minPrice || initial.maxPrice || initial.minRating || initial.sort)}>
           <summary className="cursor-pointer text-sm font-medium text-ink">Filters and sorting</summary>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <TextField label="Min per night (USD)" type="number" min={0} value={v.minPrice} onChange={(e) => set("minPrice", e.target.value)} />
-            <TextField label="Max per night (USD)" type="number" min={0} value={v.maxPrice} onChange={(e) => set("maxPrice", e.target.value)} errors={errors.maxPrice} />
+            <TextField label="Min per night (EGP)" type="number" min={0} value={v.minPrice} onChange={(e) => set("minPrice", e.target.value)} />
+            <TextField label="Max per night (EGP)" type="number" min={0} value={v.maxPrice} onChange={(e) => set("maxPrice", e.target.value)} errors={errors.maxPrice} />
             <SelectField label="Guest rating" value={v.minRating} onChange={(e) => set("minRating", e.target.value)} hint="Unrated hotels are hidden when set.">
               <option value="">Any rating</option>
               {[5, 4, 3, 2, 1].map((n) => (

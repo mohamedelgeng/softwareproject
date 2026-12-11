@@ -129,6 +129,7 @@ export type AppNotification = {
 /** Where a notification leads, for the signed-in role. */
 export function notificationHref(n: AppNotification, role: Role | undefined): string | null {
   if (n.entityType === "booking" && n.entityId) return role === "user" ? `/bookings/${n.entityId}` : null;
+  if (n.type === "review_reply" && n.entityId) return `/hotels/${n.entityId}#reviews`;
   if (n.type.startsWith("provider_")) return "/moderator";
   if (n.type.startsWith("account_")) return "/account";
   return null;

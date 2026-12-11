@@ -59,7 +59,7 @@ export default async function HotelsPage({ searchParams }: PageProps<"/hotels">)
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Stays" title="Find your stay" description="Prices are per night in USD for the cheapest rooms that fit your party." />
+      <PageHeader eyebrow="Stays" title="Find your stay" description="Prices are per night in EGP for the cheapest rooms that fit your party." />
       <Card>
         <HotelSearchForm destinations={destinations} initial={values} />
       </Card>

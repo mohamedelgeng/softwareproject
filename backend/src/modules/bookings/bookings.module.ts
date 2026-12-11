@@ -9,6 +9,7 @@ import { RoomInventory, RoomInventorySchema } from '../hotels/schemas/room-inven
 import { Flight, FlightSchema } from '../flights/schemas/flight.schema';
 import { Airline, AirlineSchema } from '../flights/schemas/airline.schema';
 import { Booking, BookingSchema } from './schemas/booking.schema';
+import { SeatAssignment, SeatAssignmentSchema } from './schemas/seat-assignment.schema';
 import { BookingsController } from './bookings.controller';
 import { BookingsService } from './bookings.service';
 
@@ -17,6 +18,7 @@ import { BookingsService } from './bookings.service';
     { name: Booking.name, schema: BookingSchema }, { name: Hotel.name, schema: HotelSchema },
     { name: Room.name, schema: RoomSchema }, { name: RoomInventory.name, schema: RoomInventorySchema },
     { name: Flight.name, schema: FlightSchema }, { name: Airline.name, schema: AirlineSchema },
+    { name: SeatAssignment.name, schema: SeatAssignmentSchema },
   ])],
   controllers: [BookingsController], providers: [BookingsService], exports: [BookingsService, MongooseModule],
 })
