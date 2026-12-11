@@ -190,6 +190,15 @@ export class HotelsService {
     return { deleted: true, roomId };
   }
 
+  /** HTL-02: the public hotel profile (photos, amenities, check-in/out times, cancellation policy, rating) of an active hotel. */
+  async getPublicHotel(hotelId: string) {
+    if (!Types.ObjectId.isValid(hotelId)) throw new NotFoundException('Hotel not found.');
+    const hotel = await this.hotels.findOne({ _id: hotelId, status: HotelStatus.ACTIVE }).lean().exec();
+    if (!hotel) throw new NotFoundException('Hotel not found.');
+    const activeRooms = await this.rooms.countDocuments({ hotelId, status: RoomStatus.ACTIVE }).exec();
+    return { ...this.publicHotel(hotel), activeRooms };
+  }
+
   async listHotelRooms(hotelId: string,page=1,limit=10,stay?:{checkIn?:string;checkOut?:string;guests?:number;rooms?:number}) {
     const hotel = await this.hotels.findOne({ _id: hotelId, status: HotelStatus.ACTIVE }).lean().exec();
     if (!hotel) throw new NotFoundException('Hotel not found.');

@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNotFoundResponse, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '../accounts/schemas/user.schema';
 import { AuthGuard } from '../auth/auth.guard';
 import { AuthenticatedUser } from '../auth/auth.types';
@@ -27,6 +27,7 @@ class RoomStatusQuery { @ApiPropertyOptional({default:1,minimum:1}) @Type(()=>Nu
 export class HotelsController {
   constructor(private readonly hotels: HotelsService) {}
   @Get('search') @ApiOperation({ summary: '[HTL-11, HTL-12] Search hotels with date availability, guests, price and sort' }) search(@Query() query: SearchHotelsDto) { return this.hotels.search(query); }
+  @Get(':hotelId') @ApiOperation({ summary: '[HTL-02] Get the public profile of an active hotel: photos, amenities, check-in/out times, cancellation policy and rating' }) @ApiNotFoundResponse({ description: 'Hotel not found or not active.' }) hotel(@Param('hotelId') hotelId: string) { return this.hotels.getPublicHotel(hotelId); }
   @Get(':hotelId/rooms') @ApiOperation({ summary: '[HTL-02, HTL-15, GEN-05] Get hotel details and ten active rooms per page, optionally available for a date range' }) rooms(@Param('hotelId') hotelId: string,@Query()query:HotelRoomsQuery) { return this.hotels.listHotelRooms(hotelId,query.page,query.limit,query); }
   @Get(':hotelId/reviews') @ApiOperation({summary:'[HTL-02, HTL-24] List newest hotel reviews and ratings'}) reviews(@Param('hotelId')hotelId:string,@Query()query:ReviewPageQuery){return this.hotels.listReviews(hotelId,query.page,query.limit);}
   @Get(':hotelId/manage') @UseGuards(AuthGuard,RolesGuard) @Roles(UserRole.ADMIN,UserRole.MODERATOR) @ApiCookieAuth('access_token') @ApiOperation({summary:'[HTL-01, HTL-03, HTL-05, HTL-09, HTL-10] The hotel moderator’s own hotel with every room, active and inactive'}) manage(@Param('hotelId')hotelId:string,@CurrentUser()user:AuthenticatedUser){return this.hotels.manage(hotelId,user);}
