@@ -529,3 +529,15 @@ Start step 9
 How the output was used:
 Used assistance to prepare the Milestone 2 release. Every end-to-end test from the earlier steps was run again against the integrated system (frontend, backend, MongoDB Atlas, Stripe test mode and FXRatesAPI): accounts, flights, hotels, itineraries, blog, moderator dashboards, admin, holds, flight bookings, baggage and time rules, Stripe payments and exchange rates. Four older tests needed updating because pages and an API response had changed since they were written; no application bugs were found. A new test covered the rules no earlier test exercised: account lockout and reset, password change, no admin self-registration, salted password hashes, schedule-change notifications and locked airports, hold expiry, bookings completing and flights departing, image upload limits and required policy acceptance. In total 323 checks passed. Each run removed its test records and restored the demo data. The checklist now ticks all 104 requirements, each with the checks that confirmed it. The README gained an overview of what each role can do, the demo accounts and the Stripe test card, and the work plan records step 9.
 ===============================================================
+
+Date: 2026-12-11
+Student: Mohamed
+Tool: Claude Code (Claude Opus 5.5)
+Related requirements: HTL-02, PAY-03, ACC-06; project description sections 5, 6 and 8
+Prompt:
+could u please check all the features against the project description and if anything is missing or not all the way through milestone 1 and 2
+yes do the three fixes and the release
+
+How the output was used:
+Used assistance to audit the project against the project description and the official requirements workbook. The workbook's 104 mandatory rows match the checklist exactly and were all implemented; the bonus rows are optional. The description's endpoint tables, rendering table, shared behaviour and deliverables were checked against the code. Three gaps were fixed. A public GET /api/hotels/:id endpoint now returns an active hotel's profile (photos, amenities, check-in and check-out times, cancellation policy, rating and room count) to match section 8.5 (HTL-02). Bookings now record when they were cancelled, when the refund was requested and when Stripe completed it, so refund records carry timestamps as section 5 describes (PAY-03). A new test confirms the 30-minute session inactivity expiry (ACC-06), and the checklist now cites it. Verified with tests for the new endpoint and the refund timestamps (6 checks), the session expiry test (3 checks), the earlier suites that do not need the Stripe webhook listener, and a backend build. All test data was removed afterwards.
+===============================================================
