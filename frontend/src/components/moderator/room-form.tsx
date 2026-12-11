@@ -142,7 +142,7 @@ export function RoomForm({ hotelId, room }: { hotelId: string; room?: ModRoom })
                     <input type="date" value={p.endDate} min={p.startDate || undefined} onChange={(e) => setPeriod(i, { endDate: e.target.value })} className={cell} aria-label={`Period ${i + 1} end date`} />
                   </label>
                   <label className="space-y-1 text-xs text-muted">
-                    Price per night (USD)
+                    Price per night (EGP)
                     <input inputMode="decimal" value={p.nightlyPrice} onChange={(e) => setPeriod(i, { nightlyPrice: e.target.value })} className={cell} placeholder="e.g. 180" aria-label={`Period ${i + 1} price per night`} />
                   </label>
                   <label className="space-y-1 text-xs text-muted">

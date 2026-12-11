@@ -164,7 +164,7 @@ export function FlightForm({ airports, zones, airlineCode, flight }: { airports:
                       <input inputMode="numeric" value={r.seatCount} onChange={(e) => setCabin(c, { seatCount: e.target.value })} className={cell} aria-label={`${c} seats`} />
                     </label>
                     <label className="space-y-1 text-xs text-muted">
-                      Price (USD)
+                      Price (EGP)
                       <input inputMode="decimal" value={r.price} onChange={(e) => setCabin(c, { price: e.target.value })} className={cell} placeholder="e.g. 249" aria-label={`${c} price`} />
                     </label>
                     <label className="space-y-1 text-xs text-muted">

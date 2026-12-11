@@ -4,6 +4,7 @@ import { Card, EmptyState, Eyebrow } from "@/components/ui/card";
 import { PhotoBackdrop } from "@/components/ui/photo-backdrop";
 import { cityPhoto } from "@/lib/destinations";
 import { Pagination } from "@/components/ui/pagination";
+import { FavouriteButton } from "@/components/favourites/favourite-button";
 import { RatingPill, Stars } from "@/components/hotels/hotel-bits";
 import { ReportButton } from "@/components/content/report-button";
 import { describeTiers } from "@/lib/flights";
@@ -63,6 +64,9 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ho
         className="relative overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-white ring-1 ring-white/10 sm:px-12 sm:py-20"
       >
         <PhotoBackdrop photo={cityPhoto(hotel.cityCode)} priority />
+        <div className="absolute right-5 top-5 z-10 sm:right-8 sm:top-8">
+          <FavouriteButton targetType="hotel" targetId={hotel.id} tone="hero" />
+        </div>
         <div className="relative max-w-3xl space-y-4">
           <Eyebrow tone="hero">{place}</Eyebrow>
           <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{hotel.name}</h1>
@@ -130,6 +134,12 @@ export default async function HotelPage({ params, searchParams }: PageProps<"/ho
                         </p>
                       </div>
                       {r.text && <p className="mt-2 text-sm text-muted">{r.text}</p>}
+                      {r.reply?.text && (
+                        <div className="mt-3 rounded-xl border-l-2 border-accent bg-surface-2 px-4 py-3">
+                          <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent-ink">Reply from {hotel.name}</p>
+                          <p className="mt-1 text-sm text-ink">{r.reply.text}</p>
+                        </div>
+                      )}
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs text-muted">{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
                         <ReportButton targetType="review" targetId={r._id} className="text-xs text-muted underline-offset-2 hover:text-ink hover:underline" />

@@ -7,14 +7,19 @@ import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
 import { RolesGuard } from './roles.guard';
 import { Session, SessionSchema } from './schemas/session.schema';
+import { AccountToken, AccountTokenSchema } from './schemas/account-token.schema';
+import { AccountEmailService } from './account-email.service';
 
 @Module({
   imports: [
     AccountsModule,
-    MongooseModule.forFeature([{ name: Session.name, schema: SessionSchema }]),
+    MongooseModule.forFeature([
+      { name: Session.name, schema: SessionSchema },
+      { name: AccountToken.name, schema: AccountTokenSchema },
+    ]),
   ],
   controllers: [AuthController, AccountsController],
-  providers: [AuthService, AuthGuard, RolesGuard],
+  providers: [AuthService, AuthGuard, RolesGuard, AccountEmailService],
   exports: [AuthGuard, AuthService, RolesGuard],
 })
 export class AuthModule {}

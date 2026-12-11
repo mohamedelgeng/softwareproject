@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteHeader } from "@/components/layout/site-header";
+import { VerifyEmailBanner } from "@/components/auth/verify-email-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import "./globals.css";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <AuthProvider>
           <SiteHeader />
+          <VerifyEmailBanner />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12">{children}</main>
           <SiteFooter />
         </AuthProvider>

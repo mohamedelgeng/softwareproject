@@ -26,6 +26,8 @@ export type PublicUser = {
   phone: string | null;
   preferredCurrency: string;
   mustChangePassword: boolean;
+  /** ACC-02: whether the email address is confirmed. */
+  emailVerified: boolean;
   /** For moderators: the one hotel or airline they manage (ACC-13). */
   moderatorProviderType: 'hotel' | 'airline' | null;
   moderatorProviderId: string | null;
@@ -153,6 +155,7 @@ export class AccountsService {
         passwordHash,
         termsAccepted: true,
         termsAcceptedAt: new Date(),
+        emailVerified: false,
       });
       return this.toPublicUser(user);
     } catch (error) {
@@ -341,6 +344,23 @@ export class AccountsService {
     );
   }
 
+  /** ACC-07: a new password from an emailed reset link. Also clears a login lock and proves the address. */
+  async resetPassword(userId: string, newPassword: string): Promise<void> {
+    const passwordHash = await this.hashPassword(newPassword);
+    await this.users.updateOne(
+      { _id: userId },
+      { $set: { passwordHash, mustChangePassword: false, failedLoginAttempts: 0, lockUntil: null, emailVerified: true }, $inc: { tokenVersion: 1 } },
+    );
+  }
+
+  async markEmailVerified(userId: string): Promise<void> {
+    await this.users.updateOne({ _id: userId }, { $set: { emailVerified: true } });
+  }
+
+  findByEmail(email: string): Promise<UserDocument | null> {
+    return this.users.findOne({ email: email.trim().toLowerCase() }).exec();
+  }
+
   async verifyPassword(password: string, encodedHash: string): Promise<boolean> {
     const [scheme, salt, expectedHex] = encodedHash.split('$');
     if (scheme !== 'scrypt' || !salt || !expectedHex) return false;
@@ -366,6 +386,7 @@ export class AccountsService {
       phone: user.phone,
       preferredCurrency: user.preferredCurrency,
       mustChangePassword: user.mustChangePassword,
+      emailVerified: user.emailVerified !== false,
       moderatorProviderType: user.moderatorProviderType ?? null,
       moderatorProviderId: user.moderatorProviderId ?? null,
     };

@@ -20,7 +20,12 @@ export type Post = {
   hidden: boolean;
   createdAt: string;
   updatedAt: string;
+  /** BLG-13: the author's attached public itinerary, if any. */
+  itinerary?: ItineraryCard | null;
 };
+
+/** BLG-13: summary of a public itinerary attached to a post. */
+export type ItineraryCard = { id: string; title: string; countryCodes: string[]; startDate: string; dayCount: number; cities: string[]; image: string | null };
 export type PublicPost = Omit<Post, "authorId"> & { authorId: PostAuthor };
 
 export type Comment = {

@@ -10,6 +10,10 @@ export enum NotificationType {
   ACCOUNT_REACTIVATED = 'account_reactivated',
   PROVIDER_SUSPENDED = 'provider_suspended',
   PROVIDER_REACTIVATED = 'provider_reactivated',
+  /** HTL-26: a hotel replied to the user's review. */
+  REVIEW_REPLY = 'review_reply',
+  /** FLT-27: a flight booking was moved to another flight. */
+  BOOKING_CHANGED = 'booking_changed',
 }
 
 @Schema({ timestamps: { createdAt: true, updatedAt: false }, collection: 'notifications' })

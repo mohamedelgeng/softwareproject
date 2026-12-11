@@ -26,3 +26,12 @@ uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Final-evaluation scripts: compiled output, generated credentials/snapshot, oversized test file
+dist-eval/
+**/dist-eval/
+backend/evaluation/output/
+backend/evaluation/test-files/big.jpg
+# Development email test inbox credentials (created by the backend)
+.ethereal.json
+**/.ethereal.json

@@ -6,6 +6,7 @@ import {
   HttpStatus,
   NotFoundException,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -28,6 +29,8 @@ import { AuthService } from './auth.service';
 import { AllowPasswordChangePending } from './allow-password-change-pending.decorator';
 import { CurrentUser } from './current-user.decorator';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto, ResetPasswordDto, VerifyEmailDto } from './dto/password-reset.dto';
+import { AccountEmailService } from './account-email.service';
 import { AuthenticatedUser } from './auth.types';
 
 @ApiTags('auth')
@@ -36,12 +39,50 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly accounts: AccountsService,
+    private readonly accountEmail: AccountEmailService,
   ) {}
 
   @Post('register')
-  @ApiCreatedResponse({ description: 'Account created.' })
-  register(@Body() dto: RegisterDto): Promise<PublicUser> {
-    return this.auth.register(dto);
+  @ApiCreatedResponse({ description: 'Account created; a verification link is emailed (ACC-02).' })
+  async register(@Body() dto: RegisterDto): Promise<PublicUser> {
+    const user = await this.auth.register(dto);
+    void this.accountEmail.sendVerification(user);
+    return user;
+  }
+
+  @Get('verify-email')
+  @ApiOkResponse({ description: '[ACC-02] Email address confirmed; booking is now allowed.' })
+  async verifyEmail(@Query() dto: VerifyEmailDto): Promise<{ status: 'verified' }> {
+    await this.accountEmail.verifyEmail(dto.token);
+    return { status: 'verified' };
+  }
+
+  @Post('verify-email/resend')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  @AllowPasswordChangePending()
+  @ApiCookieAuth('access_token')
+  @ApiOkResponse({ description: '[ACC-02] A new verification link is emailed; earlier links stop working.' })
+  async resendVerification(@CurrentUser() currentUser: AuthenticatedUser): Promise<{ status: 'sent' | 'already-verified' }> {
+    if (currentUser.emailVerified) return { status: 'already-verified' };
+    await this.accountEmail.sendVerification(currentUser);
+    return { status: 'sent' };
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: '[ACC-07] Always the same answer, whether or not the email has an account.' })
+  forgotPassword(@Body() dto: ForgotPasswordDto): { message: string } {
+    this.accountEmail.requestPasswordReset(dto.email);
+    return { message: 'If an account uses this email, a reset link is on its way. It expires in 30 minutes.' };
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: '[ACC-07] Password changed with a single-use emailed link; every session is signed out.' })
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<{ status: 'ok' }> {
+    await this.accountEmail.resetPassword(dto.token, dto.newPassword);
+    return { status: 'ok' };
   }
 
   @Post('login')

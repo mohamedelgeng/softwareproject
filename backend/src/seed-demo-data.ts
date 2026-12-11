@@ -115,7 +115,7 @@ async function seedDemoData(): Promise<void> {
 
     const admin = await users.findOne({ role: UserRole.ADMIN }).lean().exec();
     if (!admin) throw new Error('No admin account exists. Run `npm run seed:admin` first.');
-    const adminActor: AuthenticatedUser = { id: String(admin._id), role: 'admin', name: admin.name, email: admin.email, mustChangePassword: false, moderatorProviderType: null, moderatorProviderId: null };
+    const adminActor: AuthenticatedUser = { id: String(admin._id), role: 'admin', name: admin.name, email: admin.email, mustChangePassword: false, emailVerified: true, moderatorProviderType: null, moderatorProviderId: null };
     if ((await reference.listAirports({})).length === 0) throw new Error('No airports found. Run `npm run seed:reference-data` first.');
 
     /** A moderator for one provider. Demo moderators skip the first-login password change so evaluators can sign straight in. */
@@ -128,7 +128,7 @@ async function seedDemoData(): Promise<void> {
         await users.updateOne({ _id: created.id }, { $set: { mustChangePassword: false } }).exec();
         user = await users.findById(created.id).lean().exec();
       }
-      return { id: String(user!._id), role: 'moderator', name: user!.name, email: user!.email, mustChangePassword: false, moderatorProviderType: providerType, moderatorProviderId: providerId };
+      return { id: String(user!._id), role: 'moderator', name: user!.name, email: user!.email, mustChangePassword: false, emailVerified: true, moderatorProviderType: providerType, moderatorProviderId: providerId };
     }
 
     // Airlines, their moderators and policies
@@ -200,7 +200,8 @@ async function seedDemoData(): Promise<void> {
 
     // A traveller account for booking.
     if (!(await users.findOne({ email: TRAVELLER.email }).lean().exec())) {
-      await accounts.register({ ...TRAVELLER, password, termsAccepted: true });
+      const traveller = await accounts.register({ ...TRAVELLER, password, termsAccepted: true });
+      await accounts.markEmailVerified(traveller.id);
     }
 
     console.log(`[demo-seed] Flights: ${createdFlights} created, ${skippedFlights} already existed (next ${FLIGHT_DAYS} days, ${ROUTES.length * 2} routes).`);

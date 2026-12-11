@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar, CommentIcon, hasCover, PostBody, PostCard, PostCover, TagList } from "@/components/blog/bits";
+import { AttachedItinerary } from "@/components/blog/itinerary-card";
+import { getCities } from "@/lib/server/reference";
 import { Comments } from "@/components/blog/comments";
 import { LikeButton, PostToolbar } from "@/components/blog/post-actions";
 import { Eyebrow } from "@/components/ui/card";
@@ -46,7 +48,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[id]">): Pro
 export default async function PostPageView({ params }: PageProps<"/blog/[id]">) {
   const post = await getPost((await params).id);
   if (!post) notFound();
-  const related = await getRelated(post);
+  const [related, cities] = await Promise.all([getRelated(post), post.itinerary ? getCities() : Promise.resolve([])]);
+  const cityNames = new Map(cities.map((c) => [c.code, c.name]));
   const author = post.authorId;
   const cover = hasCover(post);
 
@@ -79,6 +82,8 @@ export default async function PostPageView({ params }: PageProps<"/blog/[id]">) 
 
       <div className="mx-auto max-w-3xl space-y-10">
         <PostBody body={post.body} />
+
+        {post.itinerary && <AttachedItinerary itinerary={post.itinerary} cityName={(code) => cityNames.get(code) ?? code.toUpperCase()} />}
 
         {post.images.length > 0 && (
           <section aria-label="Photos" className={`grid gap-3 ${post.images.length === 1 ? "" : "sm:grid-cols-2"}`}>

@@ -42,7 +42,7 @@ export function SiteFooter() {
         </nav>
         <div className="space-y-2 text-sm text-muted">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-ink">Secure by design</p>
-          <p>Payments are processed by Stripe; card details never reach our servers. All prices are in USD.</p>
+          <p>Payments are processed by Stripe; card details never reach our servers. All prices are in EGP.</p>
         </div>
       </div>
       <div className="border-t border-line">

@@ -14,7 +14,11 @@
     "typecheck": "tsc --noEmit",
     "seed:admin": "npm run build && node dist/seed-admin.js",
     "seed:reference-data": "npm run build && node dist/seed-reference-data.js",
-    "seed:demo-data": "npm run build && node dist/seed-demo-data.js"
+    "seed:demo-data": "npm run build && node dist/seed-demo-data.js",
+    "eval:build": "tsc -p tsconfig.build.json --outDir dist-eval --incremental false",
+    "eval:seed": "npm run eval:build && node dist-eval/evaluation/seed-evaluation.js",
+    "eval:reapply": "npm run eval:build && node dist-eval/evaluation/reapply-evaluation.js",
+    "eval:reset": "npm run eval:build && node dist-eval/evaluation/reset-evaluation.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -27,6 +31,8 @@
     "class-validator": "^0.14.2",
     "joi": "^17.13.3",
     "mongoose": "^8.0.0",
+    "nodemailer": "^10.6.6",
+    "pdfkit": "^0.21.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
@@ -34,6 +40,8 @@
     "@nestjs/cli": "^11.0.0",
     "@types/express": "^5.0.3",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
     "typescript": "^5.8.3"
   }
 }
