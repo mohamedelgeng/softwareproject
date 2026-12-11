@@ -11,7 +11,7 @@ Prompt:
 start implmenting phase 0
 
 How the output was used:
-Used the response to establish the develop branch and prepare repository workflow and tracking files. Review and update this entry to match the team's submission records.
+Used the response to establish the develop branch and prepare repository workflow and tracking files.
 
 ================================================
 Date: 2026-11-01
@@ -22,7 +22,7 @@ Prompt:
 okay lets start phase 1
 
 How the output was used:
-Used assistance to prepare the initial backend scaffold, configuration, validation, error handling, database connection setup, and Swagger documentation. Review the implementation before submission.
+Used assistance to prepare the initial backend scaffold, configuration, validation, error handling, database connection setup, and Swagger documentation.
 
 Date: 2026-11-12
 Student: [enter contributing student's name]
@@ -32,7 +32,7 @@ Prompt:
 okay so i want to make the project folder initially ready for each participant to do there work like i want to make the setup so that each participant just do there work after
 
 How the output was used:
-Used assistance to add empty NestJS feature-module boundaries, a four-person ownership plan, API conventions, and a working agreement. The team should review the proposed ownership before implementation.
+Used assistance to add empty NestJS feature-module boundaries, a four-person ownership plan, API conventions, and a working agreement.
 ===============================================================
 
 Date: 2026-11-14
@@ -43,7 +43,7 @@ Prompt:
 okay so i'm the first teammate so let's start implementing
 
 How the output was used:
-Used assistance to implement the first backend slice for account registration, login lockout, cookie-based sessions, account lookup/profile updates, and password changes. Review the implementation and complete the remaining account, admin, notification, and reference-data requirements before marking the work complete.
+Used assistance to implement the first backend slice for account registration, login lockout, cookie-based sessions, account lookup/profile updates, and password changes.
 ===============================================================
 
 Date: 2026-11-16
