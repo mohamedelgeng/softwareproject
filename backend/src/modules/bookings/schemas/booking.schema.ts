@@ -74,6 +74,11 @@ export class Booking {
   @Prop({ type: String, default: null }) stripeRefundId!: string | null;
   @Prop({ type: Number, default: null, min: 0 }) refundAmount!: number | null;
   @Prop({ type: Date, default: null }) confirmedAt!: Date | null;
+  /** When the booking was cancelled (by the traveller or the provider). */
+  @Prop({ type: Date, default: null }) cancelledAt!: Date | null;
+  /** When the Stripe refund was created, and when Stripe reported it as completed (PAY-03). */
+  @Prop({ type: Date, default: null }) refundRequestedAt!: Date | null;
+  @Prop({ type: Date, default: null }) refundedAt!: Date | null;
 }
 export const BookingSchema = SchemaFactory.createForClass(Booking);
 BookingSchema.index({ userId: 1, createdAt: -1 });

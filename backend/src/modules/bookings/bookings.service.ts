@@ -301,11 +301,15 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
         } else if (booking.flightSeats > 0 && booking.flightId && booking.cabinCategory) {
           await this.adjustFlightSeats(booking.flightId.toString(), booking.cabinCategory, booking.flightSeats, 0, -booking.flightSeats, session, 'cancel');
         }
+        const cancelledAt = new Date();
         booking.status = BookingStatus.CANCELLED;
+        booking.cancelledAt = cancelledAt;
         if (refund.amount > 0) {
           booking.refundAmount = refund.amount;
           booking.refundStatus = refund.status;
           booking.stripeRefundId = refund.id;
+          booking.refundRequestedAt = cancelledAt;
+          if (refund.status === BookingRefundStatus.REFUNDED) booking.refundedAt = cancelledAt;
         }
         await booking.save({ session });
         notifications.push({ recipient: userId, type: NotificationType.BOOKING_CANCELLED, title: 'Booking cancelled', message: `Booking ${booking.reference} was cancelled.` });
@@ -386,12 +390,12 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
   async recordLatePaymentRefund(bookingId: string, paymentIntentId: string, refundId: string | null, status: BookingRefundStatus, amount: number) {
     const booking = await this.bookings.findOneAndUpdate(
       { _id: bookingId, stripePaymentIntentId: paymentIntentId },
-      { $set: { stripePaymentStatus: 'succeeded', refundStatus: status, stripeRefundId: refundId, refundAmount: amount } },
+      { $set: { stripePaymentStatus: 'succeeded', refundStatus: status, stripeRefundId: refundId, refundAmount: amount, refundRequestedAt: new Date(), refundedAt: status === BookingRefundStatus.REFUNDED ? new Date() : null } },
       { new: true },
     ).exec();
     if (booking) await this.notifications.create({ recipientUserId: booking.userId.toString(), type: NotificationType.REFUND_ISSUED, title: status === BookingRefundStatus.REFUNDED ? 'Payment refunded' : 'Refund needs attention', message: status === BookingRefundStatus.REFUNDED ? 'The payment arrived after the booking hold expired and has been refunded.' : 'The payment arrived after the booking hold expired, but its refund needs attention.', entityType: 'booking', entityId: booking._id.toString() });
   }
-  async recordRefundStatus(refundId:string,status:BookingRefundStatus){const booking=await this.bookings.findOneAndUpdate({stripeRefundId:refundId},{$set:{refundStatus:status}},{new:true}).exec();if(booking)await this.notifications.create({recipientUserId:booking.userId.toString(),type:NotificationType.REFUND_ISSUED,title:status==='Refunded'?'Refund completed':'Refund needs attention',message:`Your refund is ${status.toLowerCase()}.`,entityType:'booking',entityId:booking._id.toString()});}
+  async recordRefundStatus(refundId:string,status:BookingRefundStatus){const booking=await this.bookings.findOneAndUpdate({stripeRefundId:refundId},{$set:{refundStatus:status,...(status===BookingRefundStatus.REFUNDED?{refundedAt:new Date()}:{})}},{new:true}).exec();if(booking)await this.notifications.create({recipientUserId:booking.userId.toString(),type:NotificationType.REFUND_ISSUED,title:status==='Refunded'?'Refund completed':'Refund needs attention',message:`Your refund is ${status.toLowerCase()}.`,entityType:'booking',entityId:booking._id.toString()});}
 
   async expirePendingHolds() {
     const expired = await this.bookings.find({ status: BookingStatus.PENDING_PAYMENT, expiresAt: { $lte: new Date() } }).limit(100).lean().exec();
@@ -472,7 +476,7 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
         if(booking.flightSegments?.length){for(const leg of booking.flightSegments)if(leg.seats>0){if(booking.status===BookingStatus.PENDING_PAYMENT)await this.adjustFlightSeats(leg.flightId.toString(),leg.cabinCategory,leg.seats,-leg.seats,0,session,'release');else await this.adjustFlightSeats(leg.flightId.toString(),leg.cabinCategory,leg.seats,0,-leg.seats,session,'provider-cancel');}}
         else if(booking.flightSeats>0&&booking.cabinCategory&&booking.flightId){if(booking.status===BookingStatus.PENDING_PAYMENT)await this.adjustFlightSeats(booking.flightId.toString(),booking.cabinCategory,booking.flightSeats,-booking.flightSeats,0,session,'release');else await this.adjustFlightSeats(booking.flightId.toString(),booking.cabinCategory,booking.flightSeats,0,-booking.flightSeats,session,'provider-cancel');}
         if(booking.status===BookingStatus.PENDING_PAYMENT){booking.status=BookingStatus.EXPIRED;}
-        else {const refund=refunds.get(String(booking._id))??{id:null,status:BookingRefundStatus.FAILED,amount:booking.amount};booking.status=BookingStatus.CANCELLED;booking.refundAmount=refund.amount;booking.refundStatus=refund.status;booking.stripeRefundId=refund.id;notices.push({userId:booking.userId.toString(),refund});}
+        else {const refund=refunds.get(String(booking._id))??{id:null,status:BookingRefundStatus.FAILED,amount:booking.amount};const cancelledAt=new Date();booking.status=BookingStatus.CANCELLED;booking.cancelledAt=cancelledAt;booking.refundAmount=refund.amount;booking.refundStatus=refund.status;booking.stripeRefundId=refund.id;booking.refundRequestedAt=refund.id?cancelledAt:null;if(refund.status===BookingRefundStatus.REFUNDED)booking.refundedAt=cancelledAt;notices.push({userId:booking.userId.toString(),refund});}
         await booking.save({session});changed++;
       }
     });}finally{await session.endSession();}
